@@ -26,6 +26,10 @@ export const CHEMICAL_WEIGHT: Partial<Record<Product, number>> = {
   cigarette: 1,
 };
 
+/** Points retirés par déchet pondéré et par unité moyenne de produit chimique par fiche. */
+export const POINTS_PER_WASTE = 1;
+export const POINTS_PER_CHEMICAL = 2;
+
 export const PENALTY_CAPS = { waste: 30, symptoms: 25, rain: 20, chemicals: 10, crowd: 10 } as const;
 export type PenaltyKey = keyof typeof PENALTY_CAPS;
 
@@ -33,10 +37,10 @@ export const WATER_QUALITY_RULE = [
   `On part de 100 points et on ne garde que les fiches des ${SCORE_WINDOW_DAYS} derniers jours.`,
   'Les fiches en double et les relevés incohérents sont détectés et exclus avant le calcul.',
   'Poids de récence : fiche de 7 jours ou moins ×1, de 8 à 14 jours ×0,5, de 15 à 30 jours ×0,25.',
-  `Déchets (fiches de ${WASTE_WINDOW_DAYS} jours ou moins) : −2 points par déchet pondéré, au plus −${PENALTY_CAPS.waste}.`,
+  `Déchets (fiches de ${WASTE_WINDOW_DAYS} jours ou moins) : −${POINTS_PER_WASTE} point par déchet pondéré, au plus −${PENALTY_CAPS.waste}.`,
   `Symptômes : on retient le plus lourd (gastro 25, otite 15, irritation 10, autre 5) × poids de la fiche, au plus −${PENALTY_CAPS.symptoms}.`,
   `Pluie sur 24 h (ruissellement) : −1 point par mm, au plus −${PENALTY_CAPS.rain}. Donnée absente : on suppose ${RAIN_FALLBACK_MM} mm.`,
-  `Produits chimiques déclarés (essence, pesticides, peintures ×3 ; crème solaire, cigarette ×1) : −5 points par unité moyenne par fiche, au plus −${PENALTY_CAPS.chemicals}.`,
+  `Produits chimiques déclarés (essence, pesticides, peintures ×3 ; crème solaire, cigarette ×1) : −${POINTS_PER_CHEMICAL} points par unité moyenne par fiche, au plus −${PENALTY_CAPS.chemicals}.`,
   `Fréquentation : −1 point par tranche de 10 personnes à l'eau et par bateau en moyenne, au plus −${PENALTY_CAPS.crowd}.`,
   `Moins de ${MIN_SESSIONS_FOR_SCORE} fiches dans la fenêtre : données insuffisantes, pas de score.`,
 ].join('\n');
@@ -87,7 +91,7 @@ function wastePenalty(items: Weighted[]): number {
   const weighted = items
     .filter((i) => i.age <= WASTE_WINDOW_DAYS)
     .reduce((sum, i) => sum + i.weight * i.session.waste.reduce((w, o) => w + o.count, 0), 0);
-  return capped(weighted * 2, PENALTY_CAPS.waste);
+  return capped(weighted * POINTS_PER_WASTE, PENALTY_CAPS.waste);
 }
 
 function symptomPenalty(items: Weighted[]): number {
@@ -105,7 +109,7 @@ function weightedAverage(items: Weighted[], value: (s: SurfSession) => number): 
 
 function chemicalPenalty(items: Weighted[]): number {
   const density = weightedAverage(items, (s) => s.products.reduce((sum, p) => sum + (CHEMICAL_WEIGHT[p] ?? 0), 0));
-  return capped(density * 5, PENALTY_CAPS.chemicals);
+  return capped(density * POINTS_PER_CHEMICAL, PENALTY_CAPS.chemicals);
 }
 
 function crowdPenalty(items: Weighted[]): number {

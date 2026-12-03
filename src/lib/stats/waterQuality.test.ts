@@ -62,7 +62,7 @@ describe('computeWaterQuality', () => {
     expect(result.usedSessions.map((s) => s.id)).not.toContain('old');
   });
 
-  it('retire 2 points par déchet pondéré, uniquement sur 14 jours', () => {
+  it('retire 1 point par déchet pondéré, uniquement sur 14 jours', () => {
     const sessions = [
       ...cleanSessions(2),
       cleanSession({ id: 'w-recent', waste: [{ type: 'plastique', count: 3 }] }),
@@ -70,9 +70,9 @@ describe('computeWaterQuality', () => {
       cleanSession({ id: 'w-old', date: '2026-11-15', waste: [{ type: 'megots', count: 10 }] }),
     ];
     const result = computeWaterQuality(sessions, dryConditions(), NOW);
-    // 3×1 + 4×0,5 = 5 déchets pondérés → −10 ; la fiche de 18 jours ne compte pas pour les déchets.
-    expect(points(result, 'waste')).toBe(10);
-    expect(result.score).toBe(90);
+    // 3×1 + 4×0,5 = 5 déchets pondérés → −5 ; la fiche de 18 jours ne compte pas pour les déchets.
+    expect(points(result, 'waste')).toBe(5);
+    expect(result.score).toBe(95);
   });
 
   it('plafonne la pénalité déchets', () => {
@@ -101,8 +101,8 @@ describe('computeWaterQuality', () => {
 
   it('pénalise la densité de produits chimiques déclarés', () => {
     const sessions = [cleanSession({ id: 'p', products: ['essence', 'creme-solaire', 'maquillage'] }), ...cleanSessions(2)];
-    // (3 + 1 + 0) / 3 fiches = 1,333 → ×5 = 6,7
-    expect(points(computeWaterQuality(sessions, dryConditions(), NOW), 'chemicals')).toBe(6.7);
+    // (3 + 1 + 0) / 3 fiches = 1,333 → ×2 = 2,7
+    expect(points(computeWaterQuality(sessions, dryConditions(), NOW), 'chemicals')).toBe(2.7);
   });
 
   it('pénalise la fréquentation moyenne', () => {
@@ -115,7 +115,7 @@ describe('computeWaterQuality', () => {
     const worst = cleanSessions(3, {
       waste: [{ type: 'hydrocarbures', count: 100 }],
       symptoms: ['gastro'],
-      products: ['essence', 'peintures', 'engrais-pesticides'],
+      products: ['essence', 'peintures', 'engrais-pesticides', 'creme-solaire', 'cigarette'],
       crowd: { bathers: 500, practitioners: 500, fishingBoats: 50, leisureBoats: 50, sailBoats: 50 },
     });
     const result = computeWaterQuality(worst, dryConditions({ rainMm24h: 100 }), NOW);
