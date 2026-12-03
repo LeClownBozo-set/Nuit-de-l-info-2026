@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Spot } from '../types';
 import { cleanSession, cleanSessions, dryConditions, NOW } from './fixtures';
-import { qualityHeadline, spotQualityRows } from './spotQuality';
+import { qualityHeadline, scoreableSpotIds, spotQualityRows } from './spotQuality';
 
 const spots: Spot[] = [
   { id: 'a', name: 'Alpha', city: 'Anglet', lat: 0, lon: 0 },
@@ -53,5 +53,16 @@ describe('qualityHeadline', () => {
 
   it('le dit quand aucun spot ne peut être noté', () => {
     expect(qualityHeadline([])).toContain('Pas encore assez de fiches');
+  });
+});
+
+describe('scoreableSpotIds', () => {
+  it('ne garde que les spots avec au moins 3 fiches fiables', () => {
+    const sessions = [
+      ...cleanSessions(3, { spotId: 'a' }),
+      ...cleanSessions(2, { spotId: 'b' }),
+      cleanSession({ id: 'b-bad', spotId: 'b', waterman: 'X', durationMin: -5 }),
+    ];
+    expect(scoreableSpotIds(spots, sessions, NOW)).toEqual(['a']);
   });
 });

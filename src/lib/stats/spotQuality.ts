@@ -18,14 +18,34 @@ export interface SpotQualityRow {
   lastReportAt: string | null;
 }
 
+function groupBySpot(sessions: SurfSession[]): Map<string, SurfSession[]> {
+  const bySpot = new Map<string, SurfSession[]>();
+  for (const s of sessions) bySpot.set(s.spotId, [...(bySpot.get(s.spotId) ?? []), s]);
+  return bySpot;
+}
+
+/**
+ * Spots qui ont assez de fiches fiables pour recevoir un score : les seuls pour lesquels la météo
+ * change le résultat. Évite d'interroger la météo pour les spots en « données insuffisantes » (GreenSkill).
+ */
+export function scoreableSpotIds(spots: Spot[], sessions: SurfSession[], now: Date): string[] {
+  const bySpot = groupBySpot(sessions);
+  return spots
+    .filter((spot) => {
+      const own = bySpot.get(spot.id) ?? [];
+      const reliable = applyCorrections(own, detectAnomalies(own, null, now));
+      return computeWaterQuality(reliable, null, now).score !== null;
+    })
+    .map((spot) => spot.id);
+}
+
 export function spotQualityRows(
   spots: Spot[],
   sessions: SurfSession[],
   conditions: Map<string, Conditions | null>,
   now: Date,
 ): SpotQualityRow[] {
-  const bySpot = new Map<string, SurfSession[]>();
-  for (const s of sessions) bySpot.set(s.spotId, [...(bySpot.get(s.spotId) ?? []), s]);
+  const bySpot = groupBySpot(sessions);
   const rows = spots.map((spot) => {
     const own = bySpot.get(spot.id) ?? [];
     const spotConditions = conditions.get(spot.id) ?? null;
