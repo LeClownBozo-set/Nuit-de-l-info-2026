@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0b1726;
+  --sea: #0047ab;
+  --foam: #e6f0fb;
+  --line: #c9d8ec;
+  --mute: #4a5a6e;
+  --coral: #e2401c;
+  --ok: #1a7f45;
+  --warn: #b26a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #07121f;
+    --foreground: #e8eef6;
+    --sea: #1f5fc4;
+    --foam: #0f2238;
+    --line: #1f3653;
+    --mute: #9fb0c4;
+    --coral: #ff6a47;
+    --ok: #3ccf7f;
+    --warn: #f0a63a;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sea: var(--sea);
+  --color-foam: var(--foam);
+  --color-line: var(--line);
+  --color-mute: var(--mute);
+  --color-coral: var(--coral);
+  --font-sans: var(--font-text), system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-text), sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-text), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
