@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ANOMALY_KINDS, type AnomalyKind, type AuditDecision, type AuditDecisionInput } from '../types';
+import { formatDateTime } from './format';
 
 /** Décision de l'utilisateur face à une anomalie simulée ou détectée (défi BGH, attendu n°3). */
 
@@ -54,4 +55,31 @@ export function parseDecision(fields: Record<string, unknown>): DecisionParse {
   if (!result.success) return { ok: false, error: result.error.issues[0].message };
   const input = result.data;
   return { ok: true, input: { ...input, reason: input.reason || 'Correction proposée jugée juste.' } };
+}
+
+/**
+ * Dernière décision prise sur un cas : même type d'anomalie et, si on la précise, mêmes fiches.
+ * Les décisions arrivent de la plus récente à la plus ancienne (contrat de src/lib/data).
+ */
+export function latestDecisionFor(
+  decisions: AuditDecision[],
+  anomaly: AnomalyKind,
+  sessionIds?: string[],
+): AuditDecision | null {
+  const sameIds = (ids: string[]) => !sessionIds || (ids.length === sessionIds.length && ids.every((id) => sessionIds.includes(id)));
+  return decisions.find((d) => d.anomaly === anomaly && sameIds(d.sessionIds)) ?? null;
+}
+
+/** Résumé texte d'une décision, prêt à afficher (et à envoyer au navigateur sans embarquer zod). */
+export interface DecisionSummary {
+  choice: AuditDecision['choice'];
+  text: string;
+}
+
+export function summarizeDecision(decision: AuditDecision | null): DecisionSummary | null {
+  if (!decision) return null;
+  return {
+    choice: decision.choice,
+    text: `${CHOICE_LABELS[decision.choice]} le ${formatDateTime(decision.at)} : « ${decision.reason} »`,
+  };
 }

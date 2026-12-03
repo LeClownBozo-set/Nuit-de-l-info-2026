@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ANOMALY_LABELS, CHOICE_LABELS, parseDecision } from './decision';
+import { makeDecision } from '../data/test-utils';
+import { ANOMALY_LABELS, CHOICE_LABELS, latestDecisionFor, parseDecision, summarizeDecision } from './decision';
 
 const valid = { spotId: 'hossegor-la-graviere', anomaly: 'duplicate', sessionIds: 'a, b,,c', choice: 'accept', reason: '' };
 
@@ -42,5 +43,32 @@ describe('parseDecision', () => {
   it('a un libellé pour chaque cas et chaque choix', () => {
     expect(Object.keys(ANOMALY_LABELS)).toHaveLength(3);
     expect(CHOICE_LABELS['keep-to-verify']).toContain('vérifier');
+  });
+});
+
+describe('latestDecisionFor', () => {
+  const decisions = [
+    makeDecision({ id: 'd3', anomaly: 'inconsistent', sessionIds: ['x'] }),
+    makeDecision({ id: 'd2', anomaly: 'duplicate', sessionIds: ['b', 'a'] }),
+    makeDecision({ id: 'd1', anomaly: 'duplicate', sessionIds: ['a', 'b'] }),
+  ];
+
+  it('renvoie la plus récente du même type', () => {
+    expect(latestDecisionFor(decisions, 'duplicate')?.id).toBe('d2');
+  });
+
+  it('filtre sur les mêmes fiches, dans n’importe quel ordre', () => {
+    expect(latestDecisionFor(decisions, 'duplicate', ['a', 'b'])?.id).toBe('d2');
+    expect(latestDecisionFor(decisions, 'duplicate', ['a'])).toBeNull();
+    expect(latestDecisionFor(decisions, 'missing-weather')).toBeNull();
+  });
+});
+
+describe('summarizeDecision', () => {
+  it('résume choix, date et motif', () => {
+    const summary = summarizeDecision(makeDecision({ choice: 'keep-to-verify', reason: 'À recouper' }));
+    expect(summary?.choice).toBe('keep-to-verify');
+    expect(summary?.text).toMatch(/^Laissée « à vérifier » le .*2026.* : « À recouper »$/);
+    expect(summarizeDecision(null)).toBeNull();
   });
 });
