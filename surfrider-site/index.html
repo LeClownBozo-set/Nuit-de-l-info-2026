@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Surfrider : suivi des spots</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1b2b34; }
+    h1 { color: #006d8f; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+    th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
+    .vide { color: #777; }
+  </style>
+</head>
+<body>
+  <h1>Suivi des spots et des sessions</h1>
+  <h2>Spots</h2>
+  <table id="spots"><thead><tr><th>Spot</th><th>Zone</th></tr></thead><tbody></tbody></table>
+  <h2>Sessions enregistrées</h2>
+  <p id="sessions-vide" class="vide">Aucune session pour l'instant.</p>
+  <table id="sessions" hidden>
+    <thead><tr><th>#</th><th>Spot</th><th>Durée</th><th>Pratiquants</th><th>Déchets</th><th>Produits</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <script>
+    const texte = (t) => { const td = document.createElement("td"); td.textContent = t; return td; };
+    async function charger() {
+      const spots = (await (await fetch("/api/spots")).json()).spots;
+      document.querySelector("#spots tbody").replaceChildren(...spots.map(s => {
+        const tr = document.createElement("tr"); tr.append(texte(s.nom), texte(s.zone)); return tr;
+      }));
+      const sessions = (await (await fetch("/api/sessions")).json()).sessions;
+      if (sessions.length) {
+        document.querySelector("#sessions-vide").hidden = true;
+        document.querySelector("#sessions").hidden = false;
+        document.querySelector("#sessions tbody").replaceChildren(...sessions.map(s => {
+          const tr = document.createElement("tr");
+          tr.append(texte(s.id), texte(s.spot), texte(s.duree_minutes + " min"), texte(s.pratiquants),
+                    texte(s.dechets_observes), texte(s.produits_utilises.join(", ")));
+          return tr;
+        }));
+      }
+    }
+    charger();
+  </script>
+</body>
+</html>

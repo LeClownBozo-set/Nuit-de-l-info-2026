@@ -1,113 +1,88 @@
-"""Serveur MCP (stdio) pour l'application Surfrider : défi « IA qu'à demander ».
+"""Serveur MCP (stdio) du site Surfrider : défi « IA qu'à demander ».
 
-Aucune dépendance externe : le protocole JSON-RPC 2.0 de MCP est implémenté
-directement sur stdin/stdout. Les données sont en mémoire (démo).
-shortcut: données de spots fictives et sessions non persistées, brancher une vraie API houle/marée et une base ensuite.
+Les outils ne gardent aucune donnée : ils appellent l'API HTTP du site
+(surfrider-site/app.py). Une session enregistrée par l'assistant apparaît donc sur le site.
+Aucune dépendance externe : JSON-RPC implémenté directement sur stdin/stdout.
 """
 
 import json
+import os
 import sys
-from datetime import datetime, timezone
+import urllib.request
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "surfrider-mcp", "version": "0.1.0"}
+SERVER_INFO = {"name": "surfrider-mcp", "version": "0.2.0"}
 
-# Spots de démonstration : zone + conditions simulées.
-SPOTS = {
-    "Hossegor-La Graviere": {"zone": "Landes", "houle_m": 1.8, "maree": "montante", "vent_kmh": 14, "signalements": ["déchets plastiques"]},
-    "Lacanau-Océan": {"zone": "Gironde", "houle_m": 1.2, "maree": "descendante", "vent_kmh": 22, "signalements": []},
-    "Biarritz-Grande Plage": {"zone": "Pays basque", "houle_m": 2.1, "maree": "basse", "vent_kmh": 18, "signalements": ["pollution bactérienne possible"]},
-}
-
-SESSIONS = []
+# Adresse et jeton du site, configurables par variables d'environnement.
+SITE_URL = os.environ.get("SURFRIDER_SITE_URL", "http://127.0.0.1:8000")
+API_TOKEN = os.environ.get("SURFRIDER_API_TOKEN", "demo-token")
 
 
-def _err(msg):
-    raise ValueError(msg)
+def api(method, path, body=None):
+    """Appelle l'API du site. Lève ValueError avec un message lisible en cas d'échec."""
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(
+        SITE_URL + path,
+        method=method,
+        data=data,
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {API_TOKEN}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read())
+    except HTTPError as exc:
+        with exc:
+            try:
+                message = json.loads(exc.read()).get("error", str(exc))
+            except (json.JSONDecodeError, AttributeError):
+                message = str(exc)
+        raise ValueError(message)
+    except URLError as exc:
+        raise ValueError(f"site Surfrider injoignable ({SITE_URL}) : {exc.reason}")
 
 
-def _check_str(args, key):
-    value = args.get(key)
-    if not isinstance(value, str) or not value.strip():
-        _err(f"'{key}' doit être une chaîne non vide")
-    return value.strip()
-
-
-def _check_int(args, key, default=0, minimum=0):
-    value = args.get(key, default)
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        _err(f"'{key}' doit être un entier >= {minimum}")
-    return value
+def list_spots(args):
+    return api("GET", "/api/spots")
 
 
 def get_spot_conditions(args):
-    spot = _check_str(args, "spot")
-    if spot not in SPOTS:
-        _err(f"spot inconnu : {spot}. Spots disponibles : {', '.join(SPOTS)}")
-    data = SPOTS[spot]
-    return {"spot": spot, **data}
+    spot = args.get("spot")
+    if not isinstance(spot, str) or not spot.strip():
+        raise ValueError("'spot' doit être une chaîne non vide")
+    return api("GET", f"/api/spots/{quote(spot.strip())}/conditions")
 
 
 def log_surf_session(args):
-    spot = _check_str(args, "spot")
-    if spot not in SPOTS:
-        _err(f"spot inconnu : {spot}")
-    duree = _check_int(args, "duree_minutes", minimum=1)
-    baigneurs = _check_int(args, "baigneurs")
-    pratiquants = _check_int(args, "pratiquants")
-    bateaux = _check_int(args, "bateaux")
-    dechets = _check_int(args, "dechets_observes")
-    produits = args.get("produits_utilises", [])
-    if not isinstance(produits, list) or not all(isinstance(p, str) for p in produits):
-        _err("'produits_utilises' doit être une liste de chaînes")
-
-    session = {
-        "id": len(SESSIONS) + 1,
-        "spot": spot,
-        "zone": SPOTS[spot]["zone"],
-        "date": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-        "duree_minutes": duree,
-        "baigneurs": baigneurs,
-        "pratiquants": pratiquants,
-        "bateaux": bateaux,
-        "dechets_observes": dechets,
-        "produits_utilises": [p.strip().lower() for p in produits if p.strip()],
-    }
-    SESSIONS.append(session)
-    return {"enregistree": True, "session": session}
+    return api("POST", "/api/sessions", args)
 
 
 def export_surfrider_report(args):
-    zone = _check_str(args, "zone")
-    sessions = [s for s in SESSIONS if s["zone"].lower() == zone.lower()]
-    produits = {}
-    for s in sessions:
-        for p in s["produits_utilises"]:
-            produits[p] = produits.get(p, 0) + 1
-    n = len(sessions)
-    return {
-        "zone": zone,
-        "nombre_sessions": n,
-        "duree_totale_minutes": sum(s["duree_minutes"] for s in sessions),
-        "moyenne_pratiquants": round(sum(s["pratiquants"] for s in sessions) / n, 1) if n else 0,
-        "dechets_observes_total": sum(s["dechets_observes"] for s in sessions),
-        "produits_utilises": produits,
-    }
+    zone = args.get("zone")
+    if not isinstance(zone, str) or not zone.strip():
+        raise ValueError("'zone' doit être une chaîne non vide")
+    return api("GET", f"/api/report?zone={quote(zone.strip())}")
 
 
 TOOLS = {
+    "list_spots": {
+        "fn": list_spots,
+        "description": "Liste les spots connus (nom et zone). À appeler avant log_surf_session si le nom du spot est incertain.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
     "get_spot_conditions": {
         "fn": get_spot_conditions,
         "description": "Houle, marée, vent et derniers signalements de pollution sur un spot.",
         "inputSchema": {
             "type": "object",
-            "properties": {"spot": {"type": "string", "description": "Nom exact du spot"}},
+            "properties": {"spot": {"type": "string", "description": "Nom du spot (une partie du nom suffit)"}},
             "required": ["spot"],
         },
     },
     "log_surf_session": {
         "fn": log_surf_session,
-        "description": "Enregistre une session de surf à partir d'un débrief en langage naturel déjà structuré par l'assistant.",
+        "description": "Enregistre une session de surf sur le site Surfrider, à partir d'un débrief déjà structuré par l'assistant.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -124,7 +99,7 @@ TOOLS = {
     },
     "export_surfrider_report": {
         "fn": export_surfrider_report,
-        "description": "Synthèse statistique exportable d'une zone pour l'association.",
+        "description": "Synthèse statistique exportable d'une zone (sessions, durée, déchets, produits) pour l'association.",
         "inputSchema": {
             "type": "object",
             "properties": {"zone": {"type": "string"}},
@@ -146,7 +121,6 @@ def handle(message):
     """Traite un message JSON-RPC. Renvoie la réponse, ou None pour une notification."""
     method = message.get("method")
     req_id = message.get("id")
-    is_notification = "id" not in message
 
     if method == "initialize":
         return _result(req_id, {
@@ -154,7 +128,7 @@ def handle(message):
             "capabilities": {"tools": {}},
             "serverInfo": SERVER_INFO,
         })
-    if is_notification:
+    if "id" not in message:
         return None
     if method == "ping":
         return _result(req_id, {})

@@ -1,43 +1,60 @@
 # Surfrider MCP : « IA qu'à demander » (défi Cyberg)
 
-Serveur MCP (stdio, sans dépendance) qui permet à un assistant IA d'interroger les spots et d'enregistrer une session de surf en langage naturel.
+Serveur MCP (stdio, sans dépendance) branché sur le site Surfrider ([`../surfrider-site`](../surfrider-site)). Il n'a pas de données propres : chaque outil appelle l'API HTTP du site. Une session enregistrée par l'assistant apparaît donc sur le site.
 
 ## Outils exposés
 
-| Outil | Rôle |
-|---|---|
-| `get_spot_conditions(spot)` | Houle, marée, vent et signalements de pollution d'un spot |
-| `log_surf_session(...)` | Enregistre une session (durée, baigneurs, pratiquants, bateaux, déchets, produits utilisés) |
-| `export_surfrider_report(zone)` | Synthèse statistique d'une zone pour l'association |
+| Outil | Action | Rôle |
+|---|---|---|
+| `list_spots()` | lecture | Liste les spots connus (nom, zone) |
+| `get_spot_conditions(spot)` | lecture | Houle, marée, vent et signalements d'un spot |
+| `log_surf_session(...)` | **écriture** | Enregistre une session (spot, durée, pratiquants, déchets, produits…) |
+| `export_surfrider_report(zone)` | lecture | Synthèse statistique d'une zone |
 
-L'assistant convertit le débrief oral en arguments structurés, puis appelle `log_surf_session`.
+Le nom du spot peut être partiel (« Hossegor » trouve « Hossegor-La Graviere »). En cas de doute, l'assistant appelle `list_spots` d'abord.
 
-## Lancer le serveur
+## Mise en place
 
-```bash
-python3 server.py
-```
+1. Lancer le site (dans un terminal) :
+   ```bash
+   cd surfrider-site
+   SURFRIDER_API_TOKEN=mon-secret python3 app.py   # http://127.0.0.1:8000
+   ```
+2. Brancher le serveur MCP à Claude Code (dans le dossier du dépôt) :
+   ```bash
+   claude mcp add surfrider \
+     -e SURFRIDER_SITE_URL=http://127.0.0.1:8000 \
+     -e SURFRIDER_API_TOKEN=mon-secret \
+     -- python3 /chemin/absolu/vers/surfrider-mcp/server.py
+   ```
+3. Demander en langage naturel : *« Je suis sorti 1h30 à Hossegor avec 12 pratiquants, 3 déchets, crème solaire. Enregistre ma session. »*
 
-Exemple de connexion (Claude Desktop, `claude_desktop_config.json`) :
+Pour Claude Desktop, ajouter dans `claude_desktop_config.json` :
 
 ```json
 {
   "mcpServers": {
     "surfrider": {
       "command": "python3",
-      "args": ["/chemin/absolu/vers/surfrider-mcp/server.py"]
+      "args": ["/chemin/absolu/vers/surfrider-mcp/server.py"],
+      "env": {"SURFRIDER_SITE_URL": "http://127.0.0.1:8000", "SURFRIDER_API_TOKEN": "mon-secret"}
     }
   }
 }
 ```
 
+Le site affiche les sessions sur sa page d'accueil.
+
 ## Tests
 
 ```bash
-python3 -m unittest -v test_server
+python3 -m unittest -v test_server          # ici, depuis surfrider-mcp/ (démarre le site en interne)
+cd ../surfrider-site && python3 -m unittest -v test_app
 ```
 
-## Limites connues
+## Sécurité et limites
 
-- Données de spots fictives et conditions simulées : à remplacer par une API houle/marée réelle.
-- Sessions stockées en mémoire, perdues à l'arrêt du serveur.
+- **Authentification** : les écritures exigent un jeton (`SURFRIDER_API_TOKEN`). Le défaut `demo-token` ne doit pas servir en production.
+- **Pas de confirmation** avant `log_surf_session` : l'assistant écrit directement.
+- **Données** : spots fictifs, conditions simulées, sessions en mémoire (perdues à l'arrêt du site).
+- **Transport** : stdio uniquement, pas encore de serveur HTTP distant.
