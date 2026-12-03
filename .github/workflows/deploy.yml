@@ -40,7 +40,7 @@ jobs:
 
       - name: Récupérer le code
         if: steps.token.outputs.present == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer Node 22
         if: steps.token.outputs.present == 'true'
