@@ -12,6 +12,13 @@ export function formatDay(day: string): string {
   return DATE.format(new Date(`${day}T00:00:00Z`));
 }
 
+const MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** Mois YYYY-MM : « nov. 2026 ». */
+export function formatMonth(month: string): string {
+  return MONTH.format(new Date(`${month}-01T00:00:00Z`));
+}
+
 /** Points avec signe et virgule décimale : −12,5 ou +3. */
 export function formatPoints(points: number): string {
   let sign = '';

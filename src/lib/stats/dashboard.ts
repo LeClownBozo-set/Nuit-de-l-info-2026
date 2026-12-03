@@ -1,4 +1,5 @@
-import { PRODUCT_LABELS, WASTE_LABELS } from '../labels';
+import { PRODUCT_LABELS, SYMPTOM_LABELS, WASTE_LABELS } from '../labels';
+import { formatMonth } from './format';
 import { SYMPTOMS, type CountItem, type Product, type SurfSession, type Symptom, type WasteType } from '../types';
 import { countBy } from './index';
 
@@ -95,5 +96,15 @@ export function headlines(stats: DashboardStats) {
     waste: topWaste
       ? `${WASTE_LABELS[topWaste.key]} : ${percent(topWaste.count / wasteTotal)} des ${wasteTotal.toLocaleString('fr-FR')} déchets signalés`
       : 'Aucun déchet signalé sur la période',
+  };
+}
+
+/** Données prêtes pour les graphes (libellés français, aucun nom de waterman). */
+export function chartData(stats: DashboardStats) {
+  return {
+    symptomSeries: SYMPTOMS.map((key, i) => ({ key, label: SYMPTOM_LABELS[key], color: `var(--chart-${i + 1})` })),
+    symptomMonths: stats.symptomsByMonth.map((m) => ({ ...m, label: formatMonth(m.month) })),
+    products: stats.topProducts.map((p) => ({ label: PRODUCT_LABELS[p.key], value: p.count })),
+    waste: stats.topWaste.map((w) => ({ label: WASTE_LABELS[w.key], value: w.count })),
   };
 }

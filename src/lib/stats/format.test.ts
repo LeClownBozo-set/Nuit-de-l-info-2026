@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDateTime, formatDay, formatPoints, formatScore } from './format';
+import { formatDateTime, formatDay, formatMonth, formatPoints, formatScore } from './format';
 
 describe('formats', () => {
   it('formate une date-heure en français, heure de Paris', () => {
@@ -9,6 +9,10 @@ describe('formats', () => {
 
   it('formate un jour sans décalage', () => {
     expect(formatDay('2026-12-01')).toMatch(/1 déc\.? 2026/);
+  });
+
+  it('formate un mois', () => {
+    expect(formatMonth('2026-11')).toMatch(/nov\.? 2026/);
   });
 
   it('signe les points', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeDashboard, headlines, isSummerSeason, symptomsByMonth, wasteTotals } from './dashboard';
+import { chartData, computeDashboard, headlines, isSummerSeason, symptomsByMonth, wasteTotals } from './dashboard';
 import { cleanSession } from './fixtures';
 
 const sessions = [
@@ -75,5 +75,16 @@ describe('headlines', () => {
   it('accorde au singulier', () => {
     const h = headlines(computeDashboard([sessions[0]]));
     expect(h.symptoms).toBe('Des symptômes signalés 1 mois sur 1, 1 session touchée');
+  });
+});
+
+describe('chartData', () => {
+  it('prépare libellés français et séries dans un ordre fixe', () => {
+    const data = chartData(computeDashboard(sessions));
+    expect(data.symptomSeries.map((s) => s.color)).toEqual(['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)']);
+    expect(data.symptomSeries[1].label).toBe('Gastro-entérite');
+    expect(data.symptomMonths[0].label).toMatch(/juil\.? 2026/);
+    expect(data.products[0]).toEqual({ label: 'Crème solaire', value: 2 });
+    expect(data.waste[0]).toEqual({ label: 'Plastique', value: 5 });
   });
 });
