@@ -1,12 +1,12 @@
 import type { Conditions, Crowd, CountItem, SpotStats, SurfSession } from '../types';
+import { computeWaterQuality, WATER_QUALITY_RULE } from './waterQuality';
 
 /**
  * Statistiques d'un spot (périmètre personne 4).
- * Version socle volontairement simple : la personne 4 la remplace par la règle documentée
- * du score de qualité d'eau (waterQuality.ts) et la détection d'anomalies.
+ * Le score de qualité d'eau suit la règle documentée de waterQuality.ts.
  */
 
-export const MIN_SESSIONS_FOR_SCORE = 3;
+export { MIN_SESSIONS_FOR_SCORE } from './waterQuality';
 const EMPTY_CROWD: Crowd = { bathers: 0, practitioners: 0, fishingBoats: 0, leisureBoats: 0, sailBoats: 0 };
 
 export function countBy<T extends string>(values: T[]): CountItem<T>[] {
@@ -37,9 +37,6 @@ export function averageCrowd(sessions: SurfSession[]): Crowd {
   };
 }
 
-export const SOCLE_RULE =
-  "Score provisoire : 100 − 3 points par déchet signalé − 10 points par symptôme signalé − 1 point par mm de pluie sur 24 h, borné entre 0 et 100. Moins de 3 fiches : données insuffisantes.";
-
 export function computeSpotStats(
   spotId: string,
   sessions: SurfSession[],
@@ -47,19 +44,19 @@ export function computeSpotStats(
   now = new Date(),
 ): SpotStats {
   const sorted = [...sessions].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const waste = sorted.reduce((sum, s) => sum + s.waste.reduce((w, o) => w + o.count, 0), 0);
-  const symptoms = sorted.reduce((sum, s) => sum + s.symptoms.length, 0);
-  const rain = conditions?.rainMm24h ?? 0;
-  const enough = sorted.length >= MIN_SESSIONS_FOR_SCORE;
-  const raw = 100 - waste * 3 - symptoms * 10 - rain;
+  const quality = computeWaterQuality(sorted, conditions, now);
   return {
     spotId,
     sessionsCount: sorted.length,
     lastReportAt: sorted[0]?.createdAt ?? null,
-    waterQualityScore: enough ? Math.max(0, Math.min(100, Math.round(raw))) : null,
+    waterQualityScore: quality.score,
     avgCrowd: averageCrowd(sorted),
     topProducts: countBy(sorted.flatMap((s) => s.products)).slice(0, 5),
     topWaste: countBy(sorted.flatMap((s) => s.waste.map((w) => w.type))).slice(0, 5),
-    provenance: { sessionIds: sorted.map((s) => s.id), rule: SOCLE_RULE, computedAt: now.toISOString() },
+    provenance: {
+      sessionIds: quality.usedSessions.map((s) => s.id),
+      rule: WATER_QUALITY_RULE,
+      computedAt: now.toISOString(),
+    },
   };
 }

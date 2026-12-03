@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generateMockSessions } from '../mocks/sessions';
+import { cleanSession, cleanSessions, dryConditions, NOW } from './fixtures';
 import { averageCrowd, computeSpotStats, countBy } from './index';
+import { WATER_QUALITY_RULE } from './waterQuality';
 
 describe('stats socle', () => {
   const sessions = generateMockSessions(10);
@@ -23,12 +25,16 @@ describe('stats socle', () => {
     expect(stats.sessionsCount).toBe(2);
   });
 
-  it('borne le score entre 0 et 100 et trace la provenance', () => {
-    const stats = computeSpotStats('x', sessions, { rainMm24h: 500 } as never, new Date('2026-12-03T00:00:00Z'));
-    expect(stats.waterQualityScore).toBe(0);
-    expect(stats.provenance.sessionIds).toHaveLength(10);
-    expect(stats.provenance.computedAt).toBe('2026-12-03T00:00:00.000Z');
-    expect(stats.lastReportAt).toBe(stats.provenance.sessionIds.length ? sessions[0].createdAt : null);
+  it('note avec la règle documentée et trace la provenance des seules fiches retenues', () => {
+    const fresh = cleanSessions(3);
+    const old = cleanSession({ id: 'old', date: '2026-09-01', createdAt: '2026-09-01T10:00:00.000Z' });
+    const stats = computeSpotStats('x', [old, ...fresh], dryConditions(), NOW);
+    expect(stats.waterQualityScore).toBe(100);
+    expect(stats.sessionsCount).toBe(4);
+    expect(stats.provenance.sessionIds).toEqual(['c-3', 'c-2', 'c-1']);
+    expect(stats.provenance.rule).toBe(WATER_QUALITY_RULE);
+    expect(stats.provenance.computedAt).toBe(NOW.toISOString());
+    expect(stats.lastReportAt).toBe(fresh[2].createdAt);
   });
 
   it('gère une liste vide', () => {
