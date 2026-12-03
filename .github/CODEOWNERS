@@ -1,0 +1,57 @@
+# Propriétaires par périmètre (carte d'AGENTS.md).
+# TODO : remplacer @Z3phyr1s par le pseudo GitHub de chaque membre de l'équipe.
+# La dernière règle qui correspond l'emporte : les règles générales sont en tête.
+
+# 1 Lead : socle, configs, CI
+*                               @Z3phyr1s
+/package.json                   @Z3phyr1s
+/AGENTS.md                      @Z3phyr1s
+/src/lib/types.ts               @Z3phyr1s
+/src/lib/labels.ts              @Z3phyr1s
+/src/lib/data/                  @Z3phyr1s
+/src/lib/mocks/                 @Z3phyr1s
+/src/lib/ai.ts                  @Z3phyr1s
+/src/app/layout.tsx             @Z3phyr1s
+/src/app/globals.css            @Z3phyr1s
+/.github/                       @Z3phyr1s
+
+# 2 Pré-session
+/src/app/page.tsx               @Z3phyr1s
+/src/app/spots/                 @Z3phyr1s
+/src/components/spots/          @Z3phyr1s
+/src/lib/conditions/            @Z3phyr1s
+
+# 3 Post-session
+/src/app/session/               @Z3phyr1s
+/src/components/session/        @Z3phyr1s
+/src/lib/validation/            @Z3phyr1s
+/src/app/api/sessions/          @Z3phyr1s
+
+# 4 Données / Data Detective
+/src/app/dashboard/             @Z3phyr1s
+/src/app/api/export/            @Z3phyr1s
+/src/lib/stats/                 @Z3phyr1s
+/src/components/trust/          @Z3phyr1s
+
+# 5 MCP
+/src/app/api/mcp/               @Z3phyr1s
+/src/lib/mcp/                   @Z3phyr1s
+/docs/MCP.md                    @Z3phyr1s
+
+# 6 Casino
+/src/lib/casino/                @Z3phyr1s
+/src/components/casino/         @Z3phyr1s
+/src/app/collection/            @Z3phyr1s
+/src/app/not-found.tsx          @Z3phyr1s
+/public/sounds/                 @Z3phyr1s
+
+# 7 GreenSkill
+/.claude/skills/greenskill-analyser/  @Z3phyr1s
+/.gemini/commands/              @Z3phyr1s
+/docs/GREENSKILL.md             @Z3phyr1s
+/scripts/                       @Z3phyr1s
+
+# 8 Équipement
+/src/app/equipement/            @Z3phyr1s
+/src/components/product/        @Z3phyr1s
+/src/data/products/             @Z3phyr1s
