@@ -14,7 +14,7 @@ import type {
   SurfSessionInput,
 } from '../types';
 import { toCsvRows } from './csv';
-import { getStore } from './store';
+import { getRepository } from './store';
 
 /**
  * Seule porte d'accès aux données de l'application.
@@ -40,7 +40,7 @@ function newId(): string {
 
 export async function createSession(input: SurfSessionInput, source: SessionSource = 'form'): Promise<SurfSession> {
   const session: SurfSession = { ...input, id: newId(), source, createdAt: new Date().toISOString() };
-  getStore().sessions.unshift(session);
+  await getRepository().insertSession(session);
   return session;
 }
 
@@ -58,7 +58,8 @@ export function matchesFilter(session: SurfSession, filter: SessionFilter, spots
 }
 
 export async function listSessions(filter: SessionFilter = {}): Promise<SurfSession[]> {
-  return getStore().sessions.filter((s) => matchesFilter(s, filter));
+  const sessions = await getRepository().listSessions(filter);
+  return sessions.filter((s) => matchesFilter(s, filter));
 }
 
 export async function getSpotStats(spotId: string, now = new Date()): Promise<SpotStats> {
@@ -74,11 +75,10 @@ export async function exportSessions(filter: SessionFilter, format: ExportFormat
 
 export async function addAuditDecision(input: AuditDecisionInput): Promise<AuditDecision> {
   const decision: AuditDecision = { ...input, id: newId(), at: new Date().toISOString() };
-  getStore().decisions.unshift(decision);
+  await getRepository().insertDecision(decision);
   return decision;
 }
 
 export async function listAuditDecisions(spotId?: string): Promise<AuditDecision[]> {
-  const all = getStore().decisions;
-  return spotId ? all.filter((d) => d.spotId === spotId) : all;
+  return getRepository().listDecisions(spotId);
 }
