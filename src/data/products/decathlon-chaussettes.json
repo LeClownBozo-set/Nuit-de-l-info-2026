@@ -1,0 +1,261 @@
+{
+  "supermodelId": "300219",
+  "webLabel": "Chaussettes de sport hautes rs 100",
+  "brandLabel": "DECATHLON",
+  "natureLabel": "chaussettes",
+  "url": "p/chaussettes-de-sport-hautes-rs-100-noir-lot-de-3/300219/c1m962376",
+  "catchline": "Cette chaussette de tennis Artengo à majorité coton , permet de débuter la pratique du tennis  en toute confiance, avec un produit adapté aux contraintes de ce sport.\nVendues en lot de 3 paires.",
+  "designedFor": "le joueur de tennis DEBUTANT souhaitant une chaussette confortable adaptée à sa pratique.",
+  "reviews": {
+    "notation": 4.76,
+    "count": 6927
+  },
+  "climateImpactKgCO2e": {
+    "total": "1.4533529135075465"
+  },
+  "guarantee": "1",
+  "communicationWeight": "0.112 kg",
+  "maintenanceAdv": "Laver avec un programme délicat.\nLaver avant la première utilisation.",
+  "functionalities": [
+    {
+      "functionalityTitle": "La bouclette",
+      "functionalityValue": "Au niveau  de la bouclette, le tissu est plus épais (plus de matière à cet endroit) ce qui vous procure plus de résistance et plus de confort.\nSur cette chaussette de sport Artengo, nous retrouvons de la bouclette sous le talon, sous les orteils et la plante des pieds."
+    }
+  ],
+  "productBenefits": [
+    {
+      "productBenefitLabel": "résistance au frottement",
+      "productBenefitValue": "Talon et pointe renforcés pour plus de résistance."
+    },
+    {
+      "productBenefitLabel": "limitation des irritations",
+      "productBenefitValue": "Renforts bouclettes sur les zones de frottement. Confort du coton."
+    },
+    {
+      "productBenefitLabel": "maintien du produit",
+      "productBenefitValue": "Chaussette formée pour épouser le pied. Bonne élasticité donnée par l'élasthanne"
+    }
+  ],
+  "structurationValues": [
+    {
+      "structurationTypeLabel": "niveau de pratique",
+      "structurationValueLabel": "débutant"
+    },
+    {
+      "structurationTypeLabel": "niveau de pratique",
+      "structurationValueLabel": "tous niveaux"
+    },
+    {
+      "structurationTypeLabel": "intensité",
+      "structurationValueLabel": "intensité faible"
+    },
+    {
+      "structurationTypeLabel": "type de tige",
+      "structurationValueLabel": "tige haute"
+    },
+    {
+      "structurationTypeLabel": "matière principale",
+      "structurationValueLabel": "coton"
+    },
+    {
+      "structurationTypeLabel": "style",
+      "structurationValueLabel": "uni"
+    },
+    {
+      "structurationTypeLabel": "options",
+      "structurationValueLabel": "avec bouclette"
+    },
+    {
+      "structurationTypeLabel": "limitation des irritations",
+      "structurationValueLabel": "réduction des irritations"
+    },
+    {
+      "structurationTypeLabel": "conditionnement",
+      "structurationValueLabel": "lot de 3 paires "
+    },
+    {
+      "structurationTypeLabel": "épaisseur de la chaussette",
+      "structurationValueLabel": "fine"
+    },
+    {
+      "structurationTypeLabel": "hauteur de la chaussette",
+      "structurationValueLabel": "mi-mollet"
+    },
+    {
+      "structurationTypeLabel": "zones renforcées",
+      "structurationValueLabel": "renforts talons"
+    },
+    {
+      "structurationTypeLabel": "zones renforcées",
+      "structurationValueLabel": "renforts pointes"
+    }
+  ],
+  "sports": [
+    {
+      "sportLabel": "badminton"
+    },
+    {
+      "sportLabel": "frescobol"
+    },
+    {
+      "sportLabel": "padel"
+    },
+    {
+      "sportLabel": "racquetball"
+    },
+    {
+      "sportLabel": "speedball"
+    },
+    {
+      "sportLabel": "squash"
+    },
+    {
+      "sportLabel": "pickleball"
+    },
+    {
+      "sportLabel": "tennis"
+    },
+    {
+      "sportLabel": "frontenis"
+    },
+    {
+      "sportLabel": "chistera"
+    },
+    {
+      "sportLabel": "pasaka"
+    },
+    {
+      "sportLabel": "pelote à main nue"
+    },
+    {
+      "sportLabel": "rebot"
+    },
+    {
+      "sportLabel": "xare"
+    },
+    {
+      "sportLabel": "pala gomme pleine"
+    },
+    {
+      "sportLabel": "jokari"
+    }
+  ],
+  "models": [
+    {
+      "modelId": "962376",
+      "webLabel": "Chaussettes de sport hautes rs 100 noir lot de 3",
+      "colors": [
+        {
+          "colorLabel": "noir",
+          "colorHexa": "#000000"
+        }
+      ],
+      "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+      "image": "https://contents.mediadecathlon.com/p1789916/k$72113458523d23bcc008f6c2f662d1d0/picture.jpg",
+      "skus": [
+        {
+          "size": "35/38",
+          "price": 3,
+          "availability": false
+        },
+        {
+          "size": "39/42",
+          "price": 3,
+          "availability": false
+        },
+        {
+          "size": "43/46",
+          "price": 3,
+          "availability": false
+        }
+      ]
+    },
+    {
+      "modelId": "8488911",
+      "webLabel": "Chaussettes de sport hautes rs 100  blanche lot de 3",
+      "colors": [
+        {
+          "colorLabel": "blanc",
+          "colorHexa": "#FFFFFF"
+        }
+      ],
+      "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+      "image": "https://contents.mediadecathlon.com/p2204947/k$ab29598d48ee60733e360fa1b3468413/picture.jpg",
+      "skus": [
+        {
+          "size": "35/38",
+          "price": 3.79,
+          "availability": true
+        },
+        {
+          "size": "39/42",
+          "price": 3.79,
+          "availability": true
+        },
+        {
+          "size": "43/46",
+          "price": 3.79,
+          "availability": false
+        }
+      ]
+    },
+    {
+      "modelId": "8795952",
+      "webLabel": "Chaussettes de sport hautes lot de 3, RS 100 blanc",
+      "colors": [
+        {
+          "colorLabel": "blanc ultra",
+          "colorHexa": "#F7F7FF"
+        }
+      ],
+      "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+      "image": "https://contents.mediadecathlon.com/p3061753/k$337c55202eef5213970d0dc3e895112f/picture.jpg",
+      "skus": [
+        {
+          "size": "35/38",
+          "price": 3.99,
+          "availability": true
+        },
+        {
+          "size": "39/42",
+          "price": 3.99,
+          "availability": true
+        },
+        {
+          "size": "43/46",
+          "price": 3.99,
+          "availability": true
+        }
+      ]
+    },
+    {
+      "modelId": "8795951",
+      "webLabel": "Chaussettes de sport hautes lot de 3, RS 100 noir",
+      "colors": [
+        {
+          "colorLabel": "noir fumé",
+          "colorHexa": "#2C2B2E"
+        }
+      ],
+      "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+      "image": "https://contents.mediadecathlon.com/p3061813/k$7a76e90bdc221cbf07d7ff142c671258/picture.jpg",
+      "skus": [
+        {
+          "size": "35/38",
+          "price": 3.99,
+          "availability": true
+        },
+        {
+          "size": "39/42",
+          "price": 3.99,
+          "availability": true
+        },
+        {
+          "size": "43/46",
+          "price": 3.99,
+          "availability": true
+        }
+      ]
+    }
+  ]
+}
