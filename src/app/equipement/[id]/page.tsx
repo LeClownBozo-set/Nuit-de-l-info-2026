@@ -4,7 +4,6 @@ import { buildIndicators } from '@/components/product/indicators';
 import { ProductPage } from '@/components/product/ProductPage';
 import { selectProfile } from '@/components/product/profiles';
 import { ReadingPreferences } from '@/components/product/ReadingPreferences';
-import { ReviewList } from '@/components/product/ReviewList';
 import { loadSpotContext, spotParam, withSpot } from '@/components/product/spot-context';
 import { getProduct } from '@/data/products';
 import { listSpots } from '@/lib/data';
@@ -36,7 +35,6 @@ export default async function ProductRoute({ params, searchParams }: PageProps<'
         spots={spots}
         path={path}
         catalogHref={withSpot('/equipement', spotContext?.spot.id)}
-        reviews={<ReviewList reviews={product.reviews} />}
       />
     </ReadingPreferences>
   );

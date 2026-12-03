@@ -19,6 +19,7 @@ export type SectionId =
   | 'impact'
   | 'composition'
   | 'reviews'
+  | 'ask'
   | 'care';
 
 export type IndicatorId = 'price' | 'rating' | 'levels' | 'weight' | 'climate' | 'guarantee' | 'thickness' | 'spf' | 'formula';
@@ -34,6 +35,8 @@ export interface ProductProfile {
   sections: SectionId[];
   indicators: IndicatorId[];
   primaryAction: { label: string; section: SectionId };
+  /** Exemple de question affiché dans le champ « Une question ? » */
+  askExample: string;
   /** Titres propres au profil ; les autres sections gardent leur titre par défaut */
   titles: Partial<Record<SectionId, string>>;
 }
@@ -48,6 +51,7 @@ const DEFAULT_TITLES: Record<SectionId, string> = {
   impact: 'Impact sur le milieu',
   composition: 'Composition',
   reviews: 'Avis',
+  ask: 'Une question sur cet article ?',
   care: 'Entretien',
 };
 
@@ -57,9 +61,10 @@ export const PROFILES: Record<ProfileId, ProductProfile> = {
     name: 'Fiche express',
     tone: 'simple',
     audienceTitle: 'Pour qui ?',
-    sections: ['quick-buy', 'size-guide', 'benefits', 'reviews', 'care'],
+    sections: ['quick-buy', 'size-guide', 'benefits', 'reviews', 'ask', 'care'],
     indicators: ['price', 'rating', 'climate'],
     primaryAction: { label: 'Choisir ma taille', section: 'quick-buy' },
+    askExample: 'elles passent en machine à 40 degrés ?',
     titles: { 'quick-buy': 'Achat rapide', 'size-guide': 'Quelle taille prendre ?', benefits: 'Ce qu’on aime' },
   },
   expert: {
@@ -67,9 +72,10 @@ export const PROFILES: Record<ProfileId, ProductProfile> = {
     name: 'Fiche technique',
     tone: 'expert',
     audienceTitle: 'Conçu pour',
-    sections: ['specs', 'size-guide', 'features', 'benefits', 'reviews', 'quick-buy', 'care'],
+    sections: ['specs', 'size-guide', 'features', 'benefits', 'reviews', 'ask', 'quick-buy', 'care'],
     indicators: ['price', 'weight', 'rating', 'guarantee'],
     primaryAction: { label: 'Comparer les tailles', section: 'size-guide' },
+    askExample: 'quelle taille pour 1,78 m ?',
     titles: { specs: 'Fiche technique', 'size-guide': 'Géométrie et comparateur de tailles', features: 'Composants' },
   },
   thermique: {
@@ -77,9 +83,10 @@ export const PROFILES: Record<ProfileId, ProductProfile> = {
     name: 'Fiche selon l’eau du spot',
     tone: 'pratique',
     audienceTitle: 'Pour qui ?',
-    sections: ['thickness', 'size-guide', 'features', 'benefits', 'reviews', 'quick-buy', 'care'],
+    sections: ['thickness', 'size-guide', 'features', 'benefits', 'reviews', 'ask', 'quick-buy', 'care'],
     indicators: ['thickness', 'price', 'guarantee'],
     primaryAction: { label: 'Trouver mon épaisseur', section: 'thickness' },
+    askExample: 'comment l’entretenir après la session ?',
     titles: { thickness: 'Quelle épaisseur pour votre spot ?', features: 'Bien choisir' },
   },
   milieu: {
@@ -87,9 +94,10 @@ export const PROFILES: Record<ProfileId, ProductProfile> = {
     name: 'Fiche impact milieu',
     tone: 'engage',
     audienceTitle: 'Pourquoi cette crème',
-    sections: ['impact', 'composition', 'features', 'benefits', 'reviews', 'quick-buy', 'care'],
+    sections: ['impact', 'composition', 'features', 'benefits', 'reviews', 'ask', 'quick-buy', 'care'],
     indicators: ['formula', 'spf', 'price'],
     primaryAction: { label: 'Voir l’impact sur l’eau', section: 'impact' },
+    askExample: 'est-ce que ça abîme les coraux ?',
     titles: { impact: 'Ce qui finit dans l’eau du spot', features: 'Ce qu’il faut savoir', care: 'Conservation' },
   },
 };

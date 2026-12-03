@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
 import type { Spot } from '@/lib/types';
+import { AskProduct } from './AskProduct';
 import { formatPrice } from './indicators';
 import type { ProductProfile, SectionId } from './profiles';
 import type { SpotContext } from './spot-context';
+import { digestWithoutAi, usagesOf } from './reviews';
+import { ReviewsPanel } from './ReviewsPanel';
 import { SpotPicker } from './SpotPicker';
 import type { CatalogProduct, LabelledText, ProductVariant } from './types';
 
@@ -13,8 +16,6 @@ export interface SectionProps {
   spots: Spot[];
   /** URL de la fiche, pour les formulaires de choix du spot */
   path: string;
-  /** Contenu interactif fourni par la page (avis triés par l'IA) */
-  reviews: ReactNode;
 }
 
 const CARD = 'rounded-lg border border-[var(--line)] p-4';
@@ -280,6 +281,14 @@ export const SECTION_RENDERERS: Record<SectionId, (props: SectionProps) => React
   thickness: (props) => (props.product.wetsuit ? <Thickness {...props} /> : null),
   impact: (props) => (props.product.sunscreen ? <Impact {...props} /> : null),
   composition: ({ product }) => (product.composition ? <p>{product.composition}</p> : null),
-  reviews: ({ product, reviews }) => (product.reviews.length > 0 ? reviews : null),
+  reviews: ({ product }) =>
+    product.reviews.length > 0 ? (
+      <ReviewsPanel
+        productId={product.id}
+        usages={usagesOf(product)}
+        initial={digestWithoutAi(product, { level: 'debutant' })}
+      />
+    ) : null,
+  ask: ({ product, profile }) => <AskProduct productId={product.id} example={profile.askExample} />,
   care: ({ product }) => (product.care.length > 0 ? <SimpleList items={product.care} /> : null),
 };
