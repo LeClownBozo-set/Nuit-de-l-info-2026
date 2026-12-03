@@ -1,0 +1,8 @@
+#!/bin/sh
+# Poka-yoke Toyota : empêche de pousser du code qui casse lint, typecheck ou tests.
+# Contournement exceptionnel (à justifier dans la PR) : git push --no-verify
+echo "pre-push : npm run check (lint + typecheck + tests)..."
+if ! npm run check; then
+  echo "pre-push : échec de npm run check, push annulé. Corrigez avant de pousser." >&2
+  exit 1
+fi
