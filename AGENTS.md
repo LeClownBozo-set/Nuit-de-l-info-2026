@@ -68,6 +68,14 @@ Validation des sessions : schéma Zod partagé dans src/lib/validation/session.t
 - Cache réseau : `fetch(url, { next: { revalidate: 1800 } })`.
 - Avant d'écrire du code Next, consulter `node_modules/next/dist/docs/` en cas de doute.
 
+## Points de raccordement entre rôles (signatures à conserver)
+- `fetchConditions(spot, now?)` dans src/lib/conditions/index.ts (personne 2), appelé par src/lib/data.
+- `computeSpotStats(spotId, sessions, conditions, now?)` dans src/lib/stats/index.ts (personne 4), appelé par src/lib/data.
+- `<SpotOdds spotId />` dans src/components/casino/SpotOdds.tsx (personne 6), affiché par la page spot.
+- `<TrustPanel spotId />` dans src/components/trust/TrustPanel.tsx (personne 4), affiché par la page spot.
+- `awardTokens(session)` dans src/lib/casino/tokens.ts (personne 6), appelé après l'envoi d'une fiche.
+- `sessionInputSchema` dans src/lib/validation/session.ts (personne 3), utilisé par l'API et le MCP.
+
 ## Commandes
 - `npm run dev` : serveur local
 - `npm test` : tests Vitest ; `npm run test:coverage` : couverture (LCOV dans coverage/)
