@@ -4,7 +4,24 @@ Le règlement de la Nuit de l'Info exige une **URL publique permanente**. Line-u
 
 > Ce document décrit la procédure. Il ne dit pas qu'elle a été faite : l'état réel se lit dans la [checklist](#checklist).
 
-## 1. Lier le repo GitHub
+## État actuel
+
+- **Production : https://nuit-du-goon-2026.vercel.app** (projet Vercel `nuit-du-goon-2026`, compte Hobby gratuit).
+- `MCP_API_KEY` est définie en Production et Preview (valeur secrète, non lisible). La personne 5 peut la remplacer par sa propre valeur : `vercel env rm MCP_API_KEY production`, puis `vercel env add MCP_API_KEY production`.
+- `GEMINI_API_KEY` et `DATABASE_URL` ne sont pas encore définies : l'appli tourne avec les replis sans IA et le stockage en mémoire.
+- Le repo appartient au compte GitHub `Z3phyr1s` : l'intégration Git native de Vercel demande que ce compte autorise l'application Vercel. En attendant, le déploiement automatique passe par GitHub Actions (section suivante).
+
+## Déploiement automatique par GitHub Actions
+
+Le workflow [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) construit et déploie la production à chaque push sur `main`. Il lui faut un seul secret :
+
+1. Créer un jeton sur [vercel.com/account/tokens](https://vercel.com/account/tokens), avec le compte propriétaire du projet (scope : le compte Hobby, expiration après la Nuit).
+2. Le propriétaire du repo GitHub (`Z3phyr1s`) l'ajoute dans `Settings → Secrets and variables → Actions → New repository secret`, sous le nom **`VERCEL_TOKEN`**.
+3. Relancer le workflow « Déploiement Vercel » (onglet Actions → Run workflow) pour vérifier.
+
+Sans ce secret, le workflow s'arrête sans erreur. Un déploiement manuel reste possible depuis un poste lié au projet : `npx vercel deploy --prod`.
+
+## 1. Lier le repo GitHub (intégration native, alternative)
 
 1. Sur [vercel.com/new](https://vercel.com/new), se connecter avec GitHub et importer `Z3phyr1s/Nuit-du-goon-2026`. Il faut les droits d'administration sur le repo, ou que le propriétaire autorise l'application Vercel.
 2. Framework : **Next.js** (détecté automatiquement). Laisser les réglages par défaut :

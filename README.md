@@ -4,7 +4,7 @@ Projet de l'équipe **Nuit du Goon** pour la Nuit de l'Info 2026, sujet n°3 por
 
 Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, vent, qualité de l'eau) et **après** (débrief en 30 secondes à la place de la fiche papier). Les données sont agrégées et exportables pour appuyer le plaidoyer de Surfrider en faveur d'une surveillance des eaux toute l'année.
 
-**Démo en ligne : à venir** <!-- URL Vercel de production à renseigner par l'humain, voir docs/DEPLOIEMENT.md -->
+**Démo en ligne : https://nuit-du-goon-2026.vercel.app**
 
 > Légende d'état utilisée dans ce README : **en place** = sur `main` ; **en cours** = point de raccordement présent, fonctionnalité en développement ; **prévu** = pas encore sur `main`.
 

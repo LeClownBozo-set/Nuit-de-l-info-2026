@@ -1,0 +1,61 @@
+name: Déploiement Vercel
+
+# Déploie la production sur https://nuit-du-goon-2026.vercel.app à chaque push sur main.
+# Prérequis : un secret de repo VERCEL_TOKEN (vercel.com/account/tokens).
+# Sans ce secret, le job s'arrête proprement sans échouer.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: team_eaXYoXRSuTYPr2TT2j2v6mZ0
+  VERCEL_PROJECT_ID: prj_4QOlW0HGbg31IuDpy4THJgvMTqSi
+
+jobs:
+  deploy:
+    name: Build et déploiement production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Vérifier la présence du jeton Vercel
+        id: token
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "Secret VERCEL_TOKEN absent : déploiement ignoré."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Récupérer le code
+        if: steps.token.outputs.present == 'true'
+        uses: actions/checkout@v4
+
+      - name: Installer Node 22
+        if: steps.token.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Récupérer la configuration Vercel
+        if: steps.token.outputs.present == 'true'
+        run: npx --yes vercel@68.5.0 pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Construire
+        if: steps.token.outputs.present == 'true'
+        run: npx --yes vercel@68.5.0 build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Déployer en production
+        if: steps.token.outputs.present == 'true'
+        run: npx --yes vercel@68.5.0 deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
