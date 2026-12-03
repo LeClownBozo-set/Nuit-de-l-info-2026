@@ -42,6 +42,7 @@ class SiteApiTests(unittest.TestCase):
         app.PENDING.clear()
         app.USERS.clear()
         app.LOGINS.clear()
+        app.FAILED_LOGINS.clear()
         app._CACHE.clear()
         if app.DATA_FILE.exists():
             app.DATA_FILE.unlink()
@@ -218,6 +219,24 @@ class SiteApiTests(unittest.TestCase):
         status, body, _ = self.request("POST", "/api/login", {"nom": "testeur", "mot_de_passe": "faux-mot-de-passe"}, token=None)
         self.assertEqual(status, 401)
         self.assertIsNone(self.login("testeur", "faux-mot-de-passe"))
+
+    def test_lockout_after_five_wrong_passwords(self):
+        for _ in range(app.MAX_ESSAIS_LOGIN):
+            status, _, _ = self.request("POST", "/api/login", {"nom": "testeur", "mot_de_passe": "faux-faux-faux"}, token=None)
+            self.assertEqual(status, 401)
+        # Même le bon mot de passe est refusé pendant le verrou.
+        status, body, _ = self.request("POST", "/api/login", {"nom": "testeur", "mot_de_passe": MDP}, token=None)
+        self.assertEqual(status, 429)
+        self.assertIsNone(self.login("testeur", MDP))
+
+    def test_lockout_expires_and_counter_restarts(self):
+        for _ in range(app.MAX_ESSAIS_LOGIN):
+            self.request("POST", "/api/login", {"nom": "testeur", "mot_de_passe": "faux-faux-faux"}, token=None)
+        app.FAILED_LOGINS["testeur"]["jusqua"] = time.time() - 1  # le verrou est terminé
+        self.assertIsNotNone(self.login("testeur", MDP))
+        # Un seul échec après le verrou ne reverrouille pas le compte.
+        self.request("POST", "/api/login", {"nom": "testeur", "mot_de_passe": "faux-faux-faux"}, token=None)
+        self.assertIsNotNone(self.login("testeur", MDP))
 
     def test_unknown_user_refused(self):
         self.assertIsNone(self.login("inconnu", MDP))

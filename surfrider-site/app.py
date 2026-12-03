@@ -56,6 +56,9 @@ SESSIONS = []
 PENDING = {}   # id -> {"session": {...}, "expire": horodatage}
 USERS = {}     # nom -> {"salt": hex, "hash": hex}
 LOGINS = {}    # jeton de session -> {"user": nom, "expire": horodatage}
+FAILED_LOGINS = {}  # nom -> {"n": échecs, "jusqua": horodatage de fin de verrou}
+MAX_ESSAIS_LOGIN = 5
+VERROU_LOGIN_S = 300
 _CACHE = {}    # nom du spot -> (horodatage, conditions)
 
 
@@ -373,8 +376,17 @@ class Handler(BaseHTTPRequestHandler):
             data = self._read_json()
             nom = data.get("nom") if isinstance(data, dict) else None
             password = data.get("mot_de_passe") if isinstance(data, dict) else None
+            cle = nom if isinstance(nom, str) else ""
+            essais = FAILED_LOGINS.get(cle, {"n": 0, "jusqua": 0.0})
+            if essais["jusqua"] and time.time() >= essais["jusqua"]:
+                essais = {"n": 0, "jusqua": 0.0}  # verrou terminé : on repart de zéro
+            if essais["jusqua"] and time.time() < essais["jusqua"]:
+                raise ApiError(429, "trop de tentatives, réessaie dans quelques minutes")
             if not verify_login(nom, password):
+                n = essais["n"] + 1
+                FAILED_LOGINS[cle] = {"n": n, "jusqua": time.time() + VERROU_LOGIN_S if n >= MAX_ESSAIS_LOGIN else 0.0}
                 raise ApiError(401, "identifiants incorrects")
+            FAILED_LOGINS.pop(cle, None)
             token = secrets.token_urlsafe(32)
             LOGINS[token] = {"user": nom, "expire": time.time() + CONNEXION_TTL_S}
             self._extra_headers.append(("Set-Cookie", _cookie(token, CONNEXION_TTL_S)))
