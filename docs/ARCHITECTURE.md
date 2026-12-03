@@ -24,8 +24,9 @@ flowchart LR
   end
 
   subgraph Stockage
-    MEM[("Store en mémoire amorcé par les mocks")]
-    PG[("Postgres si DATABASE_URL (prévu)")]
+    REPO["Interface Repository (store.ts)"]
+    MEM[("Mémoire, amorcée par les sessions de démo")]
+    PG[("Postgres Neon si DATABASE_URL")]
   end
 
   OM["Open-Meteo : Marine API et Forecast API"]
@@ -37,8 +38,9 @@ flowchart LR
   P --> DATA
   API --> DATA
   MCP --> DATA
-  DATA --> MEM
-  DATA -.-> PG
+  DATA --> REPO
+  REPO --> MEM
+  REPO -. "si DATABASE_URL" .-> PG
   DATA --> COND
   DATA --> STATS
   COND -. "fetch avec revalidate 1800 s" .-> OM
@@ -47,14 +49,15 @@ flowchart LR
   AI -. "si GEMINI_API_KEY" .-> GEM
 ```
 
-Les traits pointillés désignent des liens optionnels ou prévus : sans Postgres, sans clé Gemini ou sans réseau, l'application fonctionne avec le store mémoire, les données de démo et les replis sans IA.
+Les traits pointillés désignent des liens optionnels : sans Postgres, sans clé Gemini ou sans réseau, l'application fonctionne avec le store mémoire, les données de démo et les replis sans IA.
 
 ## État par brique
 
 | Brique | Fichiers | État sur `main` |
 |---|---|---|
 | Contrat de données | `src/lib/types.ts`, `src/lib/labels.ts` | en place |
-| Couche d'accès | `src/lib/data/index.ts`, `store.ts`, `csv.ts` | en place, store en mémoire |
+| Couche d'accès | `src/lib/data/index.ts`, `csv.ts` | en place |
+| Stockage | `src/lib/data/repository.ts` (interface), `memory.ts`, `postgres.ts`, `store.ts` (sélection) | en place : Postgres si `DATABASE_URL`, mémoire sinon (détails dans [DATA.md](DATA.md)) |
 | Données de démo | `src/lib/mocks/**` (8 spots réels de la côte atlantique, sessions générées) | en place |
 | Helper IA | `src/lib/ai.ts` (`askGemini`, `askGeminiJson`, délai de 8 s) | en place |
 | Conditions | `src/lib/conditions/index.ts` | socle : données de démo, Open-Meteo prévu |
@@ -66,7 +69,6 @@ Les traits pointillés désignent des liens optionnels ou prévus : sans Postgre
 | Validation Zod partagée | `src/lib/validation/session.ts` | prévu (personne 3) |
 | Routes API sessions et export | `src/app/api/sessions/**`, `src/app/api/export/**` | prévu |
 | Endpoint MCP | `src/app/api/mcp/**`, `src/lib/mcp/**` | prévu (dépendances `mcp-handler` et `@modelcontextprotocol/sdk` installées) |
-| Postgres | derrière `src/lib/data/store.ts` | prévu, activé seulement si `DATABASE_URL` est défini |
 
 ## Contrat de données
 
@@ -136,7 +138,7 @@ La carte complète des périmètres est dans [AGENTS.md](../AGENTS.md).
 
 ### Une seule porte d'accès aux données
 
-Pages, routes API et MCP passent tous par `src/lib/data`. On peut remplacer le store mémoire par Postgres sans toucher aux appelants, et le MCP voit exactement les mêmes données que l'interface. Le store mémoire est attaché à `globalThis` pour survivre au rechargement à chaud en développement.
+Pages, routes API et MCP passent tous par `src/lib/data`. Le stockage est derrière une interface `Repository` à deux implémentations : mémoire (local, tests, CI) et Postgres via `@neondatabase/serverless`, choisie par `store.ts` selon `DATABASE_URL`. Les appelants ne changent pas, et le MCP voit exactement les mêmes données que l'interface. Seules les fiches et les décisions d'audit sont persistées : les spots sont statiques et les conditions viennent d'Open-Meteo. Le schéma SQL est décrit dans [DATA.md](DATA.md).
 
 ### Logique en fonctions pures, composants minces
 

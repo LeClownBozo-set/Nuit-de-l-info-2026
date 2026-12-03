@@ -24,12 +24,12 @@ Le règlement de la Nuit de l'Info exige une **URL publique permanente**. Line-u
 | `GEMINI_API_KEY` | non, mais conseillée | Production, Preview | clé de l'API Gemini ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) | l'appli marche, avec les replis sans IA |
 | `GEMINI_MODEL` | non | Production, Preview | modèle Gemini | `gemini-2.5-flash` |
 | `MCP_API_KEY` | oui dès que le MCP est en ligne | Production | jeton exigé par les outils MCP qui écrivent (personne 5) | les outils d'écriture MCP doivent refuser l'appel |
-| `DATABASE_URL` | non | Production | chaîne de connexion Postgres (par exemple Neon via le Marketplace Vercel) | store en mémoire amorcé par les données de démo |
+| `DATABASE_URL` | conseillée pour la démo publique | Production, Preview | chaîne de connexion Postgres ; créée automatiquement par l'intégration Neon du Marketplace Vercel (`Storage → Create Database → Neon`) | stockage en mémoire amorcé par les données de démo |
 
 À savoir :
 
-- **Le support Postgres est prévu, pas encore sur `main`.** Tant qu'il n'est pas livré, `DATABASE_URL` n'a aucun effet.
-- **Le store mémoire n'est pas persistant** : sur Vercel, chaque instance de fonction a sa propre mémoire, qui repart des données de démo à chaque démarrage à froid. Une fiche saisie peut donc disparaître ou n'être visible que sur une instance. C'est acceptable pour une démo, pas pour de la collecte réelle.
+- **Sans `DATABASE_URL`, rien n'est persistant** : sur Vercel, chaque instance de fonction a sa propre mémoire, qui repart des données de démo à chaque démarrage à froid. Une fiche saisie peut disparaître ou n'être visible que sur une instance. Pour la démo publique, brancher une base.
+- **Avec `DATABASE_URL`**, les tables sont créées au premier appel (`CREATE TABLE IF NOT EXISTS`) et la table `sessions` est amorcée avec les sessions de démo si elle est vide. Aucune migration à lancer à la main. Détails dans [DATA.md](DATA.md).
 - Une variable modifiée ne s'applique qu'aux **nouveaux déploiements** : redéployer après tout changement (`Deployments → … → Redeploy`).
 - Générer `MCP_API_KEY` avec une valeur aléatoire longue, par exemple `openssl rand -hex 32`, et ne la transmettre qu'aux personnes qui configurent le client MCP.
 
@@ -40,13 +40,14 @@ Sur l'URL de production (à reporter dans le [README](../README.md)) :
 1. **Build** : le déploiement est `Ready`, sans erreur dans les logs de build.
 2. **Accueil** : `/` affiche la liste des spots.
 3. **Page spot** : `/spots/biarritz-cote-des-basques` répond (200), et un identifiant inconnu comme `/spots/inconnu` renvoie la page 404.
-4. **Navigation** : chaque entrée du menu répond sans erreur (débrief, historique, dashboard, collection, équipement).
-5. **IA** : quand une fonctionnalité IA est livrée, vérifier qu'elle répond avec la clé, puis qu'elle bascule sur son repli si on retire la clé dans un déploiement de prévisualisation.
-6. **Conditions** : quand Open-Meteo est branché, les conditions affichées portent l'origine `live` ; sinon `mock`.
-7. **MCP** : quand l'endpoint est livré, suivre la procédure de `docs/MCP.md` (rédigé par la personne 5) et vérifier qu'un outil d'écriture sans `MCP_API_KEY` est refusé.
-8. **Export** : quand la route d'export est livrée, télécharger un CSV et un JSON depuis le dashboard.
-9. **Logs** : `Logs` du projet Vercel, aucune erreur 500 pendant ce parcours.
-10. **Mobile** : ouvrir l'URL sur un téléphone, vérifier l'affichage et la navigation au clavier sur ordinateur.
+4. **Persistance** (avec `DATABASE_URL`, quand le débrief est livré) : une fiche saisie est toujours visible après un rechargement et depuis un autre appareil.
+5. **Navigation** : chaque entrée du menu répond sans erreur (débrief, historique, dashboard, collection, équipement).
+6. **IA** : quand une fonctionnalité IA est livrée, vérifier qu'elle répond avec la clé, puis qu'elle bascule sur son repli si on retire la clé dans un déploiement de prévisualisation.
+7. **Conditions** : quand Open-Meteo est branché, les conditions affichées portent l'origine `live` ; sinon `mock`.
+8. **MCP** : quand l'endpoint est livré, suivre la procédure de `docs/MCP.md` (rédigé par la personne 5) et vérifier qu'un outil d'écriture sans `MCP_API_KEY` est refusé.
+9. **Export** : quand la route d'export est livrée, télécharger un CSV et un JSON depuis le dashboard.
+10. **Logs** : `Logs` du projet Vercel, aucune erreur 500 pendant ce parcours.
+11. **Mobile** : ouvrir l'URL sur un téléphone, vérifier l'affichage et la navigation au clavier sur ordinateur.
 
 ## 4. Rollback
 
@@ -67,7 +68,7 @@ Si un déploiement casse la production :
 - [ ] `GEMINI_API_KEY` renseignée (Production et Preview)
 - [ ] `GEMINI_MODEL` renseignée ou laissée par défaut
 - [ ] `MCP_API_KEY` générée et renseignée
-- [ ] `DATABASE_URL` renseignée (seulement quand le support Postgres est sur `main`)
+- [ ] Base Neon créée et `DATABASE_URL` renseignée
 - [ ] Premier déploiement de production `Ready`
 - [ ] URL de production reportée dans le README
 - [ ] Vérifications après déploiement faites
