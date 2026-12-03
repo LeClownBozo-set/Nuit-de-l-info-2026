@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { buildIndicators } from '@/components/product/indicators';
 import { ProductPage } from '@/components/product/ProductPage';
 import { selectProfile } from '@/components/product/profiles';
+import { ReadingPreferences } from '@/components/product/ReadingPreferences';
 import { ReviewList } from '@/components/product/ReviewList';
 import { loadSpotContext, spotParam, withSpot } from '@/components/product/spot-context';
 import { getProduct } from '@/data/products';
@@ -25,16 +26,18 @@ export default async function ProductRoute({ params, searchParams }: PageProps<'
   const path = `/equipement/${product.id}`;
 
   return (
-    <ProductPage
-      product={product}
-      profile={profile}
-      reason={reason}
-      indicators={buildIndicators(product, profile, { thickness: spotContext?.thickness })}
-      spotContext={spotContext}
-      spots={spots}
-      path={path}
-      catalogHref={withSpot('/equipement', spotContext?.spot.id)}
-      reviews={<ReviewList reviews={product.reviews} />}
-    />
+    <ReadingPreferences>
+      <ProductPage
+        product={product}
+        profile={profile}
+        reason={reason}
+        indicators={buildIndicators(product, profile, { thickness: spotContext?.thickness })}
+        spotContext={spotContext}
+        spots={spots}
+        path={path}
+        catalogHref={withSpot('/equipement', spotContext?.spot.id)}
+        reviews={<ReviewList reviews={product.reviews} />}
+      />
+    </ReadingPreferences>
   );
 }

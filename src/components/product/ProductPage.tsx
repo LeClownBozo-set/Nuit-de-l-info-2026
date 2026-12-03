@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Indicator } from './indicators';
 import { ProductImage } from './ProductImage';
-import { sectionTitle } from './profiles';
+import { sectionTitle, type SectionId } from './profiles';
 import { SECTION_RENDERERS, type SectionProps } from './sections';
 
 interface ProductPageProps extends SectionProps {
@@ -9,6 +9,10 @@ interface ProductPageProps extends SectionProps {
   indicators: Indicator[];
   catalogHref: string;
 }
+
+/** En lecture simplifiée, on ne garde que le résumé FALC et les sections pratiques (tailles, prix, épaisseur). */
+const EASY_HIDDEN = 'group-data-[easy=true]/reading:hidden';
+const EASY_SECTIONS = new Set<SectionId>(['quick-buy', 'size-guide', 'thickness']);
 
 const ORIGIN_LABELS = {
   decathlon: 'Données officielles Decathlon',
@@ -38,7 +42,7 @@ function ProductHeader({ product, profile, reason, indicators, spotContext }: Re
         <p className="mt-1 text-sm text-[var(--mute)]">
           {product.brand} · {product.nature}
         </p>
-        <p className="mt-3 whitespace-pre-line">{product.catchline}</p>
+        <p className={`mt-3 whitespace-pre-line ${EASY_HIDDEN}`}>{product.catchline}</p>
 
         <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {indicators.map((indicator) => (
@@ -60,7 +64,7 @@ function ProductHeader({ product, profile, reason, indicators, spotContext }: Re
             Fiche adaptée à <strong>{spotContext.spot.name}</strong> ({spotContext.spot.city}).
           </p>
         )}
-        <details className="mt-3 text-sm text-[var(--mute)]">
+        <details className={`mt-3 text-sm text-[var(--mute)] ${EASY_HIDDEN}`}>
           <summary className="cursor-pointer">Pourquoi cette présentation ?</summary>
           <p className="mt-1">{reason}</p>
         </details>
@@ -83,7 +87,21 @@ export function ProductPage(props: Readonly<ProductPageProps>) {
 
       <ProductHeader {...props} />
 
-      <section aria-labelledby="audience" className="grid grid-cols-1 gap-2">
+      <section
+        aria-labelledby="easy-read"
+        className="hidden rounded-lg border-2 border-[var(--sea)] p-4 text-lg group-data-[easy=true]/reading:grid"
+      >
+        <h2 id="easy-read" className="text-2xl font-extrabold">
+          En bref, avec des mots simples
+        </h2>
+        <ul className="mt-3 grid gap-3">
+          {product.easyRead.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="audience" className={`grid grid-cols-1 gap-2 ${EASY_HIDDEN}`}>
         <h2 id="audience" className="text-2xl font-extrabold">
           {profile.audienceTitle}
         </h2>
@@ -105,7 +123,12 @@ export function ProductPage(props: Readonly<ProductPageProps>) {
         const content = SECTION_RENDERERS[id](props);
         if (!content) return null;
         return (
-          <section key={id} id={id} aria-labelledby={`${id}-title`} className="grid grid-cols-1 scroll-mt-4 gap-3">
+          <section
+            key={id}
+            id={id}
+            aria-labelledby={`${id}-title`}
+            className={`grid grid-cols-1 scroll-mt-4 gap-3 ${EASY_SECTIONS.has(id) ? '' : EASY_HIDDEN}`}
+          >
             <h2 id={`${id}-title`} className="text-2xl font-extrabold">
               {sectionTitle(profile, id)}
             </h2>
