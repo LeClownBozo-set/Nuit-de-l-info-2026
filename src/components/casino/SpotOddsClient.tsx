@@ -7,7 +7,7 @@ import { placeSpotBet, resolveSpotBet, type ResolveBetResult } from '@/lib/casin
 import type { CroupierDeal } from '@/lib/casino/croupier';
 import type { OddsEstimate } from '@/lib/casino/odds';
 import { playCasinoSound } from '@/lib/casino/sound';
-import type { BetChoice } from '@/lib/casino/storage';
+import type { BetChoice, SpotBet } from '@/lib/casino/storage';
 import { getOrCreateWallet } from '@/lib/casino/storage';
 import { notifyCasinoChange, setActiveWaterman, useCasinoState } from '@/lib/casino/useCasinoStore';
 import type { SurfSession } from '@/lib/types';
@@ -16,6 +16,12 @@ import { SoundToggle } from './SoundToggle';
 interface SpotOddsClientProps {
   initialDeal: CroupierDeal;
   latestSpotSession: SurfSession | null;
+}
+
+/** Ne garde la dernière fiche que si elle appartient au waterman actif. */
+function sessionForWaterman(session: SurfSession | null, waterman: string): SurfSession | undefined {
+  if (!session) return undefined;
+  return session.waterman.trim().toLowerCase() === waterman.trim().toLowerCase() ? session : undefined;
 }
 
 function OddsCard({
@@ -42,6 +48,148 @@ function OddsCard({
   );
 }
 
+function ResultFollowUpLinks({ spotId }: Readonly<{ spotId: string }>) {
+  return (
+    <Link
+      href={`/session/new?spot=${encodeURIComponent(spotId)}`}
+      className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+    >
+      Faites vos jeux · Envoyer ma fiche (+jetons)
+    </Link>
+  );
+}
+
+function ResolvedBetPanel({ result, spotId }: Readonly<{ result: ResolveBetResult; spotId: string }>) {
+  const bet = result.bet;
+  if (!bet) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mt-4 space-y-2 rounded-lg border border-[var(--line)] bg-[var(--foam)] p-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-extrabold uppercase ${
+            bet.isBluff ? 'bg-[var(--coral)] text-white' : 'bg-[var(--ok)] text-white'
+          }`}
+        >
+          {bet.isBluff ? 'Bluff révélé !' : 'Croupier honnête'}
+        </span>
+        {result.bonusTokens > 0 && (
+          <span className="text-sm font-bold text-[var(--ok)]">+{result.bonusTokens} jetons gagnés</span>
+        )}
+      </div>
+      <p className="text-sm font-medium">{result.criticalReadLesson}</p>
+      <p className="text-xs text-[var(--mute)]">{result.summary}</p>
+      <div className="pt-2 flex flex-wrap gap-3">
+        <ResultFollowUpLinks spotId={spotId} />
+        <Link
+          href="/collection"
+          className="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--background)] px-4 py-2 text-sm font-semibold hover:border-[var(--sea)]"
+        >
+          Dépenser mes jetons en cartes →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+interface OpenBetPanelProps {
+  bet: SpotBet;
+  spotId: string;
+  goodWavesFelt: boolean;
+  symptomsReported: boolean;
+  onGoodWavesChange: (value: boolean) => void;
+  onSymptomsChange: (value: boolean) => void;
+  onReveal: () => void;
+}
+
+function OpenBetPanel({
+  bet,
+  spotId,
+  goodWavesFelt,
+  symptomsReported,
+  onGoodWavesChange,
+  onSymptomsChange,
+  onReveal,
+}: Readonly<OpenBetPanelProps>) {
+  return (
+    <div className="mt-4 space-y-3 rounded-lg border border-[var(--line)] bg-[var(--foam)] p-3">
+      <p className="text-sm font-semibold">
+        Mise enregistrée :{' '}
+        <span className="text-[var(--sea)]">{bet.choice === 'follow' ? '« Je suis »' : '« Je me couche »'}</span>{' '}
+        sur {bet.spotName}.
+      </p>
+
+      <div className="flex flex-wrap gap-4 text-xs">
+        <label className="inline-flex min-h-11 items-center gap-2">
+          <input type="checkbox" checked={goodWavesFelt} onChange={(e) => onGoodWavesChange(e.target.checked)} />
+          <span>Ressenti : bonnes vagues au pic</span>
+        </label>
+        <label className="inline-flex min-h-11 items-center gap-2">
+          <input type="checkbox" checked={symptomsReported} onChange={(e) => onSymptomsChange(e.target.checked)} />
+          <span>Symptôme ressenti après la session</span>
+        </label>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={onReveal}
+          className="min-h-11 rounded-lg bg-[var(--sea)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+        >
+          Révéler le verdict du croupier (débrief)
+        </button>
+        <Link
+          href={`/session/new?spot=${encodeURIComponent(spotId)}`}
+          className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+        >
+          Faites vos jeux · Fiche Surfrider
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function BetChoiceButtons({
+  spotId,
+  onBet,
+}: Readonly<{ spotId: string; onBet: (choice: BetChoice) => void }>) {
+  return (
+    <div className="mt-4 flex flex-wrap gap-3">
+      <button
+        type="button"
+        onClick={() => onBet('follow')}
+        className="min-h-11 flex-1 rounded-lg bg-[var(--sea)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 sm:flex-initial"
+      >
+        Je suis la mise
+      </button>
+      <button
+        type="button"
+        onClick={() => onBet('fold')}
+        className="min-h-11 flex-1 rounded-lg border border-[var(--line)] bg-[var(--background)] px-4 py-2.5 text-sm font-bold transition hover:border-[var(--coral)] sm:flex-initial"
+      >
+        Je me couche
+      </button>
+      <Link
+        href={`/session/new?spot=${encodeURIComponent(spotId)}`}
+        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
+      >
+        Faites vos jeux (débriefer)
+      </Link>
+    </div>
+  );
+}
+
+function findActiveBet(wallet: { bets: SpotBet[] }, selectedBetId: string | null, spotId: string): SpotBet | null {
+  return (
+    (selectedBetId ? wallet.bets.find((b) => b.id === selectedBetId) : undefined) ??
+    wallet.bets.find((b) => b.spotId === spotId && !b.resolvedAt) ??
+    null
+  );
+}
+
 export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<SpotOddsClientProps>) {
   const casinoState = useCasinoState();
   const activeWaterman = casinoState.activeWaterman;
@@ -54,14 +202,7 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
   const [symptomsReported, setSymptomsReported] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  const activeBet =
-    (selectedBetId ? wallet.bets.find((b) => b.id === selectedBetId) : undefined) ??
-    wallet.bets.find((b) => b.spotId === deal.spotId && !b.resolvedAt) ??
-    null;
-
-  function handleWatermanChange(name: string) {
-    setActiveWaterman(name);
-  }
+  const activeBet = findActiveBet(wallet, selectedBetId, deal.spotId);
 
   function handleBet(choice: BetChoice) {
     const { bet } = placeSpotBet(deal, activeWaterman, choice);
@@ -73,26 +214,15 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
 
   function handleRevealDebrief() {
     if (!activeBet) return;
-    const matchedSession =
-      latestSpotSession && latestSpotSession.waterman.trim().toLowerCase() === activeWaterman.trim().toLowerCase()
-        ? latestSpotSession
-        : undefined;
-
     const result = resolveSpotBet(activeBet.id, activeWaterman, {
       goodWavesFelt,
       symptomsReported,
-      session: matchedSession,
+      session: sessionForWaterman(latestSpotSession, activeWaterman),
     });
     notifyCasinoChange();
     setResolvedResult(result);
-    if (result.bet) {
-      setSelectedBetId(result.bet.id);
-    }
-    if (result.bonusTokens >= 10) {
-      playCasinoSound('jackpot');
-    } else {
-      playCasinoSound('chips');
-    }
+    if (result.bet) setSelectedBetId(result.bet.id);
+    playCasinoSound(result.bonusTokens >= 10 ? 'jackpot' : 'chips');
   }
 
   function handleNewDeal() {
@@ -137,18 +267,12 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
       <p className="mt-2 text-sm text-[var(--mute)]">{deal.odds.tableVerdict}</p>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <OddsCard
-          title="P(bonnes vagues)"
-          estimate={deal.odds.goodWaves}
-          accentClass="bg-[var(--sea)] text-white"
-        />
+        <OddsCard title="P(bonnes vagues)" estimate={deal.odds.goodWaves} accentClass="bg-[var(--sea)] text-white" />
         <OddsCard
           title="P(risque sanitaire)"
           estimate={deal.odds.healthRisk}
           accentClass={
-            deal.odds.healthRisk.probability >= 0.45
-              ? 'bg-[var(--coral)] text-white'
-              : 'bg-[var(--ok)] text-white'
+            deal.odds.healthRisk.probability >= 0.45 ? 'bg-[var(--coral)] text-white' : 'bg-[var(--ok)] text-white'
           }
         />
       </div>
@@ -187,125 +311,28 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
             <input
               type="text"
               value={activeWaterman}
-              onChange={(e) => handleWatermanChange(e.target.value)}
+              onChange={(e) => setActiveWaterman(e.target.value)}
               maxLength={40}
               className="min-h-11 rounded-lg border border-[var(--line)] bg-[var(--background)] px-3 py-1.5 text-sm text-[var(--foreground)]"
             />
           </label>
         </div>
 
-        {!activeBet && (
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => handleBet('follow')}
-              className="min-h-11 flex-1 rounded-lg bg-[var(--sea)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 sm:flex-initial"
-            >
-              Je suis la mise
-            </button>
-            <button
-              type="button"
-              onClick={() => handleBet('fold')}
-              className="min-h-11 flex-1 rounded-lg border border-[var(--line)] bg-[var(--background)] px-4 py-2.5 text-sm font-bold transition hover:border-[var(--coral)] sm:flex-initial"
-            >
-              Je me couche
-            </button>
-            <Link
-              href={`/session/new?spot=${encodeURIComponent(deal.spotId)}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
-            >
-              Faites vos jeux (débriefer)
-            </Link>
-          </div>
-        )}
+        {!activeBet && <BetChoiceButtons spotId={deal.spotId} onBet={handleBet} />}
 
         {activeBet && !resolvedResult && (
-          <div className="mt-4 space-y-3 rounded-lg border border-[var(--line)] bg-[var(--foam)] p-3">
-            <p className="text-sm font-semibold">
-              Mise enregistrée :{' '}
-              <span className="text-[var(--sea)]">
-                {activeBet.choice === 'follow' ? '« Je suis »' : '« Je me couche »'}
-              </span>{' '}
-              sur {activeBet.spotName}.
-            </p>
-
-            <div className="flex flex-wrap gap-4 text-xs">
-              <label className="inline-flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={goodWavesFelt}
-                  onChange={(e) => setGoodWavesFelt(e.target.checked)}
-                />
-                <span>Ressenti : bonnes vagues au pic</span>
-              </label>
-              <label className="inline-flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={symptomsReported}
-                  onChange={(e) => setSymptomsReported(e.target.checked)}
-                />
-                <span>Symptôme ressenti après la session</span>
-              </label>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={handleRevealDebrief}
-                className="min-h-11 rounded-lg bg-[var(--sea)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
-              >
-                Révéler le verdict du croupier (débrief)
-              </button>
-              <Link
-                href={`/session/new?spot=${encodeURIComponent(deal.spotId)}`}
-                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
-              >
-                Faites vos jeux · Fiche Surfrider
-              </Link>
-            </div>
-          </div>
+          <OpenBetPanel
+            bet={activeBet}
+            spotId={deal.spotId}
+            goodWavesFelt={goodWavesFelt}
+            symptomsReported={symptomsReported}
+            onGoodWavesChange={setGoodWavesFelt}
+            onSymptomsChange={setSymptomsReported}
+            onReveal={handleRevealDebrief}
+          />
         )}
 
-        {resolvedResult && resolvedResult.bet && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mt-4 space-y-2 rounded-lg border border-[var(--line)] bg-[var(--foam)] p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-extrabold uppercase ${
-                  resolvedResult.bet.isBluff
-                    ? 'bg-[var(--coral)] text-white'
-                    : 'bg-[var(--ok)] text-white'
-                }`}
-              >
-                {resolvedResult.bet.isBluff ? 'Bluff révélé !' : 'Croupier honnête'}
-              </span>
-              {resolvedResult.bonusTokens > 0 && (
-                <span className="text-sm font-bold text-[var(--ok)]">
-                  +{resolvedResult.bonusTokens} jetons gagnés
-                </span>
-              )}
-            </div>
-            <p className="text-sm font-medium">{resolvedResult.criticalReadLesson}</p>
-            <p className="text-xs text-[var(--mute)]">{resolvedResult.summary}</p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link
-                href={`/session/new?spot=${encodeURIComponent(deal.spotId)}`}
-                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
-              >
-                Faites vos jeux · Envoyer ma fiche (+jetons)
-              </Link>
-              <Link
-                href="/collection"
-                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--background)] px-4 py-2 text-sm font-semibold hover:border-[var(--sea)]"
-              >
-                Dépenser mes jetons en cartes →
-              </Link>
-            </div>
-          </div>
-        )}
+        {resolvedResult && <ResolvedBetPanel result={resolvedResult} spotId={deal.spotId} />}
       </div>
     </section>
   );
