@@ -8,8 +8,9 @@ Le règlement de la Nuit de l'Info exige une **URL publique permanente**. Line-u
 
 - **Production : https://nuit-du-goon-2026.vercel.app** (projet Vercel `nuit-du-goon-2026`, compte Hobby gratuit).
 - `MCP_API_KEY` est définie en Production et Preview (valeur secrète, non lisible). La personne 5 peut la remplacer par sa propre valeur : `vercel env rm MCP_API_KEY production`, puis `vercel env add MCP_API_KEY production`.
-- `GEMINI_API_KEY` et `DATABASE_URL` ne sont pas encore définies : l'appli tourne avec les replis sans IA et le stockage en mémoire.
-- Le repo appartient au compte GitHub `Z3phyr1s` : l'intégration Git native de Vercel demande que ce compte autorise l'application Vercel. En attendant, le déploiement automatique passe par GitHub Actions (section suivante).
+- `DATABASE_URL` est définie (base Neon Free créée via le Marketplace Vercel) : stockage Postgres en production, vérifiable sur `/api/health?deep=1`.
+- `GEMINI_API_KEY` n'est pas encore définie : l'IA tourne en mode repli.
+- **Déploiement automatique actif** : chaque push sur `main` est construit, déployé et testé par GitHub Actions (secret `VERCEL_TOKEN` en place). Le plan Hobby refuse les commits d'autres auteurs que le propriétaire du compte Vercel : le workflow retire donc les métadonnées Git avant l'envoi et transmet le SHA via `APP_COMMIT_SHA`.
 
 ## Déploiement automatique par GitHub Actions
 
