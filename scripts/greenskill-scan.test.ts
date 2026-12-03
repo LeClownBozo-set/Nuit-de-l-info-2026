@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { findLoopBodies, maskSource, parseArgs, scanPaths, scanSource } from './scan.mjs';
+import { findLoopBodies, maskSource, parseArgs, scanPaths, scanSource } from '../.claude/skills/greenskill-analyser/scripts/scan.mjs';
 
-const rulesIn = (source, file) => scanSource(source, file).map((f) => f.rule);
+const rulesIn = (source: string, file?: string) => scanSource(source, file).map((f) => f.rule);
 
 describe('maskSource', () => {
   it('efface commentaires et contenu des chaînes en gardant longueur et lignes', () => {
@@ -108,7 +108,7 @@ describe('scanSource', () => {
 });
 
 describe('scanPaths', () => {
-  let dir;
+  let dir = '';
 
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -125,7 +125,7 @@ describe('scanPaths', () => {
     const report = scanPaths(['src', 'absent'], dir);
 
     expect(report.filesScanned).toBe(2);
-    expect(report.findings.map((f) => [f.file, f.rule])).toEqual([
+    expect(report.findings.map((f: { file: string; rule: string }) => [f.file, f.rule])).toEqual([
       ['src/lib/spots.ts', 'network-call-in-loop'],
       ['src/lib/copy.ts', 'json-deep-copy'],
     ]);

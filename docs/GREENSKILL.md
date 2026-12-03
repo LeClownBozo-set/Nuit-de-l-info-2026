@@ -22,6 +22,7 @@ Le skill délimite le périmètre, lance le scanner, relit chaque piste pour éc
 | [references/front.md](../.claude/skills/greenskill-analyser/references/front.md) | Composants client évitables, useEffect, timers et écouteurs non nettoyés, re-rendus, images, bundle |
 | [references/donnees.md](../.claude/skills/greenskill-analyser/references/donnees.md) | SELECT sans limite, pagination, payloads d'API, calculs refaits à chaque visite |
 | [scripts/scan.mjs](../.claude/skills/greenskill-analyser/scripts/scan.mjs) | Premier passage statique, sortie JSON, sans dépendance |
+| [scripts/greenskill-scan.test.ts](../scripts/greenskill-scan.test.ts) | Tests Vitest du scanner, lancés par `npm test` |
 | [greenskill.toml](../.gemini/commands/greenskill.toml) | Commande Gemini CLI qui reprend le même déroulé et les mêmes fiches |
 
 ## Règles du scanner
