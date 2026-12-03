@@ -8,6 +8,28 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 
 > Légende d'état utilisée dans ce README : **en place** = sur `main` ; **en cours** = point de raccordement présent, fonctionnalité en développement ; **prévu** = pas encore sur `main`.
 
+## Avancement
+
+État au jeudi 3 décembre, 22 h : 6 PR mergées, 277 tests, 67,6 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
+
+| Partie | État | Où |
+|---|---|---|
+| Socle, contrat de données, couche de données (mémoire ou Postgres) | **en place** | `src/lib/data`, `src/lib/types.ts` |
+| Accueil : liste des spots | **en place** | `/` |
+| Page spot : conditions, qualité de l'eau | **en cours** : page encore en construction, conditions de démo (Open-Meteo prévu) | `/spots/[id]` |
+| Débrief en 30 secondes et historique | **prévu** : pages en construction, schéma de validation à refaire | `/session/new`, `/session/history` |
+| Tableau de bord Surfrider et export CSV/JSON | **en place** | `/dashboard`, `/api/export` |
+| Score d'eau vérifiable et simulateur d'anomalies (BGH) | **en place**, à afficher sur la page spot | `<TrustPanel spotId />` |
+| Cotes des spots, croupier IA, collection de cartes (CGI) | **en place**, cotes à afficher sur la page spot | `/collection`, `<SpotOdds spotId />` |
+| Fiche produit caméléon (Decathlon) | **en place** | `/equipement` |
+| Skill d'éco-conception (Salvia) | **en place** | `/greenskill-analyser` |
+| Serveur MCP (Cyberg) | **prévu** : une version Python est proposée en PR #5, à porter dans `src/app/api/mcp` | |
+| Usine logicielle (Toyota) | **en cours** : CI, hook pre-push et déploiement en place ; SonarCloud et protection de `main` à faire | `.github/workflows` |
+
+Reste à brancher sur la page spot : `<TrustPanel spotId />`, `<SpotOdds spotId />` et `<SpotGearLink spotId />`. Les trois composants sont prêts.
+
+En production, l'IA tourne sur son repli tant que `GEMINI_API_KEY` n'est pas défini sur Vercel (`/api/health` renvoie `"ai":"fallback"`).
+
 ## Le problème
 
 - **Un tiers des surfeurs** ont déjà eu une otite, une gastro-entérite ou une irritation après une session.
@@ -21,21 +43,24 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 Le surfeur choisit son spot et retrouve au même endroit ce qu'il consulte déjà ailleurs : houle, période, vent, marée, température de l'eau, pluie des dernières 24 heures, webcam, et un indicateur de qualité de l'eau calculé à partir des fiches de la communauté.
 
 - Liste des 8 spots de démo (Biarritz, Anglet, Hossegor, Seignosse, Guéthary, Lacanau, La Torche) : **en place**
-- Page spot avec conditions et qualité de l'eau : **en cours** (conditions de démo ; Open-Meteo Marine et Forecast avec cache prévu)
+- Page spot avec conditions et qualité de l'eau : **en cours** (page en construction, conditions de démo ; Open-Meteo Marine et Forecast avec cache prévu)
+- Équipement adapté au spot (épaisseur de combinaison selon l'eau du jour, crème solaire déclarée sur le spot) : **en place** sur `/equipement?spot=…`
 
 ### Après la session
 
 Un débrief en 30 secondes remplace la fiche papier : spot, horaires, pratique, fréquentation, produits utilisés, déchets visibles, symptômes éventuels. Chaque fiche rapporte des jetons.
 
-- Formulaire de débrief et historique : **en cours**
+- Formulaire de débrief et historique : **prévu** (pages en construction)
 - Schéma de validation partagé entre le formulaire et le MCP : **prévu**
+- Barème de jetons par fiche : **en place** (`awardTokens`), à appeler à l'envoi du débrief
 
 ### Pour Surfrider
 
 Un tableau de bord agrège les fiches par spot et exporte les données en CSV ou JSON pour l'expertise et le plaidoyer européen. Chaque chiffre affiché peut être vérifié : sessions utilisées, règle de calcul, date du calcul.
 
 - Couche de données, export CSV/JSON et provenance des statistiques : **en place** dans `src/lib/data`
-- Pages tableau de bord et export : **en cours**
+- Tableau de bord `/dashboard` : **en place**. Filtres partageables par URL, heures d'exposition, part des sessions hors saison officielle, symptômes par mois, produits et déchets.
+- Export `/api/export?format=csv|json` : **en place**. Envoyé en flux, avec les colonnes de la fiche papier, le waterman pseudonymisé et les formules neutralisées pour les tableurs.
 
 ## Captures
 
@@ -97,12 +122,16 @@ Toutes les variables sont facultatives en local : sans `GEMINI_API_KEY`, les fon
 
 ```text
 .
-├── .github/              CI (workflows/ci.yml), CODEOWNERS, dependabot, modèle de PR
+├── .claude/skills/       skill GreenSkill /greenskill-analyser (fiches d'anti-patterns, scanner)
+├── .gemini/commands/     commande Gemini /greenskill
+├── .github/              CI (workflows/ci.yml), déploiement Vercel (workflows/deploy.yml), CODEOWNERS, dependabot, modèle de PR
 ├── .githooks/pre-push    lance npm run check avant chaque push
-├── docs/                 documentation (architecture, données, déploiement, démo, Toyota, prompts)
+├── docs/                 documentation (architecture, données, déploiement, démo, Toyota, GreenSkill, prompts)
+├── scripts/              tests du scanner GreenSkill
 ├── src/
 │   ├── app/              pages et routes API (App Router)
-│   ├── components/       composants d'interface, rangés par périmètre
+│   ├── components/       composants d'interface, rangés par périmètre (product/ : fiche caméléon)
+│   ├── data/products/    catalogue Équipement (données Decathlon réduites, fiches Surfrider)
 │   └── lib/
 │       ├── types.ts      contrat de données partagé
 │       ├── labels.ts     libellés français
@@ -125,6 +154,7 @@ Toutes les variables sont facultatives en local : sans `GEMINI_API_KEY`, les fon
 | [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) | déploiement Vercel, variables, vérifications, rollback |
 | [docs/DEMO.md](docs/DEMO.md) | scénario de démo de 5 minutes pour les jurys |
 | [docs/TOYOTA.md](docs/TOYOTA.md) | inscription et barème du défi Toyota |
+| [docs/GREENSKILL.md](docs/GREENSKILL.md) | skill d'éco-conception, règles du scanner, journal des corrections |
 | [AGENTS.md](AGENTS.md) | contexte, stack imposée, règles d'équipe |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | workflow Git, revue, andon |
 | [SECURITY.md](SECURITY.md) | politique de sécurité |
@@ -136,7 +166,7 @@ Chaque défi est intégré à l'application, jamais un projet à part.
 
 ### Cyberg « IA qu'à demander » : serveur MCP
 
-Un endpoint MCP en HTTP permet à un assistant IA de consulter Line-up et d'enregistrer une fiche de session en langage naturel, avec authentification (`MCP_API_KEY`), validation par le même schéma que le formulaire, confirmation avant écriture et protection contre l'injection de prompt. État : **prévu** (endpoint `/api/mcp`).
+Un endpoint MCP en HTTP permet à un assistant IA de consulter Line-up et d'enregistrer une fiche de session en langage naturel, avec authentification (`MCP_API_KEY`), validation par le même schéma que le formulaire, confirmation avant écriture et protection contre l'injection de prompt. État : **prévu** (endpoint `/api/mcp`). Une version Python autonome est proposée en PR #5. Son parcours de confirmation par la personne connectée est à reprendre dans l'appli Next.js.
 
 Documentation : `docs/MCP.md` (à venir) ; brief du rôle : [docs/prompts/05-serveur-mcp.md](docs/prompts/05-serveur-mcp.md).
 
@@ -144,15 +174,20 @@ _Section complétée par le propriétaire du périmètre._
 
 ### Salvia « GreenSkill » : éco-conception
 
-Une skill Claude `/greenskill-analyser` détecte et corrige les anti-patterns énergivores de notre propre code, avec des mesures avant/après. État : **prévu**.
+Une skill Claude `/greenskill-analyser` détecte et corrige les anti-patterns énergivores de notre propre code, avec des mesures avant/après. Elle se déclenche aussi sur « réduis la consommation de… » ou « éco-conception ». État : **en place**.
 
-Documentation : `docs/GREENSKILL.md` (à venir) ; brief du rôle : [docs/prompts/07-greenskill-et-qualite-du-code.md](docs/prompts/07-greenskill-et-qualite-du-code.md).
+- Déroulé : délimiter le périmètre, scanner, relire chaque piste, classer par impact, proposer, corriger avec accord, relancer les tests, mesurer avant/après, consigner.
+- Une fiche par famille d'anti-patterns, adaptée à notre code : réseau et I/O (Open-Meteo sans cache, appels en boucle, N+1), CPU et mémoire (concaténation, export chargé en mémoire), front (composants client évitables, timers non nettoyés, images, bundle), données (requêtes sans limite, payloads).
+- Scanner statique sans dépendance, avec 12 règles et une sortie JSON : `node .claude/skills/greenskill-analyser/scripts/scan.mjs src`. Il est couvert par 19 tests.
+- Même déroulé côté Gemini : `/greenskill`.
 
-_Section complétée par le propriétaire du périmètre._
+Premier passage sur `src/` (78 fichiers) : 2 pistes, deux `SELECT *` qui s'avèrent justifiés à la relecture, donc aucune correction à faire. Les choix sobres de la fiche Équipement sont mesurés : JSON produits réduits de 383 Ko à 19 Ko, image du vélo servie en 10 Ko au lieu de 1,68 Mo, IA appelée seulement au clic. Le journal des corrections est dans [docs/GREENSKILL.md](docs/GREENSKILL.md).
+
+Brief du rôle : [docs/prompts/07-greenskill-et-qualite-du-code.md](docs/prompts/07-greenskill-et-qualite-du-code.md).
 
 ### CGI « All in sur l'expérience utilisateur » : casino et IA
 
-Chaque spot affiche ses cotes du jour, commentées par un croupier IA qui peut bluffer ; chaque fiche rapporte des jetons, qui débloquent des cartes à collectionner ; la page 404 devient « Rien ne va plus ». État : **en cours** (barème de jetons minimal et composant `SpotOdds` en place, page collection en construction).
+Chaque spot affiche ses cotes du jour, commentées par un croupier IA qui peut bluffer ; chaque fiche rapporte des jetons, qui débloquent des cartes à collectionner ; la page 404 devient « Rien ne va plus ». État : **en place** pour la collection, les jetons, la roulette et la page 404 ; les cotes `<SpotOdds spotId />` restent à afficher sur la page spot.
 
 Brief du rôle : [docs/prompts/06-casino-spot-odds-et-cartes.md](docs/prompts/06-casino-spot-odds-et-cartes.md).
 
@@ -160,7 +195,7 @@ _Section complétée par le propriétaire du périmètre._
 
 ### BGH « Data Detective » : traçabilité et anomalies
 
-Le score de qualité de l'eau affiché sur un spot est traçable : sessions utilisées, règle de calcul en clair, date du calcul. On peut simuler des anomalies (doublons, météo manquante, incohérences) et consigner la décision prise. État : **en cours** (provenance et journal des décisions dans le contrat de données, panneau `TrustPanel` en construction).
+Le score de qualité de l'eau affiché sur un spot est traçable : sessions utilisées, règle de calcul en clair, date du calcul. On peut simuler des anomalies (doublons, météo manquante, incohérences) et consigner la décision prise. État : **en place**. Le score est pondéré par la récence, les doublons et relevés incohérents sont exclus, et le panneau `<TrustPanel spotId />` montre les fiches utilisées, le résultat avant/après chaque anomalie et le journal des décisions. Il reste à l'afficher sur la page spot. Pour la démo, prendre Lacanau Plage Nord : avec les données de démo, 4 spots sur 8 n'ont pas assez de fiches pour un score.
 
 Brief du rôle : [docs/prompts/04-donnees-surfrider-et-data-detective.md](docs/prompts/04-donnees-surfrider-et-data-detective.md).
 
@@ -168,15 +203,20 @@ _Section complétée par le propriétaire du périmètre._
 
 ### Decathlon « Description Produit Caméléon »
 
-La page produit change d'interface, de ton et d'indicateurs selon l'article consulté (par exemple combinaison ou crème solaire minérale côté surf). État : **en cours** (page en construction).
+La page produit change d'interface, de ton et d'indicateurs selon l'article consulté. État : **en place** sur `/equipement`, les quatre niveaux du défi.
+
+1. **Interface à géométrie variable.** Un moteur de règles typé choisit le profil de la fiche d'après la nature, le prix et le niveau de l'article : ordre des sections, ton, indicateurs, action principale. Les chaussettes ont une fiche express, le vélo gravel une fiche technique avec géométrie et comparateur de tailles, la combinaison une fiche selon l'eau du spot, la crème solaire une fiche « impact milieu ». Un nouvel article trouve son profil sans code.
+2. **Écosystème.** Avec `?spot=`, la combinaison conseille une épaisseur d'après la température de l'eau du jour, et la crème solaire affiche la part des fiches du spot qui en déclarent une.
+3. **Accessibilité.** Lecture simplifiée (résumé FALC rédigé pour chaque article), taille du texte réglable, contraste élevé, navigation au clavier.
+4. **IA contextuelle.** Les avis sont triés et résumés selon le niveau et l'usage du lecteur, et on peut poser une question sur la fiche. Gemini n'est appelé qu'au clic ; sans clé, le tri se fait par règles et la recherche par mots-clés.
+
+Les deux produits du défi (chaussettes, vélo gravel) utilisent les vraies données Decathlon. La combinaison en caoutchouc naturel et la crème solaire minérale sont des fiches d'exemple rédigées par l'équipe, et les avis sont écrits pour la démo. C'est indiqué sur la page.
 
 Brief du rôle : [docs/prompts/08-equipement-cameleon.md](docs/prompts/08-equipement-cameleon.md).
 
-_Section complétée par le propriétaire du périmètre._
-
 ### Toyota « Développez façon TPS » : usine logicielle
 
-Qualité construite à chaque commit : TypeScript strict, ESLint strict, tests Vitest avec couverture LCOV, CI GitHub Actions, hook pre-push, SonarCloud et Quality Gate obligatoire sur `main`, commits réguliers de toute l'équipe. État : **en cours** (CI et hook en place ; inscription, SonarCloud et protection de `main` à faire, voir la checklist).
+Qualité construite à chaque commit : TypeScript strict, ESLint strict, tests Vitest avec couverture LCOV, CI GitHub Actions, hook pre-push, SonarCloud et Quality Gate obligatoire sur `main`, commits réguliers de toute l'équipe. État : **en cours**. CI, hook pre-push et déploiement automatique sont en place, avec 277 tests et 67,6 % des lignes couvertes ; SonarCloud et la protection de `main` restent à faire (voir [docs/TOYOTA.md](docs/TOYOTA.md)).
 
 Documentation : [docs/TOYOTA.md](docs/TOYOTA.md).
 
