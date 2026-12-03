@@ -16,12 +16,25 @@ export const CHOICE_LABELS: Record<AuditDecision['choice'], string> = {
 
 export const MIN_REASON_LENGTH = 5;
 export const MAX_REASON_LENGTH = 300;
+/** L'action serveur est publique : on borne tout ce qui finit en base. */
+export const MAX_SESSION_IDS = 10;
+const ID_PATTERN = /^[\w-]{1,64}$/;
+
+const sessionIdsSchema = z
+  .string()
+  .max(MAX_SESSION_IDS * 65, 'Trop de fiches concernées.')
+  .transform((v) => v.split(',').map((id) => id.trim()).filter(Boolean))
+  .pipe(
+    z
+      .array(z.string().regex(ID_PATTERN, 'Identifiant de fiche invalide.'))
+      .max(MAX_SESSION_IDS, 'Trop de fiches concernées.'),
+  );
 
 const decisionSchema = z
   .object({
-    spotId: z.string().trim().min(1, 'Spot manquant.'),
+    spotId: z.string().trim().regex(ID_PATTERN, 'Spot manquant ou invalide.'),
     anomaly: z.enum(ANOMALY_KINDS, { error: "Type d'anomalie inconnu." }),
-    sessionIds: z.string().transform((v) => v.split(',').map((id) => id.trim()).filter(Boolean)),
+    sessionIds: sessionIdsSchema,
     choice: z.enum(['accept', 'keep-to-verify'], { error: 'Choisissez une option.' }),
     reason: z.string().trim().max(MAX_REASON_LENGTH, `Motif limité à ${MAX_REASON_LENGTH} caractères.`),
   })

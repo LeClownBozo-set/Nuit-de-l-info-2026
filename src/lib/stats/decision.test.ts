@@ -22,8 +22,17 @@ describe('parseDecision', () => {
   it('refuse un type ou un choix inconnu, un spot vide ou un motif trop long', () => {
     expect(parseDecision({ ...valid, anomaly: 'virus' })).toEqual({ ok: false, error: "Type d'anomalie inconnu." });
     expect(parseDecision({ ...valid, choice: 'peut-être' })).toEqual({ ok: false, error: 'Choisissez une option.' });
-    expect(parseDecision({ ...valid, spotId: ' ' })).toEqual({ ok: false, error: 'Spot manquant.' });
+    expect(parseDecision({ ...valid, spotId: ' ' })).toEqual({ ok: false, error: 'Spot manquant ou invalide.' });
+    expect(parseDecision({ ...valid, spotId: '<script>' }).ok).toBe(false);
     expect(parseDecision({ ...valid, reason: 'x'.repeat(301) }).ok).toBe(false);
+  });
+
+  it("borne le nombre et la forme des identifiants de fiches (action serveur publique)", () => {
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => `s-${i}`).join(',');
+    expect(parseDecision({ ...valid, sessionIds: ids(10) }).ok).toBe(true);
+    expect(parseDecision({ ...valid, sessionIds: ids(11) })).toEqual({ ok: false, error: 'Trop de fiches concernées.' });
+    expect(parseDecision({ ...valid, sessionIds: 'x'.repeat(5000) })).toEqual({ ok: false, error: 'Trop de fiches concernées.' });
+    expect(parseDecision({ ...valid, sessionIds: 'a;DROP TABLE' })).toEqual({ ok: false, error: 'Identifiant de fiche invalide.' });
   });
 
   it('traite les champs absents ou non textuels comme vides', () => {
