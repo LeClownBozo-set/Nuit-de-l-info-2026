@@ -1,35 +1,48 @@
 # Surfrider MCP : « IA qu'à demander » (défi Cyberg)
 
-Serveur MCP (stdio, sans dépendance) branché sur le site Surfrider ([`../surfrider-site`](../surfrider-site)). Il n'a pas de données propres : chaque outil appelle l'API HTTP du site. Une session enregistrée par l'assistant apparaît donc sur le site.
+Serveur MCP branché sur le site Surfrider ([`../surfrider-site`](../surfrider-site)). Il n'a pas de données propres : chaque outil appelle l'API du site. Une session confirmée par la personne apparaît donc sur le site.
 
-## Outils exposés
+## Outils
 
-| Outil | Action | Rôle |
+| Outil | Type | Rôle |
 |---|---|---|
-| `list_spots()` | lecture | Liste les spots connus (nom, zone) |
-| `get_spot_conditions(spot)` | lecture | Houle, marée, vent et signalements d'un spot |
-| `log_surf_session(...)` | **écriture** | Enregistre une session (spot, durée, pratiquants, déchets, produits…) |
+| `list_spots()` | lecture | Liste les spots (nom, zone) |
+| `get_spot_conditions(spot)` | lecture | Houle, vent et direction (Open-Meteo). La marée n'est pas fournie par cette source |
+| `preview_surf_session(...)` | prévisualisation | Prépare une session, renvoie un résumé et un code. N'écrit rien |
+| `confirm_surf_session(code)` | **écriture** | Enregistre la session prévisualisée. Code valable 5 minutes, usage unique |
 | `export_surfrider_report(zone)` | lecture | Synthèse statistique d'une zone |
 
-Le nom du spot peut être partiel (« Hossegor » trouve « Hossegor-La Graviere »). En cas de doute, l'assistant appelle `list_spots` d'abord.
+L'enregistrement se fait en deux temps : l'assistant prépare, montre le résumé à la personne, et ne confirme qu'après son accord explicite. Le nom du spot peut être partiel (« Hossegor » trouve « Hossegor-La Graviere »).
 
-## Mise en place
+## Jeton
 
-1. Lancer le site (dans un terminal) :
-   ```bash
-   cd surfrider-site
-   SURFRIDER_API_TOKEN=mon-secret python3 app.py   # http://127.0.0.1:8000
-   ```
-2. Brancher le serveur MCP à Claude Code (dans le dossier du dépôt) :
-   ```bash
-   claude mcp add surfrider \
-     -e SURFRIDER_SITE_URL=http://127.0.0.1:8000 \
-     -e SURFRIDER_API_TOKEN=mon-secret \
-     -- python3 /chemin/absolu/vers/surfrider-mcp/server.py
-   ```
-3. Demander en langage naturel : *« Je suis sorti 1h30 à Hossegor avec 12 pratiquants, 3 déchets, crème solaire. Enregistre ma session. »*
+Le site et le serveur MCP partagent un jeton, à générer une fois :
 
-Pour Claude Desktop, ajouter dans `claude_desktop_config.json` :
+```bash
+export SURFRIDER_API_TOKEN=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+```
+
+Il n'y a pas de valeur par défaut : le site refuse de démarrer sans lui. Ne le mets dans aucun fichier versionné.
+
+## Lancer le site
+
+```bash
+cd surfrider-site
+PORT=8000 python3 app.py     # http://127.0.0.1:8000
+```
+
+## Brancher un client
+
+### Transport stdio (local)
+
+```bash
+claude mcp add surfrider \
+  -e SURFRIDER_SITE_URL=http://127.0.0.1:8000 \
+  -e SURFRIDER_API_TOKEN="$SURFRIDER_API_TOKEN" \
+  -- python3 /chemin/absolu/vers/surfrider-mcp/server.py
+```
+
+Claude Desktop, dans `claude_desktop_config.json` :
 
 ```json
 {
@@ -37,24 +50,52 @@ Pour Claude Desktop, ajouter dans `claude_desktop_config.json` :
     "surfrider": {
       "command": "python3",
       "args": ["/chemin/absolu/vers/surfrider-mcp/server.py"],
-      "env": {"SURFRIDER_SITE_URL": "http://127.0.0.1:8000", "SURFRIDER_API_TOKEN": "mon-secret"}
+      "env": {"SURFRIDER_SITE_URL": "http://127.0.0.1:8000", "SURFRIDER_API_TOKEN": "<ton jeton>"}
     }
   }
 }
 ```
 
-Le site affiche les sessions sur sa page d'accueil.
+### Transport HTTP
+
+Le serveur écoute sur `POST /mcp`. Il exige un jeton MCP distinct, `MCP_HTTP_TOKEN`, et refuse les origines étrangères.
+
+```bash
+export MCP_HTTP_TOKEN=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+SURFRIDER_SITE_URL=http://127.0.0.1:8000 SURFRIDER_API_TOKEN="$SURFRIDER_API_TOKEN" \
+  python3 server.py --http 8010
+```
+
+Client Claude Code :
+
+```json
+{
+  "mcpServers": {
+    "surfrider": {
+      "type": "http",
+      "url": "http://127.0.0.1:8010/mcp",
+      "headers": {"Authorization": "Bearer <MCP_HTTP_TOKEN>"}
+    }
+  }
+}
+```
 
 ## Tests
 
 ```bash
-python3 -m unittest -v test_server          # ici, depuis surfrider-mcp/ (démarre le site en interne)
-cd ../surfrider-site && python3 -m unittest -v test_app
+cd surfrider-site && python3 -m unittest -v test_app      # 11 tests
+cd surfrider-mcp && python3 -m unittest -v test_server    # 17 tests, dont le transport HTTP
 ```
 
-## Sécurité et limites
+## Sécurité
 
-- **Authentification** : les écritures exigent un jeton (`SURFRIDER_API_TOKEN`). Le défaut `demo-token` ne doit pas servir en production.
-- **Pas de confirmation** avant `log_surf_session` : l'assistant écrit directement.
-- **Données** : spots fictifs, conditions simulées, sessions en mémoire (perdues à l'arrêt du site).
-- **Transport** : stdio uniquement, pas encore de serveur HTTP distant.
+- **Écriture en deux temps** : aucune session n'est enregistrée sans le code renvoyé par la prévisualisation. Le site refuse un code expiré ou déjà utilisé.
+- **Entrées contraintes** : produits limités à une liste fermée, bornes numériques, taille du corps limitée. Une phrase libre glissée dans un champ est refusée au lieu d'être stockée.
+- **Authentification** : jeton pour écrire sur le site, jeton distinct pour le transport HTTP du MCP, comparaison à temps constant.
+
+## Limites
+
+- **Confirmation** : elle repose sur l'assistant qui attend l'accord de la personne. Un assistant qui enchaîne les deux appels sans demander contourne cette garde. Une vraie confirmation hors bande demanderait le mécanisme d'élicitation de MCP ou une validation sur le site.
+- **Injection de prompt** : les valeurs sont contrôlées, mais le texte renvoyé par les outils reste lu par l'assistant. Le résumé de la prévisualisation n'est donc pas une garantie.
+- **Données** : sessions en mémoire, perdues au redémarrage du site. Conditions réelles pour la houle et le vent uniquement, pas pour la marée.
+- **Transport HTTP** : pas de TLS, à mettre derrière un reverse proxy pour une exposition publique.

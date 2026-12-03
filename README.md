@@ -14,16 +14,20 @@ Un serveur MCP (Model Context Protocol) branché sur le site Surfrider permet à
 **Outils exposés**
 
 - `list_spots()` : liste les spots.
-- `get_spot_conditions(spot)` : houle, marée, vent et signalements de pollution.
-- `log_surf_session(...)` : enregistre une session (action d'écriture).
+- `get_spot_conditions(spot)` : houle et vent réels (Open-Meteo), pas de marée.
+- `preview_surf_session(...)` : prépare une session et renvoie un résumé et un code.
+- `confirm_surf_session(code)` : enregistre la session, après accord de la personne.
 - `export_surfrider_report(zone)` : synthèse statistique d'une zone.
 
 **Lancer et tester**
 
 ```bash
-cd surfrider-site && SURFRIDER_API_TOKEN=mon-secret python3 app.py   # site sur http://127.0.0.1:8000
-cd surfrider-site && python3 -m unittest -v test_app
-cd surfrider-mcp && python3 -m unittest -v test_server
+export SURFRIDER_API_TOKEN=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+cd surfrider-site && python3 app.py                      # site sur http://127.0.0.1:8000
+cd surfrider-site && python3 -m unittest -v test_app     # 11 tests
+cd surfrider-mcp && python3 -m unittest -v test_server   # 17 tests
 ```
 
-**Limites** : spots et conditions fictifs, sessions en mémoire, pas de confirmation avant écriture, transport stdio uniquement.
+Le serveur MCP se lance en stdio (`python3 server.py`) ou en HTTP (`python3 server.py --http 8010`). Branchement client dans [`surfrider-mcp/README.md`](surfrider-mcp/README.md).
+
+**Limites** : sessions en mémoire, marée non disponible, confirmation reposant sur l'assistant, pas de TLS.
