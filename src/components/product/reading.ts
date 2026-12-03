@@ -1,0 +1,52 @@
+import type { CSSProperties } from 'react';
+
+/** Réglages de confort de lecture de la fiche produit (niveau 3 du défi : accessibilité augmentée). */
+export interface ReadingSettings {
+  /** Lecture simplifiée (FALC) : phrases courtes, sections techniques masquées */
+  easyRead: boolean;
+  textScale: number;
+  highContrast: boolean;
+}
+
+export const TEXT_SCALES = [1, 1.15, 1.3] as const;
+
+export const DEFAULT_READING: ReadingSettings = { easyRead: false, textScale: 1, highContrast: false };
+
+/** Relit les réglages enregistrés ; toute valeur inattendue revient au réglage par défaut. */
+export function parseReading(raw: string | null): ReadingSettings {
+  if (!raw) return DEFAULT_READING;
+  try {
+    const value: Partial<Record<keyof ReadingSettings, unknown>> = JSON.parse(raw);
+    return {
+      easyRead: value.easyRead === true,
+      textScale: TEXT_SCALES.find((scale) => scale === value.textScale) ?? 1,
+      highContrast: value.highContrast === true,
+    };
+  } catch {
+    return DEFAULT_READING;
+  }
+}
+
+export function stepTextScale(current: number, direction: 1 | -1): number {
+  const index = Math.max(0, TEXT_SCALES.findIndex((scale) => scale === current));
+  const next = Math.min(TEXT_SCALES.length - 1, Math.max(0, index + direction));
+  return TEXT_SCALES[next];
+}
+
+/** Contraste élevé : noir sur blanc, bordures pleines, quel que soit le thème du système. */
+const HIGH_CONTRAST = {
+  '--background': '#ffffff',
+  '--foreground': '#000000',
+  '--mute': '#000000',
+  '--line': '#000000',
+  '--foam': '#ffffff',
+  '--sea': '#00307a',
+  '--warn': '#000000',
+};
+
+export function readingStyle(settings: ReadingSettings): CSSProperties {
+  return {
+    ...(settings.highContrast ? HIGH_CONTRAST : {}),
+    ...(settings.textScale === 1 ? {} : { zoom: settings.textScale }),
+  };
+}
