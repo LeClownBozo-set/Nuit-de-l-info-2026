@@ -52,7 +52,7 @@ Validation des sessions : schéma Zod partagé dans src/lib/validation/session.t
 ## Carte des périmètres (qui possède quels fichiers)
 | Rôle | Fichiers |
 |---|---|
-| 1 Lead | package.json, configs, AGENTS.md, src/lib/types.ts, src/lib/labels.ts, src/lib/data/**, src/lib/mocks/**, src/lib/ai.ts, src/app/layout.tsx, src/app/globals.css, .github/** |
+| 1 Lead | package.json, configs, AGENTS.md, src/lib/types.ts, src/lib/labels.ts, src/lib/data/**, src/lib/mocks/**, src/lib/ai.ts, src/app/layout.tsx, src/app/globals.css, src/app/error.tsx, src/app/loading.tsx, src/app/manifest.ts, src/app/robots.ts, src/app/sitemap.ts, src/app/icon.svg, src/app/api/health/**, src/lib/site.ts, src/lib/health.ts, src/lib/security-headers.ts, next.config.ts, .github/** |
 | 2 Pré-session | src/app/page.tsx, src/app/spots/**, src/components/spots/**, src/lib/conditions/** |
 | 3 Post-session | src/app/session/**, src/components/session/**, src/lib/validation/**, src/app/api/sessions/** |
 | 4 Données / Data Detective | src/app/dashboard/**, src/app/api/export/**, src/lib/stats/**, src/components/trust/** |
