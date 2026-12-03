@@ -1,5 +1,3 @@
-Zbi
-
 ## Défis
 
 ### Défi 1 : « IA qu'à demander » (Cyberg, 600 €)
