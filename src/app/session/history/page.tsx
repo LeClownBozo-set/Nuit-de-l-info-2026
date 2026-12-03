@@ -1,7 +1,14 @@
-import { Placeholder } from '@/components/Placeholder';
+import { SessionHistoryClient } from '@/components/session/SessionHistoryClient';
+import { listSpots } from '@/lib/data';
 
-export const metadata = { title: 'Mes sessions' };
+export const dynamic = 'force-dynamic';
 
-export default function HistoryPage() {
-  return <Placeholder title="Mes sessions" owner="personne 3 : historique" />;
+export const metadata = {
+  title: 'Mes sessions',
+  description: 'Historique personnel, temps d’exposition cumulé et spots les plus fréquentés.',
+};
+
+export default async function HistoryPage() {
+  const spots = await listSpots();
+  return <SessionHistoryClient spots={spots} />;
 }
