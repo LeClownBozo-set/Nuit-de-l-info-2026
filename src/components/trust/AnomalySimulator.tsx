@@ -2,12 +2,15 @@
 
 import { useActionState, useId, useState } from 'react';
 import { formatPoints, formatScore } from '@/lib/stats/format';
+import type { DecisionSummary } from '@/lib/stats/decision';
 import { comparePenalties, type SimulationView } from '@/lib/stats/simulate';
 import { recordAuditDecision, type DecisionState } from './actions';
 
 interface AnomalySimulatorProps {
   spotId: string;
   simulations: SimulationView[];
+  /** Dernière décision consignée pour chaque cas, dans l'ordre des simulations. */
+  lastDecisions: (DecisionSummary | null)[];
 }
 
 const INITIAL_STATE: DecisionState = { status: 'idle', message: '' };
@@ -28,7 +31,7 @@ function deltaText(sim: SimulationView): string {
 }
 
 /** Rejoue un cas d'incohérence, compare avant/après et recueille la décision (défi BGH, attendus 2 et 3). */
-export function AnomalySimulator({ spotId, simulations }: Readonly<AnomalySimulatorProps>) {
+export function AnomalySimulator({ spotId, simulations, lastDecisions }: Readonly<AnomalySimulatorProps>) {
   const [selected, setSelected] = useState(0);
   const [choice, setChoice] = useState<'accept' | 'keep-to-verify'>('accept');
   const [state, formAction, pending] = useActionState(async (prev: DecisionState, formData: FormData) => {
@@ -39,6 +42,7 @@ export function AnomalySimulator({ spotId, simulations }: Readonly<AnomalySimula
   }, INITIAL_STATE);
   const groupId = useId();
   const sim = simulations[selected];
+  const lastDecision = lastDecisions[selected];
   const sessionIds = sim.anomalies.flatMap((a) => a.sessionIds).join(',');
 
   return (
@@ -104,6 +108,15 @@ export function AnomalySimulator({ spotId, simulations }: Readonly<AnomalySimula
           </li>
         ))}
       </ul>
+
+      <p className="text-sm">
+        <strong>Dernière décision sur ce cas :</strong>{' '}
+        {lastDecision ? (
+          <span className={lastDecision.choice === 'accept' ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}>{lastDecision.text}</span>
+        ) : (
+          'aucune pour l’instant.'
+        )}
+      </p>
 
       <form action={formAction} className="space-y-3 rounded-md border border-[var(--line)] p-3">
         <input type="hidden" name="spotId" value={spotId} />

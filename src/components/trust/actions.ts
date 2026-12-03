@@ -1,7 +1,7 @@
 'use server';
 
 import { refresh } from 'next/cache';
-import { addAuditDecision } from '@/lib/data';
+import { addAuditDecision, getSpot } from '@/lib/data';
 import { parseDecision } from '@/lib/stats/decision';
 
 export interface DecisionState {
@@ -13,6 +13,7 @@ export interface DecisionState {
 export async function recordAuditDecision(_prev: DecisionState, formData: FormData): Promise<DecisionState> {
   const parsed = parseDecision(Object.fromEntries(formData));
   if (!parsed.ok) return { status: 'error', message: parsed.error };
+  if (!(await getSpot(parsed.input.spotId))) return { status: 'error', message: 'Spot inconnu.' };
   await addAuditDecision(parsed.input);
   refresh();
   return { status: 'saved', message: 'Décision enregistrée dans le journal.' };
