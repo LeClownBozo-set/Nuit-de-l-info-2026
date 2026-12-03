@@ -21,9 +21,13 @@ export const CSV_HEADER = [
   'source',
 ] as const;
 
+/** Début de cellule qu'un tableur interprète comme une formule (injection CSV). */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
 export function escapeCsv(value: string | number): string {
-  const text = String(value);
-  return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const raw = String(value);
+  const text = typeof value === 'string' && FORMULA_START.test(raw) ? `'${raw}` : raw;
+  return /[",\n\r;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 export function sessionToCsvRow(s: SurfSession): string {

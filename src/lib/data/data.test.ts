@@ -115,6 +115,19 @@ describe('csv', () => {
     expect(escapeCsv(42)).toBe('42');
   });
 
+  it('neutralise les cellules qu’un tableur exécuterait comme une formule', () => {
+    expect(escapeCsv('=HYPERLINK("http://x","clic")')).toBe(`"'=HYPERLINK(""http://x"",""clic"")"`);
+    expect(escapeCsv('+33 6 00')).toBe("'+33 6 00");
+    expect(escapeCsv('-2+3')).toBe("'-2+3");
+    expect(escapeCsv('@SUM(A1)')).toBe("'@SUM(A1)");
+    expect(escapeCsv(-3)).toBe('-3');
+    expect(escapeCsv('vagues 1m50')).toBe('vagues 1m50');
+  });
+
+  it('met entre guillemets une cellule avec retour chariot', () => {
+    expect(escapeCsv('a\rb')).toBe('"a\rb"');
+  });
+
   it('produit un en-tête même sans session', () => {
     expect(toCsvRows([])).toHaveLength(1);
   });
