@@ -26,11 +26,23 @@ describe('dépôt postgres', () => {
     expect(query).toHaveBeenCalled();
   });
 
-  it('pousse spot, pratique et période en SQL paramétré', () => {
+  it('pousse spot, pratique et période en SQL paramétré avec projection explicite', () => {
     const q = buildSessionSelect({ spotId: 'x', practice: 'surf', from: '2026-01-01', to: '2026-02-01', city: 'ignorée' });
+    expect(q.text).not.toContain('SELECT *');
+    expect(q.text).toContain('SELECT id, spot_id,');
     expect(q.text).toContain('WHERE spot_id = $1 AND practice = $2 AND date >= $3 AND date <= $4');
     expect(q.params).toEqual(['x', 'surf', '2026-01-01', '2026-02-01']);
     expect(buildSessionSelect().text).not.toContain('WHERE');
+  });
+
+  it('projette explicitement les colonnes de audit_decisions sans SELECT *', async () => {
+    const sql = createFakeSql();
+    const repo = createPostgresRepository(sql, () => []);
+    await repo.listDecisions('hossegor-la-graviere');
+    const selectDecisions = sql.log.find((q) => q.includes('FROM audit_decisions'));
+    expect(selectDecisions).toBeDefined();
+    expect(selectDecisions).not.toContain('SELECT *');
+    expect(selectDecisions).toContain('SELECT id, spot_id, anomaly, session_ids, choice, reason, at');
   });
 
   it('n’interpole jamais les valeurs dans le texte SQL', () => {

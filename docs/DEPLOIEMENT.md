@@ -42,6 +42,7 @@ Sans ce secret, le workflow s'arrête sans erreur. Un déploiement manuel reste 
 | `GEMINI_API_KEY` | non, mais conseillée | Production, Preview | clé de l'API Gemini ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) | l'appli marche, avec les replis sans IA |
 | `GEMINI_MODEL` | non | Production, Preview | modèle Gemini | `gemini-2.5-flash` |
 | `MCP_API_KEY` | oui dès que le MCP est en ligne | Production | jeton exigé par les outils MCP qui écrivent (personne 5) | les outils d'écriture MCP doivent refuser l'appel |
+| `PSEUDONYM_SALT` | non, mais conseillée | Production, Preview | sel secret HMAC-SHA256 pour pseudonymiser les noms des watermen (personne 4) | hachage local de repli sans sel |
 | `DATABASE_URL` | conseillée pour la démo publique | Production, Preview | chaîne de connexion Postgres ; créée automatiquement par l'intégration Neon du Marketplace Vercel (`Storage → Create Database → Neon`) | stockage en mémoire amorcé par les données de démo |
 
 À savoir :

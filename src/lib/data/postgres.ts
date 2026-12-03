@@ -63,6 +63,7 @@ const SESSION_COLUMNS = [
   'source',
   'created_at',
 ] as const;
+const DECISION_COLUMNS = ['id', 'spot_id', 'anomaly', 'session_ids', 'choice', 'reason', 'at'] as const;
 const JSON_COLUMNS = new Set(['crowd', 'products', 'waste', 'symptoms', 'session_ids']);
 
 function sessionValues(s: SurfSession): unknown[] {
@@ -116,7 +117,7 @@ export function buildSessionSelect(filter: SessionFilter = {}): { text: string; 
     where.push(`${column} ${op} $${params.length}`);
   }
   const whereSql = where.length ? ` WHERE ${where.join(' AND ')}` : '';
-  return { text: `SELECT * FROM sessions${whereSql} ORDER BY created_at DESC, id DESC`, params };
+  return { text: `SELECT ${SESSION_COLUMNS.join(', ')} FROM sessions${whereSql} ORDER BY created_at DESC, id DESC`, params };
 }
 
 function json<T>(value: unknown): T {
@@ -194,13 +195,16 @@ export function createPostgresRepository(sql: SqlClient, seed = () => generateMo
     async listDecisions(spotId) {
       await init();
       const where = spotId ? ' WHERE spot_id = $1' : '';
-      const rows = await sql.query(`SELECT * FROM audit_decisions${where} ORDER BY at DESC, id DESC`, spotId ? [spotId] : []);
+      const rows = await sql.query(
+        `SELECT ${DECISION_COLUMNS.join(', ')} FROM audit_decisions${where} ORDER BY at DESC, id DESC`,
+        spotId ? [spotId] : [],
+      );
       return rows.map(rowToDecision);
     },
     async insertDecision(d) {
       await init();
       await sql.query(
-        'INSERT INTO audit_decisions (id, spot_id, anomaly, session_ids, choice, reason, at) VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7)',
+        `INSERT INTO audit_decisions (${DECISION_COLUMNS.join(', ')}) VALUES ${placeholders(DECISION_COLUMNS, 0)}`,
         [d.id, d.spotId, d.anomaly, JSON.stringify(d.sessionIds), d.choice, d.reason, d.at],
       );
     },
