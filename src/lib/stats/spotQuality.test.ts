@@ -32,6 +32,11 @@ describe('spotQualityRows', () => {
     expect(rows[2]).toMatchObject({ usedCount: 1, anomaliesCount: 0 });
   });
 
+  it('retient le relevé le plus récent quel que soit l’ordre des fiches', () => {
+    const [row] = spotQualityRows([spots[0]], [...cleanSessions(3, { spotId: 'a' })].reverse(), new Map(), NOW);
+    expect(row.lastReportAt).toBe('2026-12-03T12:00:00.000Z');
+  });
+
   it('gère un spot sans aucune fiche', () => {
     const [row] = spotQualityRows([spots[0]], [], new Map(), NOW);
     expect(row).toMatchObject({ score: null, usedCount: 0, lastReportAt: null });
