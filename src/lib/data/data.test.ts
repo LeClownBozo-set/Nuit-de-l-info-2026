@@ -119,3 +119,24 @@ describe('csv', () => {
     expect(toCsvRows([])).toHaveLength(1);
   });
 });
+
+describe('matchesFilter', () => {
+  const s = { ...input, id: 'x', source: 'form' as const, createdAt: '2026-12-03T12:00:00.000Z' };
+
+  it('accepte un filtre vide et la ville sans tenir compte de la casse', () => {
+    expect(matchesFilter(s, {})).toBe(true);
+    expect(matchesFilter(s, { city: 'HOSSEGOR', waterman: 'TEST' })).toBe(true);
+  });
+
+  it('rejette un spot inconnu de la liste quand une ville est demandée', () => {
+    expect(matchesFilter({ ...s, spotId: 'inconnu' }, { city: 'Hossegor' })).toBe(false);
+  });
+
+  it('rejette chaque critère non satisfait', () => {
+    expect(matchesFilter(s, { spotId: 'autre' })).toBe(false);
+    expect(matchesFilter(s, { waterman: 'autre' })).toBe(false);
+    expect(matchesFilter(s, { practice: 'paddle' })).toBe(false);
+    expect(matchesFilter(s, { from: '2026-12-04' })).toBe(false);
+    expect(matchesFilter(s, { to: '2026-12-02' })).toBe(false);
+  });
+});

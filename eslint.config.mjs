@@ -25,12 +25,6 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   { rules: qualityRules },
-  // Exception temporaire : matchesFilter (complexité 15) sera découpée lors d'un
-  // refactor de src/lib/data ; ne pas étendre cette liste.
-  {
-    files: ["src/lib/data/index.ts"],
-    rules: { complexity: ["error", 15] },
-  },
   globalIgnores([
     ".next/**",
     "out/**",

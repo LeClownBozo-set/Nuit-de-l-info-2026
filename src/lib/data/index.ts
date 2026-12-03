@@ -44,17 +44,28 @@ export async function createSession(input: SurfSessionInput, source: SessionSour
   return session;
 }
 
+function sameText(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+type Predicate = (session: SurfSession, filter: SessionFilter, spots: Spot[]) => boolean;
+
+/** Un prédicat par critère : un critère absent laisse passer la session. */
+const FILTER_PREDICATES: Predicate[] = [
+  (s, f) => !f.spotId || s.spotId === f.spotId,
+  (s, f) => !f.waterman || sameText(s.waterman, f.waterman),
+  (s, f) => !f.practice || s.practice === f.practice,
+  (s, f) => !f.from || s.date >= f.from,
+  (s, f) => !f.to || s.date <= f.to,
+  (s, f, spots) => {
+    if (!f.city) return true;
+    const city = spots.find((spot) => spot.id === s.spotId)?.city;
+    return city !== undefined && sameText(city, f.city);
+  },
+];
+
 export function matchesFilter(session: SurfSession, filter: SessionFilter, spots: Spot[] = MOCK_SPOTS): boolean {
-  if (filter.spotId && session.spotId !== filter.spotId) return false;
-  if (filter.waterman && session.waterman.toLowerCase() !== filter.waterman.toLowerCase()) return false;
-  if (filter.practice && session.practice !== filter.practice) return false;
-  if (filter.from && session.date < filter.from) return false;
-  if (filter.to && session.date > filter.to) return false;
-  if (filter.city) {
-    const spot = spots.find((s) => s.id === session.spotId);
-    if (spot?.city.toLowerCase() !== filter.city.toLowerCase()) return false;
-  }
-  return true;
+  return FILTER_PREDICATES.every((predicate) => predicate(session, filter, spots));
 }
 
 export async function listSessions(filter: SessionFilter = {}): Promise<SurfSession[]> {
