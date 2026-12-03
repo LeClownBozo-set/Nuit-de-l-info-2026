@@ -2,5 +2,6 @@ __pycache__/
 *.pyc
 .env
 .env.*
+!.env.example
 surfrider-site/data.json
 surfrider-site/.data-*.json

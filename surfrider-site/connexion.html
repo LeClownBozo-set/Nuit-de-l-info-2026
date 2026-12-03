@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <span class="titre">Surfrider · suivi des spots</span>
+    <nav><a href="/">Accueil</a></nav>
+  </header>
+
+  <main>
+    <h1>Connexion</h1>
+    <p class="intro">Connecte-toi pour confirmer ou annuler une session. Le jeton de l'assistant ne suffit pas.</p>
+    <form id="form" class="connexion">
+      <label for="nom">Nom du compte</label>
+      <input id="nom" name="nom" autocomplete="username" required>
+      <label for="mdp">Mot de passe</label>
+      <input id="mdp" name="mot_de_passe" type="password" autocomplete="current-password" required>
+      <button type="submit">Se connecter</button>
+    </form>
+    <p id="message" class="erreur"></p>
+  </main>
+
+  <script>
+    const suite = new URLSearchParams(location.search).get("suite") || "/";
+    const message = document.getElementById("message");
+
+    document.getElementById("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const r = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nom: f.get("nom"), mot_de_passe: f.get("mot_de_passe") }),
+      });
+      if (r.ok) {
+        // Seules les pages de confirmation du site sont acceptées comme destination.
+        location.href = suite.startsWith("/confirmer/") ? suite : "/";
+      } else {
+        message.textContent = (await r.json()).error;
+      }
+    };
+  </script>
+</body>
+</html>

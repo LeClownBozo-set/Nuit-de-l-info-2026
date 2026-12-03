@@ -2,57 +2,72 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Confirmer ma session de surf</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #1b2b34; }
-    h1 { color: #006d8f; }
-    .resume { background: #eef6f8; padding: 1rem; border-radius: 6px; }
-    button { font-size: 1rem; padding: .6rem 1.2rem; margin-right: .5rem; border: 0; border-radius: 6px; cursor: pointer; }
-    #confirmer { background: #006d8f; color: white; }
-    #annuler { background: #ddd; }
-    .ok { color: #17653a; font-weight: bold; }
-    .erreur { color: #a11d1d; font-weight: bold; }
-  </style>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <h1>Confirmer ma session</h1>
-  <p>Ce résumé a été préparé à partir de ton débrief. Rien n'est enregistré tant que tu n'as pas cliqué sur « Confirmer ».</p>
-  <div class="resume" id="resume">Chargement…</div>
-  <p>
-    <button id="confirmer" hidden>Confirmer</button>
-    <button id="annuler" hidden>Annuler</button>
-  </p>
-  <p id="message"></p>
+  <header>
+    <span class="titre">Surfrider · suivi des spots</span>
+    <nav><a href="/">Accueil</a></nav>
+  </header>
+
+  <main>
+    <h1>Confirmer ma session</h1>
+    <div class="bloc-confirmation">
+      <p class="intro">Ce résumé a été préparé à partir de ton débrief. Rien n'est enregistré tant que tu n'as pas cliqué sur « Confirmer ».</p>
+      <div class="resume" id="resume">Chargement…</div>
+      <div class="actions">
+        <button id="confirmer" hidden>Confirmer la session</button>
+        <button id="annuler" class="secondaire" hidden>Annuler</button>
+      </div>
+      <p id="message"></p>
+    </div>
+  </main>
+
   <script>
     const pid = decodeURIComponent(location.pathname.split("/confirmer/")[1] || "");
     const resume = document.getElementById("resume");
     const message = document.getElementById("message");
-    const boutons = { confirmer: document.getElementById("confirmer"), annuler: document.getElementById("annuler") };
+    const bConfirmer = document.getElementById("confirmer");
+    const bAnnuler = document.getElementById("annuler");
+    const adresse = "/api/pending/" + encodeURIComponent(pid);
 
     function afficherFin(texte, classe) {
-      boutons.confirmer.hidden = true;
-      boutons.annuler.hidden = true;
+      bConfirmer.hidden = true;
+      bAnnuler.hidden = true;
       message.className = classe;
       message.textContent = texte;
     }
 
     async function charger() {
-      const r = await fetch("/api/pending/" + encodeURIComponent(pid));
+      const r = await fetch(adresse);
+      if (r.status === 401) {
+        // Pas connecté : on passe par la connexion, puis on revient ici.
+        return location.href = "/connexion?suite=" + encodeURIComponent(location.pathname);
+      }
       const data = await r.json();
       if (!r.ok) { resume.textContent = ""; return afficherFin(data.error, "erreur"); }
       resume.textContent = data.resume;
-      boutons.confirmer.hidden = false;
-      boutons.annuler.hidden = false;
+      bConfirmer.hidden = false;
+      bAnnuler.hidden = false;
     }
 
-    boutons.confirmer.onclick = async () => {
-      const r = await fetch("/api/pending/" + encodeURIComponent(pid) + "/confirm", { method: "POST" });
+    bConfirmer.onclick = async () => {
+      bConfirmer.disabled = true;
+      const r = await fetch(adresse + "/confirm", { method: "POST" });
       const data = await r.json();
       if (r.ok) afficherFin("Session enregistrée, merci ! Elle apparaît sur la page d'accueil.", "ok");
       else afficherFin(data.error, "erreur");
     };
 
-    boutons.annuler.onclick = () => afficherFin("Session annulée, rien n'a été enregistré.", "");
+    bAnnuler.onclick = async () => {
+      bAnnuler.disabled = true;
+      const r = await fetch(adresse, { method: "DELETE" });
+      const data = await r.json();
+      if (r.ok) afficherFin("Session annulée, rien n'a été enregistré.", "");
+      else afficherFin(data.error, "erreur");
+    };
 
     charger();
   </script>

@@ -1,17 +1,17 @@
 # Surfrider MCP : « IA qu'à demander » (défi Cyberg)
 
-Serveur MCP branché sur le site Surfrider ([`../surfrider-site`](../surfrider-site)). Il n'a pas de données propres : chaque outil appelle l'API du site. Une session n'est enregistrée que si la personne la confirme elle-même sur la page du site.
+Serveur MCP branché sur le site Surfrider ([`../surfrider-site`](../surfrider-site)). Il n'a pas de données propres : chaque outil appelle l'API du site. Une session n'est enregistrée que si une personne connectée à son compte la confirme sur le site.
 
 ## Outils
 
 | Outil | Type | Rôle |
 |---|---|---|
 | `list_spots()` | lecture | Liste les spots (nom, zone) |
-| `get_spot_conditions(spot)` | lecture | Houle, vent et direction (Open-Meteo). Marée : non disponible |
+| `get_spot_conditions(spot)` | lecture | Houle, vent et direction (Open-Meteo), prochaines marées (WorldTides) |
 | `preview_surf_session(...)` | préparation | Renvoie un résumé et un lien de confirmation. N'enregistre rien |
 | `export_surfrider_report(zone)` | lecture | Synthèse statistique d'une zone |
 
-Il n'existe **pas** d'outil de confirmation côté assistant. Seule la personne peut enregistrer une session, en cliquant sur « Confirmer » dans la page ouverte par le lien.
+Il n'existe **aucun outil de confirmation** côté assistant. Le jeton MCP ne permet ni de confirmer, ni de lire, ni d'annuler une session en attente.
 
 Le nom du spot peut être partiel (« Hossegor » trouve « Hossegor-La Graviere »).
 
@@ -19,14 +19,19 @@ Le nom du spot peut être partiel (« Hossegor » trouve « Hossegor-La Graviere
 
 1. La personne dit : *« Je suis sorti 1h30 à Hossegor, 12 pratiquants, 3 déchets, crème solaire. »*
 2. L'assistant appelle `preview_surf_session` et affiche le résumé et le lien `…/confirmer/<id>`.
-3. La personne ouvre le lien, vérifie le résumé et clique sur « Confirmer ».
-4. La session apparaît sur la page d'accueil et dans les rapports de zone.
+3. La personne ouvre le lien, se connecte à son compte si besoin, vérifie le résumé, puis clique sur **Confirmer** ou **Annuler la session**.
+4. La session apparaît sur la page d'accueil, qui se rafraîchit toute seule, et dans les rapports de zone.
 
 Le lien expire au bout de 15 minutes. Une confirmation ne peut servir qu'une fois.
 
-## Jeton
+## Jetons et comptes
 
-Le site et le serveur MCP partagent un jeton, à générer une fois :
+Deux secrets distincts, à ne pas confondre :
+
+- **`SURFRIDER_API_TOKEN`** : partagé entre le site et le serveur MCP, sert uniquement à **préparer** une session. Il ne donne accès à aucune confirmation.
+- **Compte utilisateur** : seul moyen de **confirmer ou annuler**. Créé sur le site, avec un mot de passe d'au moins 12 caractères.
+
+Génère le jeton une fois :
 
 ```bash
 export SURFRIDER_API_TOKEN=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
@@ -38,10 +43,19 @@ Il n'y a pas de valeur par défaut : le site refuse de démarrer sans lui. Ne le
 
 ```bash
 cd surfrider-site
-PORT=8000 python3 app.py     # http://127.0.0.1:8000
+PORT=8000 python3 app.py                       # http://127.0.0.1:8000
 ```
 
-Les sessions sont enregistrées dans `surfrider-site/data.json`, ou dans le fichier indiqué par `SURFRIDER_DATA`. Ce fichier est écrit de façon atomique et survit aux redémarrages. Il ne doit pas être versionné.
+Créer un compte (une fois, le mot de passe est saisi sans être affiché) :
+
+```bash
+cd surfrider-site
+python3 app.py --creer-utilisateur mon_nom
+```
+
+Les sessions et les comptes sont enregistrés dans `surfrider-site/data.json`, ou dans le fichier indiqué par `SURFRIDER_DATA`. Ce fichier est écrit de façon atomique et survit aux redémarrages. Il contient les hachages des mots de passe, il ne doit pas être versionné (déjà ignoré par `.gitignore`).
+
+Derrière un reverse proxy en HTTPS, définir `SURFRIDER_HTTPS=1` pour que le cookie de connexion soit `Secure`.
 
 ## Brancher un client
 
@@ -95,7 +109,7 @@ Client Claude Code :
 ## Tests
 
 ```bash
-cd surfrider-site && python3 -m unittest -v test_app      # 17 tests
+cd surfrider-site && python3 -m unittest -v test_app      # 32 tests
 cd surfrider-mcp && python3 -m unittest -v test_server    # 16 tests, dont le transport HTTP
 ```
 
@@ -103,15 +117,19 @@ Les tests utilisent un fichier de données temporaire, jamais le vrai.
 
 ## Sécurité
 
-- **La personne confirme, pas l'assistant** : l'assistant n'a aucun outil pour enregistrer. Le site n'accepte la confirmation que depuis sa propre origine.
-- **Entrées contraintes** : produits limités à une liste fermée, bornes numériques, taille du corps limitée. Une phrase libre glissée dans un champ est refusée.
-- **Authentification** : jeton pour préparer sur le site, jeton distinct pour le transport HTTP du MCP. Comparaison à temps constant.
-- **Identifiants de confirmation** : aléatoires, à usage unique, expirant au bout de 15 minutes.
+- **Seule une personne confirme** : confirmer et annuler exigent un compte connecté. Le jeton de l'assistant est refusé, même avec le lien (testé).
+- **Cookie de session** : `HttpOnly`, `SameSite=Strict`, expire après 8 heures, `Secure` derrière HTTPS.
+- **Mots de passe** : hachés en PBKDF2-SHA256 (200 000 itérations) avec un sel aléatoire. Jamais stockés en clair.
+- **Origine vérifiée** : confirmation et annulation refusées depuis une autre origine, même connecté.
+- **Entrées contraintes** : produits limités à une liste fermée, bornes numériques, taille de requête limitée.
+- **Jeton MCP HTTP** distinct du jeton du site, comparaison à temps constant.
 
 ## Limites
 
-- **Lien de confirmation** : celui qui peut lire la réponse de l'outil peut aussi ouvrir le lien. Le garde-fou repose donc sur la personne qui vérifie le résumé avant de cliquer. Un vrai contrôle hors bande (identité de la personne, double validation) demanderait un compte utilisateur.
+- **Pas de limitation des tentatives de connexion** : un mot de passe faible peut être deviné. À ajouter avant une mise en ligne.
+- **Sessions de connexion en mémoire** : une connexion est perdue au redémarrage du site (il faut se reconnecter).
+- **Un seul rôle** : tout compte peut confirmer n'importe quelle session.
 - **Injection de prompt** : les valeurs sont contrôlées, mais le texte renvoyé par les outils reste lu par l'assistant.
-- **Marée** : aucune source gratuite sans clé trouvée. NOAA (sans clé) ne couvre que les États-Unis. Une clé de service de marée donnerait la marée française.
-- **Données** : conditions réelles pour la houle et le vent. Sessions dans un fichier JSON, pas dans une base.
-- **Transport HTTP** : pas de TLS. À mettre derrière un reverse proxy pour une exposition publique.
+- **Marées** : WorldTides, avec la clé `SURFRIDER_TIDE_API_KEY` (dans `.env`). Sans clé, la marée est marquée indisponible.
+- **Données** : conditions réelles pour la houle et le vent. Sessions et comptes dans un fichier JSON, pas dans une base.
+- **Transport HTTP** : pas de TLS dans le serveur, à mettre derrière un reverse proxy pour une exposition publique.

@@ -2,45 +2,131 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Surfrider : suivi des spots</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1b2b34; }
-    h1 { color: #006d8f; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
-    th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
-    .vide { color: #777; }
-  </style>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <h1>Suivi des spots et des sessions</h1>
-  <h2>Spots</h2>
-  <table id="spots"><thead><tr><th>Spot</th><th>Zone</th></tr></thead><tbody></tbody></table>
-  <h2>Sessions enregistrées</h2>
-  <p id="sessions-vide" class="vide">Aucune session pour l'instant.</p>
-  <table id="sessions" hidden>
-    <thead><tr><th>#</th><th>Spot</th><th>Durée</th><th>Pratiquants</th><th>Déchets</th><th>Produits</th></tr></thead>
-    <tbody></tbody>
-  </table>
+  <header>
+    <span class="titre">Surfrider · suivi des spots</span>
+    <nav><a href="/connexion">Connexion</a></nav>
+  </header>
+
+  <main>
+    <h1>Conditions et sessions</h1>
+    <p class="intro">Houle et vent en temps réel pour chaque spot, et les sessions confirmées par les surfeurs.</p>
+
+    <h2>Spots</h2>
+    <div id="spots" class="grille"><p class="vide">Chargement des spots…</p></div>
+
+    <h2>Sessions confirmées</h2>
+    <p id="sessions-vide" class="vide" hidden>Aucune session confirmée pour l'instant.</p>
+    <table id="sessions" hidden>
+      <thead>
+        <tr><th>#</th><th>Spot</th><th>Date</th><th>Durée</th><th>Pratiquants</th><th>Déchets</th><th>Produits</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <h2>Rapport par zone</h2>
+    <div class="rapport">
+      <label for="zone">Zone</label>
+      <select id="zone"></select>
+      <div id="stats" class="stats"></div>
+    </div>
+  </main>
+
+  <footer>Données : Open-Meteo (houle, vent), WorldTides (marées).</footer>
+
   <script>
-    const texte = (t) => { const td = document.createElement("td"); td.textContent = t; return td; };
-    async function charger() {
-      const spots = (await (await fetch("/api/spots")).json()).spots;
-      document.querySelector("#spots tbody").replaceChildren(...spots.map(s => {
-        const tr = document.createElement("tr"); tr.append(texte(s.nom), texte(s.zone)); return tr;
-      }));
-      const sessions = (await (await fetch("/api/sessions")).json()).sessions;
-      if (sessions.length) {
-        document.querySelector("#sessions-vide").hidden = true;
-        document.querySelector("#sessions").hidden = false;
-        document.querySelector("#sessions tbody").replaceChildren(...sessions.map(s => {
-          const tr = document.createElement("tr");
-          tr.append(texte(s.id), texte(s.spot), texte(s.duree_minutes + " min"), texte(s.pratiquants),
-                    texte(s.dechets_observes), texte(s.produits_utilises.join(", ")));
-          return tr;
-        }));
+    const texte = (t) => document.createTextNode(t ?? "");
+    const el = (tag, cls, ...enfants) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      e.append(...enfants);
+      return e;
+    };
+    const mesure = (libelle, valeur) => el("div", "", el("span", "", libelle), el("strong", "", valeur));
+    const json = async (url) => {
+      const r = await fetch(url);
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "erreur " + r.status);
+      return data;
+    };
+
+    function tuileMaree(maree) {
+      if (!maree || !maree.prochaines) {
+        return el("p", "note", "Marées indisponibles" + (maree && maree.indisponible ? " (" + maree.indisponible + ")" : ""));
+      }
+      return el("ul", "marees",
+        ...maree.prochaines.map((m) => el("li", "",
+          el("span", "", m.type === "haute" ? "▲ " : "▼ "), m.heure + " · " + m.hauteur_m.toFixed(2).replace(".", ",") + " m")));
+    }
+
+    async function carteSpot(spot) {
+      const carte = el("div", "carte", el("h3", "", spot.nom), el("p", "zone", spot.zone));
+      try {
+        const c = await json("/api/spots/" + encodeURIComponent(spot.nom) + "/conditions");
+        carte.append(
+          el("div", "mesures",
+            mesure("Houle", c.houle_m + " m"),
+            mesure("Période", c.periode_houle_s + " s"),
+            mesure("Vent", c.vent_kmh + " km/h"),
+            mesure("Direction vent", c.direction_vent_deg + "°")),
+          tuileMaree(c.maree),
+          el("p", "note", "Signalements de déchets : " + c.dechets_signales_total),
+        );
+      } catch (err) {
+        carte.append(el("p", "erreur-carte", "Conditions indisponibles : " + err.message));
+      }
+      return carte;
+    }
+
+    async function chargerSpots() {
+      const { spots } = await json("/api/spots");
+      const cartes = await Promise.all(spots.map(carteSpot));
+      document.getElementById("spots").replaceChildren(...cartes);
+      const zones = [...new Set(spots.map((s) => s.zone))];
+      const select = document.getElementById("zone");
+      if (select.options.length === 0) {
+        select.replaceChildren(...zones.map((z) => new Option(z, z)));
+        chargerRapport();
       }
     }
-    charger();
+
+    async function chargerSessions() {
+      const { sessions } = await json("/api/sessions");
+      const tableau = document.querySelector("#sessions tbody");
+      document.getElementById("sessions-vide").hidden = sessions.length > 0;
+      document.getElementById("sessions").hidden = sessions.length === 0;
+      tableau.replaceChildren(...sessions.map((s) => el("tr", "",
+        el("td", "", s.id), el("td", "", s.spot), el("td", "", s.date.replace("T", " ")),
+        el("td", "", s.duree_minutes + " min"), el("td", "", s.pratiquants),
+        el("td", "", s.dechets_observes), el("td", "", s.produits_utilises.join(", ") || "aucun"))));
+    }
+
+    async function chargerRapport() {
+      const zone = document.getElementById("zone").value;
+      const r = await json("/api/report?zone=" + encodeURIComponent(zone));
+      const produits = Object.entries(r.produits_utilises).map(([p, n]) => p + " (" + n + ")").join(", ") || "aucun";
+      document.getElementById("stats").replaceChildren(
+        el("div", "stat", el("span", "", "Sessions"), el("strong", "", r.nombre_sessions)),
+        el("div", "stat", el("span", "", "Durée totale"), el("strong", "", r.duree_totale_minutes + " min")),
+        el("div", "stat", el("span", "", "Pratiquants moyens"), el("strong", "", r.moyenne_pratiquants)),
+        el("div", "stat", el("span", "", "Déchets observés"), el("strong", "", r.dechets_observes_total)),
+        el("div", "stat", el("span", "", "Produits utilisés"), el("strong", "", produits)),
+      );
+    }
+
+    document.getElementById("zone").addEventListener("change", chargerRapport);
+
+    // Affichage initial, puis rafraîchissement : les sessions confirmées apparaissent sans recharger.
+    chargerSpots().catch((e) => console.error(e));
+    chargerSessions().catch((e) => console.error(e));
+    setInterval(() => {
+      chargerSessions().catch((e) => console.error(e));
+      chargerRapport().catch((e) => console.error(e));
+    }, 15000);
   </script>
 </body>
 </html>

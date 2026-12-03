@@ -3,6 +3,7 @@
 ## Scénario de démo (2 minutes)
 
 Préparation (avant la présentation) :
+- Créer un compte une fois : `cd surfrider-site && python3 app.py --creer-utilisateur mon_nom`
 - Lancer le site : `cd surfrider-site && PORT=8000 python3 app.py`
 - Connecter Claude Code au serveur MCP (voir `surfrider-mcp/README.md`).
 - Ouvrir la page d'accueil du site dans le navigateur, à côté du terminal.
@@ -10,14 +11,14 @@ Préparation (avant la présentation) :
 Déroulé :
 
 1. **La phrase** (on parle à l'assistant) : *« Je suis sorti 1h30 à Hossegor, on était 12 pratiquants, j'ai vu 3 déchets, j'avais de la crème solaire et du déodorant. »*
-2. **Les conditions** (optionnel, pour l'effet waouh) : *« Quelle houle à Biarritz ? »* L'assistant appelle `get_spot_conditions` sur des données réelles.
+2. **Les conditions** (optionnel, pour l'effet waouh) : *« Quelle houle à Biarritz ? »* L'assistant appelle `get_spot_conditions` sur des données réelles, et la page d'accueil affiche les mêmes valeurs.
 3. **Le résumé** : l'assistant appelle `preview_surf_session` et affiche le résumé et le lien. Rien n'est encore enregistré : on le montre sur la page d'accueil, la session n'y est pas.
-4. **La confirmation** : on ouvre le lien, on vérifie le résumé, on clique sur « Confirmer ».
-5. **Le résultat** : rafraîchir la page d'accueil. La session apparaît dans le tableau. Demander à l'assistant *« Fais-moi le rapport des Landes »* : `export_surfrider_report` renvoie les totaux.
+4. **La confirmation** : on ouvre le lien, on se connecte à son compte, on vérifie le résumé, on clique sur « Confirmer ».
+5. **Le résultat** : la page d'accueil se met à jour toute seule. La session apparaît dans le tableau. Demander à l'assistant *« Fais-moi le rapport des Landes »* : `export_surfrider_report` renvoie les totaux, et la page affiche le même rapport.
 
-Point clé à dire pendant l'étape 3 : *« L'assistant ne peut pas enregistrer lui-même. C'est la personne qui valide, sur la page. »*
+Point clé à dire pendant l'étape 3 : *« L'assistant ne peut pas enregistrer lui-même. Il n'a pas de compte, seule la personne connectée valide, sur la page. »*
 
-Plan B si le réseau tombe : les conditions réelles deviennent indisponibles (erreur 503 lisible), mais l'enregistrement fonctionne en local.
+Plan B si le réseau tombe : les conditions réelles deviennent indisponibles (la carte affiche un message clair), mais l'enregistrement fonctionne en local.
 
 ## Pitch (1 minute)
 
@@ -28,7 +29,7 @@ Plan B si le réseau tombe : les conditions réelles deviennent indisponibles (e
 
 ## Points sécurité (à citer, pas seulement à montrer)
 
-1. **Pas de confirmation par l'assistant** : aucun outil ne valide une session. Démontrable : la liste des outils ne contient que quatre fonctions, aucune n'écrit définitivement.
+1. **Pas de confirmation par l'assistant** : aucun outil ne valide une session, et le jeton de l'assistant est refusé sur la confirmation et l'annulation, même avec le lien. Démontrable : la liste des outils ne contient que quatre fonctions, et `curl` avec le seul jeton renvoie « connexion requise ».
 2. **Entrées contraintes** : produits limités à une liste fermée, bornes numériques, taille de requête limitée. Une phrase libre dans un champ est refusée.
 3. **Jetons séparés** : un jeton pour préparer sur le site, un autre pour le transport HTTP du MCP. Aucune valeur par défaut, le site refuse de démarrer sans jeton.
 4. **Liens à usage unique et expirables** : 15 minutes, un seul usage.
@@ -37,8 +38,9 @@ Plan B si le réseau tombe : les conditions réelles deviennent indisponibles (e
 
 ## Limites à assumer en démo
 
-- Le lien de confirmation est lisible par qui voit la réponse de l'assistant. Le garde-fou principal reste la vérification humaine du résumé. Un compte utilisateur serait la prochaine étape.
-- Pas de marée : aucune source gratuite sans clé pour la France n'a été trouvée.
+- Le lien de confirmation est lisible par qui voit la réponse de l'assistant, mais il ne sert à rien sans compte connecté.
+- Pas de limitation des tentatives de connexion, un seul rôle, les connexions sont perdues au redémarrage.
+- Marées : WorldTides, avec une clé. Le quota du fournisseur est limité : pendant la démo, les conditions sont mises en cache 10 minutes pour économiser les appels.
 - Pas de TLS et pas de déploiement public. Le serveur tourne en local.
 - Sessions dans un fichier JSON, pas dans une base.
 

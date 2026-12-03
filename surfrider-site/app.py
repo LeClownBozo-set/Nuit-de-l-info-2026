@@ -1,29 +1,38 @@
-"""Site Surfrider minimal : page publique + API JSON utilisée par le serveur MCP.
+"""Site Surfrider minimal : page publique, comptes, confirmation, API JSON pour le serveur MCP.
 
 Bibliothèque standard uniquement.
-- Conditions réelles : Open-Meteo (houle, vent) et marée (voir TIDE_SOURCE).
-- Écriture en deux temps : l'assistant prépare (API avec jeton), la personne confirme
-  elle-même sur la page du site. L'assistant n'a aucun moyen de confirmer.
+- Conditions réelles : Open-Meteo (houle, vent). Marée : non disponible (voir fetch_tide).
+- Préparation d'une session : API, jeton partagé (serveur MCP). N'enregistre rien.
+- Confirmation : seule une personne connectée à un compte peut confirmer ou annuler,
+  depuis la page du site. Le jeton MCP ne suffit pas.
 - Persistance : fichier JSON (SURFRIDER_DATA, par défaut data.json), écriture atomique.
-shortcut: lien de confirmation sans compte utilisateur, pas de limitation de débit, brancher une base et une authentification ensuite.
+shortcut: pas de limitation des tentatives de connexion, sessions de connexion en mémoire, un seul rôle, brancher une base et une vraie gestion des comptes ensuite.
 """
 
+import getpass
+import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
+import sys
 import tempfile
 import time
 import urllib.request
 from datetime import datetime, timezone
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import URLError
-from urllib.parse import unquote, urlparse, parse_qs
+from urllib.parse import quote, unquote, urlparse, parse_qs
+from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).parent
 API_TOKEN = os.environ.get("SURFRIDER_API_TOKEN", "")
 DATA_FILE = Path(os.environ.get("SURFRIDER_DATA", HERE / "data.json"))
+# Mettre SURFRIDER_HTTPS=1 derrière un reverse proxy en HTTPS : le cookie devient Secure.
+SECURE_COOKIE = os.environ.get("SURFRIDER_HTTPS") == "1"
 
 SPOT_ZONES = {
     "Hossegor-La Graviere": "Landes",
@@ -38,10 +47,15 @@ SPOT_COORDS = {
 }
 PRODUITS_AUTORISES = {"crème solaire", "déodorant", "parfum", "maquillage", "essence", "autre"}
 CONFIRMATION_TTL_S = 900
+CONNEXION_TTL_S = 8 * 3600
 CACHE_TTL_S = 600
+COOKIE = "surfrider_session"
+PBKDF2_ITERATIONS = 200_000
 
 SESSIONS = []
 PENDING = {}   # id -> {"session": {...}, "expire": horodatage}
+USERS = {}     # nom -> {"salt": hex, "hash": hex}
+LOGINS = {}    # jeton de session -> {"user": nom, "expire": horodatage}
 _CACHE = {}    # nom du spot -> (horodatage, conditions)
 
 
@@ -60,6 +74,8 @@ def load():
     SESSIONS[:] = data.get("sessions", [])
     PENDING.clear()
     PENDING.update(data.get("pending", {}))
+    USERS.clear()
+    USERS.update(data.get("users", {}))
 
 
 def save():
@@ -67,8 +83,33 @@ def save():
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=DATA_FILE.parent, prefix=".data-", suffix=".json")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump({"sessions": SESSIONS, "pending": PENDING}, f, ensure_ascii=False, indent=2)
+        json.dump({"sessions": SESSIONS, "pending": PENDING, "users": USERS}, f, ensure_ascii=False, indent=2)
     os.replace(tmp, DATA_FILE)
+
+
+# ---------- comptes ----------
+
+def _hash(password, salt):
+    return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS).hex()
+
+
+def create_user(nom, password):
+    if not re.fullmatch(r"[a-z0-9_-]{3,32}", nom or ""):
+        raise ValueError("nom : 3 à 32 caractères, minuscules, chiffres, - ou _")
+    if len(password) < 12:
+        raise ValueError("mot de passe : 12 caractères minimum")
+    if nom in USERS:
+        raise ValueError("ce compte existe déjà")
+    salt = os.urandom(16)
+    USERS[nom] = {"salt": salt.hex(), "hash": _hash(password, salt)}
+    save()
+
+
+def verify_login(nom, password):
+    user = USERS.get(nom) if isinstance(nom, str) else None
+    if user is None or not isinstance(password, str):
+        return False
+    return hmac.compare_digest(_hash(password, bytes.fromhex(user["salt"])), user["hash"])
 
 
 # ---------- conditions ----------
@@ -78,7 +119,7 @@ def _fetch_json(url):
         with urllib.request.urlopen(url, timeout=8) as resp:
             return json.loads(resp.read())
     except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise ApiError(503, f"source de conditions indisponible : {exc}")
+        raise ApiError(503, f"source indisponible : {type(exc).__name__}")
 
 
 def fetch_live(nom):
@@ -100,12 +141,36 @@ def fetch_live(nom):
     }
 
 
+TIDE_URL = "https://www.worldtides.info/api/v3?extremes&lat={lat}&lon={lon}&length=172800&key={key}"
+TIDE_TYPES = {"High": "haute", "Low": "basse"}
+
+
 def fetch_tide(nom):
-    """Marée non disponible pour l'instant : aucune source gratuite sans clé vérifiée."""
-    return None
+    """Quatre prochaines marées hautes et basses (WorldTides). Ne lève jamais : en cas d'échec, renvoie « indisponible »."""
+    key = os.environ.get("SURFRIDER_TIDE_API_KEY", "")
+    if not key:
+        return {"indisponible": "clé SURFRIDER_TIDE_API_KEY non définie"}
+    lat, lon = SPOT_COORDS[nom]
+    try:
+        data = _fetch_json(TIDE_URL.format(lat=lat, lon=lon, key=quote(key)))
+    except ApiError:
+        return {"indisponible": "fournisseur de marées injoignable"}
+    if data.get("status") != 200 or not isinstance(data.get("extremes"), list):
+        return {"indisponible": "réponse inattendue du fournisseur de marées"}
+    paris = ZoneInfo("Europe/Paris")
+    try:
+        prochaines = []
+        for e in data["extremes"][:4]:
+            heure = datetime.strptime(e["date"], "%Y-%m-%dT%H:%M%z").astimezone(paris)
+            prochaines.append({"type": TIDE_TYPES.get(e["type"], e["type"]),
+                               "heure": heure.strftime("%d/%m %H:%M"),
+                               "hauteur_m": float(e["height"])})
+    except (KeyError, TypeError, ValueError):
+        return {"indisponible": "réponse inattendue du fournisseur de marées"}
+    return {"prochaines": prochaines, "source": "WorldTides"}
 
 
-# Remplaçables dans les tests.
+# Remplaçable dans les tests.
 FETCH = fetch_live
 
 
@@ -197,16 +262,62 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        for name, value in self._extra_headers:
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
     def _page(self, name):
         return 200, (HERE / name).read_text(encoding="utf-8"), "text/html; charset=utf-8"
 
+    def _current_user(self):
+        raw = self.headers.get("Cookie")
+        if not raw:
+            return None
+        jar = SimpleCookie()
+        try:
+            jar.load(raw)
+        except CookieError:
+            return None
+        morsel = jar.get(COOKIE)
+        if morsel is None:
+            return None
+        entry = LOGINS.get(morsel.value)
+        if entry is None or time.time() > entry["expire"]:
+            LOGINS.pop(morsel.value, None)
+            return None
+        return entry["user"]
+
+    def _require_user(self):
+        user = self._current_user()
+        if user is None:
+            raise ApiError(401, "connexion requise")
+        return user
+
+    def _check_origin(self):
+        scheme = "https" if SECURE_COOKIE else "http"
+        origin = self.headers.get("Origin")
+        if origin and origin != f"{scheme}://{self.headers.get('Host', '')}":
+            raise ApiError(403, "origine refusée")
+
+    def _pending_entry(self, pid):
+        entry = PENDING.get(pid)
+        if entry is None:
+            raise ApiError(404, "confirmation inconnue ou déjà traitée")
+        if time.time() > entry["expire"]:
+            PENDING.pop(pid, None)
+            save()
+            raise ApiError(410, "confirmation expirée, refaire la préparation")
+        return entry
+
     def _route_get(self, url):
         path, query = url.path, parse_qs(url.query)
         if path == "/":
             return self._page("index.html")
+        if path == "/connexion":
+            return self._page("connexion.html")
+        if path == "/style.css":
+            return 200, (HERE / "style.css").read_text(encoding="utf-8"), "text/css; charset=utf-8"
         if path.startswith("/confirmer/"):
             return self._page("confirmer.html")
         if path == "/api/spots":
@@ -217,8 +328,10 @@ class Handler(BaseHTTPRequestHandler):
             dechets = sum(s["dechets_observes"] for s in SESSIONS if s["spot"] == spot)
             return 200, {"spot": spot, "zone": SPOT_ZONES[spot], **conditions, "dechets_signales_total": dechets}, None
         if path.startswith("/api/pending/"):
-            entry = self._pending_entry(unquote(path[len("/api/pending/"):]))
-            return 200, {"id": entry["id"], "resume": resume(entry["session"]),
+            self._require_user()
+            pid = unquote(path[len("/api/pending/"):])
+            entry = self._pending_entry(pid)
+            return 200, {"id": pid, "resume": resume(entry["session"]),
                          "expire_dans_s": int(entry["expire"] - time.time())}, None
         if path == "/api/sessions":
             return 200, {"sessions": SESSIONS}, None
@@ -228,19 +341,6 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(400, "paramètre 'zone' requis (100 caractères au plus)")
             return 200, report(zone), None
         raise ApiError(404, "route inconnue")
-
-    def _pending_entry(self, pid):
-        entry = PENDING.get(pid)
-        if entry is None:
-            raise ApiError(404, "confirmation inconnue ou déjà traitée")
-        if time.time() > entry["expire"]:
-            PENDING.pop(pid, None)
-            save()
-            raise ApiError(410, "confirmation expirée, refaire la préparation")
-        return {"id": pid, **entry}
-
-    def _authorized(self):
-        return hmac.compare_digest(self.headers.get("Authorization", ""), f"Bearer {API_TOKEN}")
 
     def _read_json(self):
         length = int(self.headers.get("Content-Length", 0))
@@ -253,25 +353,42 @@ class Handler(BaseHTTPRequestHandler):
 
     def _route_post(self, url):
         path = url.path
-        # Préparation : réservée aux clients qui ont le jeton (le serveur MCP). Elle n'écrit aucune session.
+        # Préparation : clients qui ont le jeton (serveur MCP). N'écrit aucune session.
         if path == "/api/sessions/preview":
-            if not self._authorized():
+            if not hmac.compare_digest(self.headers.get("Authorization", ""), f"Bearer {API_TOKEN}"):
                 raise ApiError(401, "jeton API manquant ou invalide")
             session = validate_session(self._read_json())
             pid = secrets.token_urlsafe(12)
             PENDING[pid] = {"session": session, "expire": time.time() + CONFIRMATION_TTL_S}
             save()
             host = self.headers.get("Host", "127.0.0.1")
+            scheme = "https" if SECURE_COOKIE else "http"
             return 200, {"id": pid, "resume": resume(session), "expire_dans_s": CONFIRMATION_TTL_S,
-                         "lien_confirmation": f"http://{host}/confirmer/{pid}",
-                         "instruction": "La personne doit confirmer elle-même en ouvrant ce lien. "
+                         "lien_confirmation": f"{scheme}://{host}/confirmer/{pid}",
+                         "instruction": "La personne doit se connecter à son compte puis confirmer elle-même. "
                                         "Ne fais aucune autre action pour la confirmer."}, None
-        # Confirmation : action de la page du site. Pas de jeton (c'est la personne qui clique),
-        # mais l'identifiant est aléatoire et la requête doit venir du même site.
+        # Connexion : un compte humain. Le jeton MCP ne donne jamais de session.
+        if path == "/api/login":
+            self._check_origin()
+            data = self._read_json()
+            nom = data.get("nom") if isinstance(data, dict) else None
+            password = data.get("mot_de_passe") if isinstance(data, dict) else None
+            if not verify_login(nom, password):
+                raise ApiError(401, "identifiants incorrects")
+            token = secrets.token_urlsafe(32)
+            LOGINS[token] = {"user": nom, "expire": time.time() + CONNEXION_TTL_S}
+            self._extra_headers.append(("Set-Cookie", _cookie(token, CONNEXION_TTL_S)))
+            return 200, {"connecte": True, "utilisateur": nom}, None
+        if path == "/api/logout":
+            self._check_origin()
+            token = self._cookie_value()
+            LOGINS.pop(token, None)
+            self._extra_headers.append(("Set-Cookie", _cookie("", 0)))
+            return 200, {"deconnecte": True}, None
+        # Confirmation : seulement pour une personne connectée, depuis le site.
         if path.startswith("/api/pending/") and path.endswith("/confirm"):
-            origin = self.headers.get("Origin")
-            if origin and origin != f"http://{self.headers.get('Host', '')}":
-                raise ApiError(403, "origine refusée")
+            self._require_user()
+            self._check_origin()
             pid = unquote(path[len("/api/pending/"):-len("/confirm")])
             entry = self._pending_entry(pid)
             del PENDING[pid]
@@ -282,7 +399,28 @@ class Handler(BaseHTTPRequestHandler):
             return 201, {"enregistree": True, "session": session}, None
         raise ApiError(404, "route inconnue")
 
+    def _route_delete(self, url):
+        path = url.path
+        if path.startswith("/api/pending/"):
+            self._require_user()
+            self._check_origin()
+            pid = unquote(path[len("/api/pending/"):])
+            self._pending_entry(pid)
+            del PENDING[pid]
+            save()
+            return 200, {"annulee": True}, None
+        raise ApiError(404, "route inconnue")
+
+    def _cookie_value(self):
+        jar = SimpleCookie()
+        try:
+            jar.load(self.headers.get("Cookie", ""))
+        except CookieError:
+            return ""
+        return jar[COOKIE].value if COOKIE in jar else ""
+
     def _dispatch(self, fn):
+        self._extra_headers = []
         try:
             status, payload, content_type = fn()
         except ApiError as exc:
@@ -299,8 +437,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self._dispatch(lambda: self._route_post(urlparse(self.path)))
 
+    def do_DELETE(self):
+        self._dispatch(lambda: self._route_delete(urlparse(self.path)))
+
     def log_message(self, fmt, *args):
         pass
+
+
+def _cookie(value, max_age):
+    parts = [f"{COOKIE}={value}", "Path=/", "HttpOnly", "SameSite=Strict", f"Max-Age={max_age}"]
+    if SECURE_COOKIE:
+        parts.append("Secure")
+    return "; ".join(parts)
 
 
 def make_server(port=0, host="127.0.0.1"):
@@ -311,7 +459,15 @@ def make_server(port=0, host="127.0.0.1"):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8000))
-    server = make_server(port)
-    print(f"Site Surfrider sur http://127.0.0.1:{server.server_address[1]} (données : {DATA_FILE})")
-    server.serve_forever()
+    if len(sys.argv) == 3 and sys.argv[1] == "--creer-utilisateur":
+        load()
+        try:
+            create_user(sys.argv[2], getpass.getpass("Mot de passe (12 caractères minimum) : "))
+        except ValueError as exc:
+            raise SystemExit(f"erreur : {exc}")
+        print(f"Compte « {sys.argv[2]} » créé.")
+    else:
+        port = int(os.environ.get("PORT", 8000))
+        server = make_server(port)
+        print(f"Site Surfrider sur http://127.0.0.1:{server.server_address[1]} (données : {DATA_FILE})")
+        server.serve_forever()

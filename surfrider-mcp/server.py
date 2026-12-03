@@ -88,7 +88,7 @@ TOOLS = {
     },
     "get_spot_conditions": {
         "fn": get_spot_conditions,
-        "description": "Houle, vent et direction sur un spot (source Open-Meteo, marée non disponible). Lecture seule.",
+        "description": "Houle, vent, direction et prochaines marées sur un spot (Open-Meteo et WorldTides). Lecture seule.",
         "inputSchema": {
             "type": "object",
             "properties": {"spot": {"type": "string", "description": "Nom du spot (une partie du nom suffit)"}},

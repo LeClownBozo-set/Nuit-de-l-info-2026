@@ -27,10 +27,22 @@ def payload(res):
     return json.loads(res["content"][0]["text"])
 
 
+HUMAN_COOKIE = {}
+
+
+def human_login(base):
+    """La personne se connecte à son compte sur le site."""
+    body = json.dumps({"nom": "testeur", "mot_de_passe": "mot-de-passe-long-1"}).encode()
+    req = urllib.request.Request(f"{base}/api/login", data=body, method="POST",
+                                 headers={"Content-Type": "application/json", "Origin": base})
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        HUMAN_COOKIE["value"] = resp.headers["Set-Cookie"].split(";")[0]
+
+
 def human_confirm(base, pid):
-    """La personne clique sur « Confirmer » dans la page du site."""
+    """La personne clique sur « Confirmer » dans la page du site, connectée à son compte."""
     req = urllib.request.Request(f"{base}/api/pending/{pid}/confirm", method="POST",
-                                 headers={"Origin": base})
+                                 headers={"Origin": base, "Cookie": HUMAN_COOKIE["value"]})
     with urllib.request.urlopen(req, timeout=5) as resp:
         return resp.status
 
@@ -49,6 +61,9 @@ class ServerTests(unittest.TestCase):
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
         server.SITE_URL = cls.base
         server.SITE_TOKEN = site.API_TOKEN
+        site.USERS.clear()
+        site.create_user("testeur", "mot-de-passe-long-1")
+        human_login(cls.base)
 
     @classmethod
     def tearDownClass(cls):
