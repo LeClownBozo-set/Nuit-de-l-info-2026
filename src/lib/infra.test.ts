@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { healthReport } from './health';
+import { healthReport, probeStorage } from './health';
 import { SECURITY_HEADERS } from './security-headers';
 import { PRODUCTION_URL, siteUrl } from './site';
 
@@ -62,5 +62,22 @@ describe('SECURITY_HEADERS', () => {
   it("n'a pas de doublon et coupe caméra et micro", () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(SECURITY_HEADERS.find((h) => h.key === 'Permissions-Policy')?.value).toContain('camera=()');
+  });
+});
+
+describe('probeStorage', () => {
+  it('mesure le nombre de fiches et la latence', async () => {
+    let t = 100;
+    const probe = await probeStorage(async () => 42, () => (t += 5));
+    expect(probe).toEqual({ reachable: true, sessions: 42, latencyMs: 5 });
+  });
+
+  it("masque l'erreur réelle du stockage", async () => {
+    const probe = await probeStorage(async () => {
+      throw new Error('postgres://user:motdepasse@host');
+    });
+    expect(probe.reachable).toBe(false);
+    expect(probe.error).toBe('storage_unreachable');
+    expect(JSON.stringify(probe)).not.toContain('motdepasse');
   });
 });

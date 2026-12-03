@@ -28,3 +28,21 @@ export function healthReport(env: Env = process.env, now = new Date()): HealthRe
     time: now.toISOString(),
   };
 }
+
+export interface StorageProbe {
+  reachable: boolean;
+  sessions: number | null;
+  latencyMs: number;
+  error?: string;
+}
+
+/** Interroge réellement le stockage. Le message d'erreur est générique : aucune chaîne de connexion n'est renvoyée. */
+export async function probeStorage(countSessions: () => Promise<number>, clock: () => number = Date.now): Promise<StorageProbe> {
+  const start = clock();
+  try {
+    const sessions = await countSessions();
+    return { reachable: true, sessions, latencyMs: clock() - start };
+  } catch {
+    return { reachable: false, sessions: null, latencyMs: clock() - start, error: 'storage_unreachable' };
+  }
+}
