@@ -71,13 +71,9 @@ def preview_surf_session(args):
     prev = api("POST", "/api/sessions/preview", args)
     return {
         **prev,
-        "etape_suivante": "Présente le résumé à la personne. N'appelle confirm_surf_session "
-                          "qu'après son accord explicite (« oui », « enregistre »).",
+        "etape_suivante": "Donne le résumé et le lien à la personne. Elle confirme elle-même sur la page. "
+                          "Tu n'as aucun moyen de confirmer à sa place.",
     }
-
-
-def confirm_surf_session(args):
-    return api("POST", "/api/sessions/confirm", {"code": _text(args, "code")})
 
 
 def export_surfrider_report(args):
@@ -101,7 +97,7 @@ TOOLS = {
     },
     "preview_surf_session": {
         "fn": preview_surf_session,
-        "description": "ÉTAPE 1 : prépare l'enregistrement d'une session et renvoie un résumé et un code. N'enregistre rien.",
+        "description": "Prépare l'enregistrement d'une session et renvoie un résumé et un lien de confirmation. N'enregistre rien : la personne doit ouvrir le lien et confirmer elle-même.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -118,15 +114,6 @@ TOOLS = {
                 },
             },
             "required": ["spot", "duree_minutes"],
-        },
-    },
-    "confirm_surf_session": {
-        "fn": confirm_surf_session,
-        "description": "ÉTAPE 2 : enregistre la session prévisualisée. À appeler uniquement après l'accord explicite de la personne. Le code expire après 5 minutes.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"code": {"type": "string", "description": "Code renvoyé par preview_surf_session"}},
-            "required": ["code"],
         },
     },
     "export_surfrider_report": {

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Confirmer ma session de surf</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #1b2b34; }
+    h1 { color: #006d8f; }
+    .resume { background: #eef6f8; padding: 1rem; border-radius: 6px; }
+    button { font-size: 1rem; padding: .6rem 1.2rem; margin-right: .5rem; border: 0; border-radius: 6px; cursor: pointer; }
+    #confirmer { background: #006d8f; color: white; }
+    #annuler { background: #ddd; }
+    .ok { color: #17653a; font-weight: bold; }
+    .erreur { color: #a11d1d; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Confirmer ma session</h1>
+  <p>Ce résumé a été préparé à partir de ton débrief. Rien n'est enregistré tant que tu n'as pas cliqué sur « Confirmer ».</p>
+  <div class="resume" id="resume">Chargement…</div>
+  <p>
+    <button id="confirmer" hidden>Confirmer</button>
+    <button id="annuler" hidden>Annuler</button>
+  </p>
+  <p id="message"></p>
+  <script>
+    const pid = decodeURIComponent(location.pathname.split("/confirmer/")[1] || "");
+    const resume = document.getElementById("resume");
+    const message = document.getElementById("message");
+    const boutons = { confirmer: document.getElementById("confirmer"), annuler: document.getElementById("annuler") };
+
+    function afficherFin(texte, classe) {
+      boutons.confirmer.hidden = true;
+      boutons.annuler.hidden = true;
+      message.className = classe;
+      message.textContent = texte;
+    }
+
+    async function charger() {
+      const r = await fetch("/api/pending/" + encodeURIComponent(pid));
+      const data = await r.json();
+      if (!r.ok) { resume.textContent = ""; return afficherFin(data.error, "erreur"); }
+      resume.textContent = data.resume;
+      boutons.confirmer.hidden = false;
+      boutons.annuler.hidden = false;
+    }
+
+    boutons.confirmer.onclick = async () => {
+      const r = await fetch("/api/pending/" + encodeURIComponent(pid) + "/confirm", { method: "POST" });
+      const data = await r.json();
+      if (r.ok) afficherFin("Session enregistrée, merci ! Elle apparaît sur la page d'accueil.", "ok");
+      else afficherFin(data.error, "erreur");
+    };
+
+    boutons.annuler.onclick = () => afficherFin("Session annulée, rien n'a été enregistré.", "");
+
+    charger();
+  </script>
+</body>
+</html>

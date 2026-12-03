@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import tempfile
 import threading
 import unittest
 import urllib.request
@@ -8,9 +9,10 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
 
-# Le site est dans un dossier frère : on le démarre pour de vrai, sur un port libre.
+# Le site est dans un dossier frère : on le démarre pour de vrai, sur un port libre, avec des données temporaires.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "surfrider-site"))
 os.environ.setdefault("SURFRIDER_API_TOKEN", "test-token")
+os.environ["SURFRIDER_DATA"] = str(Path(tempfile.mkdtemp()) / "test-data.json")
 import app as site  # noqa: E402
 import server  # noqa: E402
 
@@ -25,6 +27,14 @@ def payload(res):
     return json.loads(res["content"][0]["text"])
 
 
+def human_confirm(base, pid):
+    """La personne clique sur « Confirmer » dans la page du site."""
+    req = urllib.request.Request(f"{base}/api/pending/{pid}/confirm", method="POST",
+                                 headers={"Origin": base})
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        return resp.status
+
+
 def fake_fetch(nom):
     return {"houle_m": 1.5, "periode_houle_s": 10.0, "direction_houle_deg": 270, "vent_kmh": 12,
             "direction_vent_deg": 90, "maree": None, "source": "test", "mesure_a": "2026-12-03T10:00"}
@@ -35,9 +45,9 @@ class ServerTests(unittest.TestCase):
     def setUpClass(cls):
         site.FETCH = fake_fetch
         cls.httpd = site.make_server(0)
-        port = cls.httpd.server_address[1]
+        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
-        server.SITE_URL = f"http://127.0.0.1:{port}"
+        server.SITE_URL = cls.base
         server.SITE_TOKEN = site.API_TOKEN
 
     @classmethod
@@ -57,11 +67,13 @@ class ServerTests(unittest.TestCase):
     def test_notification_has_no_response(self):
         self.assertIsNone(server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}))
 
-    def test_tools_list(self):
+    def test_assistant_cannot_confirm(self):
         resp = server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         names = {t["name"] for t in resp["result"]["tools"]}
-        self.assertEqual(names, {"list_spots", "get_spot_conditions", "preview_surf_session",
-                                 "confirm_surf_session", "export_surfrider_report"})
+        self.assertEqual(names, {"list_spots", "get_spot_conditions", "preview_surf_session", "export_surfrider_report"})
+        resp = server.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                              "params": {"name": "confirm_surf_session", "arguments": {"code": "x"}}})
+        self.assertEqual(resp["error"]["code"], -32602)  # outil inexistant côté assistant
 
     def test_conditions_from_real_source_shape(self):
         data = payload(call("get_spot_conditions", {"spot": "biarritz"}))
@@ -71,30 +83,27 @@ class ServerTests(unittest.TestCase):
     def test_unknown_spot_is_tool_error(self):
         self.assertTrue(call("get_spot_conditions", {"spot": "Nulle part"})["isError"])
 
-    def test_session_needs_preview_then_confirmation(self):
+    def test_preview_writes_nothing_then_human_confirms(self):
         prev = payload(call("preview_surf_session", {"spot": "Hossegor", "duree_minutes": 90,
                                                      "pratiquants": 12, "dechets_observes": 3,
                                                      "produits_utilises": ["crème solaire", "déodorant"]}))
         self.assertIn("Hossegor-La Graviere", prev["resume"])
-        self.assertEqual(site.SESSIONS, [])  # la prévisualisation n'écrit rien
-        res = call("confirm_surf_session", {"code": prev["code"]})
-        self.assertFalse(res["isError"], res["content"][0]["text"])
+        self.assertIn("/confirmer/", prev["lien_confirmation"])
+        self.assertNotIn("code", prev)
+        self.assertEqual(site.SESSIONS, [])
+        self.assertEqual(human_confirm(self.base, prev["id"]), 201)
         self.assertEqual(len(site.SESSIONS), 1)
 
-    def test_report_after_confirmed_sessions(self):
+    def test_report_after_human_confirmed_sessions(self):
         for spot, pr, dech, prod in (("Hossegor", 12, 3, "crème solaire"), ("Hossegor-La Graviere", 4, 1, "déodorant")):
             prev = payload(call("preview_surf_session", {"spot": spot, "duree_minutes": 60,
                                                          "pratiquants": pr, "dechets_observes": dech,
                                                          "produits_utilises": [prod]}))
-            call("confirm_surf_session", {"code": prev["code"]})
+            human_confirm(self.base, prev["id"])
         report = payload(call("export_surfrider_report", {"zone": "Landes"}))
         self.assertEqual(report["nombre_sessions"], 2)
         self.assertEqual(report["dechets_observes_total"], 4)
         self.assertEqual(report["moyenne_pratiquants"], 8.0)
-
-    def test_confirm_with_unknown_code_writes_nothing(self):
-        self.assertTrue(call("confirm_surf_session", {"code": "inventé"})["isError"])
-        self.assertEqual(site.SESSIONS, [])
 
     def test_free_text_product_refused(self):
         res = call("preview_surf_session", {"spot": "Lacanau", "duree_minutes": 10,
@@ -160,7 +169,7 @@ class HttpTransportTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(resp["result"]["serverInfo"]["name"], "surfrider-mcp")
         status, resp = self.post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(resp["result"]["tools"]), 5)
+        self.assertEqual(len(resp["result"]["tools"]), 4)
 
     def test_notification_gets_202(self):
         status, _ = self.post({"jsonrpc": "2.0", "method": "notifications/initialized"})

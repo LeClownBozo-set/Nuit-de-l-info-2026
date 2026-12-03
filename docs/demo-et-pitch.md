@@ -1,0 +1,49 @@
+# Démo et pitch : Surfrider, « IA qu'à demander »
+
+## Scénario de démo (2 minutes)
+
+Préparation (avant la présentation) :
+- Lancer le site : `cd surfrider-site && PORT=8000 python3 app.py`
+- Connecter Claude Code au serveur MCP (voir `surfrider-mcp/README.md`).
+- Ouvrir la page d'accueil du site dans le navigateur, à côté du terminal.
+
+Déroulé :
+
+1. **La phrase** (on parle à l'assistant) : *« Je suis sorti 1h30 à Hossegor, on était 12 pratiquants, j'ai vu 3 déchets, j'avais de la crème solaire et du déodorant. »*
+2. **Les conditions** (optionnel, pour l'effet waouh) : *« Quelle houle à Biarritz ? »* L'assistant appelle `get_spot_conditions` sur des données réelles.
+3. **Le résumé** : l'assistant appelle `preview_surf_session` et affiche le résumé et le lien. Rien n'est encore enregistré : on le montre sur la page d'accueil, la session n'y est pas.
+4. **La confirmation** : on ouvre le lien, on vérifie le résumé, on clique sur « Confirmer ».
+5. **Le résultat** : rafraîchir la page d'accueil. La session apparaît dans le tableau. Demander à l'assistant *« Fais-moi le rapport des Landes »* : `export_surfrider_report` renvoie les totaux.
+
+Point clé à dire pendant l'étape 3 : *« L'assistant ne peut pas enregistrer lui-même. C'est la personne qui valide, sur la page. »*
+
+Plan B si le réseau tombe : les conditions réelles deviennent indisponibles (erreur 503 lisible), mais l'enregistrement fonctionne en local.
+
+## Pitch (1 minute)
+
+- **Problème** : les surfeurs sont exposés toute l'année aux pollutions, alors que la surveillance officielle est estivale. La fiche papier après session décourage la saisie.
+- **Solution** : on dit à un assistant ce qu'on a vécu dans l'eau, il remplit la fiche, la personne confirme, et l'association récupère des données agrégées par zone.
+- **Ce qui est nouveau** : un vrai serveur MCP branché sur un vrai site (API HTTP, page de confirmation, persistance), pas une démo isolée.
+- **Ce qui est sûr** : l'assistant ne peut qu'enregistrer une préparation. La personne confirme sur la page, et le site contrôle chaque entrée.
+
+## Points sécurité (à citer, pas seulement à montrer)
+
+1. **Pas de confirmation par l'assistant** : aucun outil ne valide une session. Démontrable : la liste des outils ne contient que quatre fonctions, aucune n'écrit définitivement.
+2. **Entrées contraintes** : produits limités à une liste fermée, bornes numériques, taille de requête limitée. Une phrase libre dans un champ est refusée.
+3. **Jetons séparés** : un jeton pour préparer sur le site, un autre pour le transport HTTP du MCP. Aucune valeur par défaut, le site refuse de démarrer sans jeton.
+4. **Liens à usage unique et expirables** : 15 minutes, un seul usage.
+5. **Origine vérifiée** à la confirmation : une page étrangère ne peut pas valider une session à la place de la personne.
+6. **Écritures atomiques** : le fichier de données n'est jamais à moitié écrit.
+
+## Limites à assumer en démo
+
+- Le lien de confirmation est lisible par qui voit la réponse de l'assistant. Le garde-fou principal reste la vérification humaine du résumé. Un compte utilisateur serait la prochaine étape.
+- Pas de marée : aucune source gratuite sans clé pour la France n'a été trouvée.
+- Pas de TLS et pas de déploiement public. Le serveur tourne en local.
+- Sessions dans un fichier JSON, pas dans une base.
+
+## Questions probables du jury
+
+- *« Et si l'assistant se trompe dans le résumé ? »* : la personne voit le résumé avant de confirmer. Rien ne part sans son clic.
+- *« Pourquoi pas une confirmation dans l'assistant ? »* : parce que l'assistant lit du texte qui peut être piégé. Un clic sur une page séparée est plus difficile à détourner.
+- *« C'est en ligne ? »* : non, pas encore. Il faut un reverse proxy avec TLS et un vrai jeton.

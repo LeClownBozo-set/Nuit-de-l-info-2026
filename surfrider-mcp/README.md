@@ -1,18 +1,28 @@
 # Surfrider MCP : « IA qu'à demander » (défi Cyberg)
 
-Serveur MCP branché sur le site Surfrider ([`../surfrider-site`](../surfrider-site)). Il n'a pas de données propres : chaque outil appelle l'API du site. Une session confirmée par la personne apparaît donc sur le site.
+Serveur MCP branché sur le site Surfrider ([`../surfrider-site`](../surfrider-site)). Il n'a pas de données propres : chaque outil appelle l'API du site. Une session n'est enregistrée que si la personne la confirme elle-même sur la page du site.
 
 ## Outils
 
 | Outil | Type | Rôle |
 |---|---|---|
 | `list_spots()` | lecture | Liste les spots (nom, zone) |
-| `get_spot_conditions(spot)` | lecture | Houle, vent et direction (Open-Meteo). La marée n'est pas fournie par cette source |
-| `preview_surf_session(...)` | prévisualisation | Prépare une session, renvoie un résumé et un code. N'écrit rien |
-| `confirm_surf_session(code)` | **écriture** | Enregistre la session prévisualisée. Code valable 5 minutes, usage unique |
+| `get_spot_conditions(spot)` | lecture | Houle, vent et direction (Open-Meteo). Marée : non disponible |
+| `preview_surf_session(...)` | préparation | Renvoie un résumé et un lien de confirmation. N'enregistre rien |
 | `export_surfrider_report(zone)` | lecture | Synthèse statistique d'une zone |
 
-L'enregistrement se fait en deux temps : l'assistant prépare, montre le résumé à la personne, et ne confirme qu'après son accord explicite. Le nom du spot peut être partiel (« Hossegor » trouve « Hossegor-La Graviere »).
+Il n'existe **pas** d'outil de confirmation côté assistant. Seule la personne peut enregistrer une session, en cliquant sur « Confirmer » dans la page ouverte par le lien.
+
+Le nom du spot peut être partiel (« Hossegor » trouve « Hossegor-La Graviere »).
+
+## Parcours
+
+1. La personne dit : *« Je suis sorti 1h30 à Hossegor, 12 pratiquants, 3 déchets, crème solaire. »*
+2. L'assistant appelle `preview_surf_session` et affiche le résumé et le lien `…/confirmer/<id>`.
+3. La personne ouvre le lien, vérifie le résumé et clique sur « Confirmer ».
+4. La session apparaît sur la page d'accueil et dans les rapports de zone.
+
+Le lien expire au bout de 15 minutes. Une confirmation ne peut servir qu'une fois.
 
 ## Jeton
 
@@ -30,6 +40,8 @@ Il n'y a pas de valeur par défaut : le site refuse de démarrer sans lui. Ne le
 cd surfrider-site
 PORT=8000 python3 app.py     # http://127.0.0.1:8000
 ```
+
+Les sessions sont enregistrées dans `surfrider-site/data.json`, ou dans le fichier indiqué par `SURFRIDER_DATA`. Ce fichier est écrit de façon atomique et survit aux redémarrages. Il ne doit pas être versionné.
 
 ## Brancher un client
 
@@ -83,19 +95,23 @@ Client Claude Code :
 ## Tests
 
 ```bash
-cd surfrider-site && python3 -m unittest -v test_app      # 11 tests
-cd surfrider-mcp && python3 -m unittest -v test_server    # 17 tests, dont le transport HTTP
+cd surfrider-site && python3 -m unittest -v test_app      # 17 tests
+cd surfrider-mcp && python3 -m unittest -v test_server    # 16 tests, dont le transport HTTP
 ```
+
+Les tests utilisent un fichier de données temporaire, jamais le vrai.
 
 ## Sécurité
 
-- **Écriture en deux temps** : aucune session n'est enregistrée sans le code renvoyé par la prévisualisation. Le site refuse un code expiré ou déjà utilisé.
-- **Entrées contraintes** : produits limités à une liste fermée, bornes numériques, taille du corps limitée. Une phrase libre glissée dans un champ est refusée au lieu d'être stockée.
-- **Authentification** : jeton pour écrire sur le site, jeton distinct pour le transport HTTP du MCP, comparaison à temps constant.
+- **La personne confirme, pas l'assistant** : l'assistant n'a aucun outil pour enregistrer. Le site n'accepte la confirmation que depuis sa propre origine.
+- **Entrées contraintes** : produits limités à une liste fermée, bornes numériques, taille du corps limitée. Une phrase libre glissée dans un champ est refusée.
+- **Authentification** : jeton pour préparer sur le site, jeton distinct pour le transport HTTP du MCP. Comparaison à temps constant.
+- **Identifiants de confirmation** : aléatoires, à usage unique, expirant au bout de 15 minutes.
 
 ## Limites
 
-- **Confirmation** : elle repose sur l'assistant qui attend l'accord de la personne. Un assistant qui enchaîne les deux appels sans demander contourne cette garde. Une vraie confirmation hors bande demanderait le mécanisme d'élicitation de MCP ou une validation sur le site.
-- **Injection de prompt** : les valeurs sont contrôlées, mais le texte renvoyé par les outils reste lu par l'assistant. Le résumé de la prévisualisation n'est donc pas une garantie.
-- **Données** : sessions en mémoire, perdues au redémarrage du site. Conditions réelles pour la houle et le vent uniquement, pas pour la marée.
-- **Transport HTTP** : pas de TLS, à mettre derrière un reverse proxy pour une exposition publique.
+- **Lien de confirmation** : celui qui peut lire la réponse de l'outil peut aussi ouvrir le lien. Le garde-fou repose donc sur la personne qui vérifie le résumé avant de cliquer. Un vrai contrôle hors bande (identité de la personne, double validation) demanderait un compte utilisateur.
+- **Injection de prompt** : les valeurs sont contrôlées, mais le texte renvoyé par les outils reste lu par l'assistant.
+- **Marée** : aucune source gratuite sans clé trouvée. NOAA (sans clé) ne couvre que les États-Unis. Une clé de service de marée donnerait la marée française.
+- **Données** : conditions réelles pour la houle et le vent. Sessions dans un fichier JSON, pas dans une base.
+- **Transport HTTP** : pas de TLS. À mettre derrière un reverse proxy pour une exposition publique.
