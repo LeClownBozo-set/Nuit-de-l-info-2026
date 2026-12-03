@@ -8,13 +8,15 @@ import { TrustSources } from './TrustSources';
 
 interface TrustPanelProps {
   spotId: string;
+  /** Panneau « Vérifier ce chiffre » déplié d'emblée (page dédiée du tableau de bord). */
+  open?: boolean;
 }
 
 /**
  * Panneau « Vérifier ce chiffre » du score de qualité d'eau (défi BGH Data Detective, personne 4).
  * Composant serveur : lit les données via src/lib/data, tout le calcul est dans src/lib/stats.
  */
-export async function TrustPanel({ spotId }: Readonly<TrustPanelProps>) {
+export async function TrustPanel({ spotId, open = false }: Readonly<TrustPanelProps>) {
   const [sessions, conditions, decisions] = await Promise.all([
     listSessions({ spotId }),
     getConditions(spotId),
@@ -30,7 +32,7 @@ export async function TrustPanel({ spotId }: Readonly<TrustPanelProps>) {
         </h2>
         <p className="text-sm text-[var(--mute)]">Calcul transparent, à partir des fiches des surfeurs</p>
       </div>
-      <details className="mt-3">
+      <details className="mt-3" open={open}>
         <summary className="cursor-pointer font-semibold text-[var(--sea)] focus-visible:outline-2">
           Vérifier ce chiffre
         </summary>
