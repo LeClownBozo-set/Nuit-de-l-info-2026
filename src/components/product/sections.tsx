@@ -238,7 +238,7 @@ function Impact({ product, spotContext, spots, path }: Readonly<SectionProps>) {
       ) : (
         <div className={CARD}>
           <p className="mb-3">Choisissez votre spot pour voir combien de surfeurs y déclarent une crème solaire.</p>
-          <SpotPicker spots={spots} selectedId={spotContext?.spot.id} action={path} />
+          <SpotPicker spots={spots} action={path} />
         </div>
       )}
       <ul className="grid grid-cols-1 list-disc gap-2 pl-5">
