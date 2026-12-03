@@ -15,10 +15,14 @@ export interface IndicatorContext {
 const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 const decimal = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
 
-function price(product: CatalogProduct): string {
+export function formatPrice(amount: number): string {
+  return euros.format(amount);
+}
+
+export function priceLabel(product: CatalogProduct): string {
   const range = priceRange(product);
   if (!range) return 'Indisponible';
-  return range.min === range.max ? euros.format(range.min) : `dès ${euros.format(range.min)}`;
+  return range.min === range.max ? formatPrice(range.min) : `dès ${formatPrice(range.min)}`;
 }
 
 function thickness(product: CatalogProduct, context: IndicatorContext): string | null {
@@ -31,7 +35,7 @@ function thickness(product: CatalogProduct, context: IndicatorContext): string |
 type Builder = (product: CatalogProduct, context: IndicatorContext) => Omit<Indicator, 'id'> | null;
 
 const BUILDERS: Record<IndicatorId, Builder> = {
-  price: (p) => ({ label: 'Prix', value: price(p) }),
+  price: (p) => ({ label: 'Prix', value: priceLabel(p) }),
   rating: (p) =>
     p.rating
       ? {
