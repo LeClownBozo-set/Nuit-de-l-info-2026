@@ -20,7 +20,7 @@ export function healthReport(env: Env = process.env, now = new Date()): HealthRe
   return {
     status: 'ok',
     service: 'line-up',
-    version: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'local',
+    version: (env.VERCEL_GIT_COMMIT_SHA || env.APP_COMMIT_SHA)?.slice(0, 7) ?? 'local',
     environment: env.VERCEL_ENV ?? env.NODE_ENV ?? 'development',
     storage: env.DATABASE_URL ? 'postgres' : 'memory',
     ai: env.GEMINI_API_KEY ? 'gemini' : 'fallback',

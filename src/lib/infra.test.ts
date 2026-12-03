@@ -34,6 +34,11 @@ describe('healthReport', () => {
     expect(JSON.stringify(report)).not.toContain('secret');
   });
 
+  it('utilise APP_COMMIT_SHA quand Vercel ne fournit pas le commit', () => {
+    expect(healthReport({ APP_COMMIT_SHA: '1234567890abc' }, now).version).toBe('1234567');
+    expect(healthReport({ VERCEL_GIT_COMMIT_SHA: '', APP_COMMIT_SHA: 'fedcba9876' }, now).version).toBe('fedcba9');
+  });
+
   it('retombe sur NODE_ENV', () => {
     expect(healthReport({ NODE_ENV: 'test' }, now).environment).toBe('test');
   });
