@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generateMockSessions } from '../mocks/sessions';
 import { cleanSession, cleanSessions, dryConditions, NOW } from './fixtures';
 import {
+  comparePenalties,
   pickDuplicateTarget,
   simulateAll,
   simulateDuplicate,
@@ -16,7 +17,7 @@ describe('simulateDuplicate', () => {
     const sim = simulateDuplicate([...cleanSessions(3), heavy], dryConditions(), NOW);
     expect(sim.kind).toBe('duplicate');
     expect(sim.anomalies[0].excludeIds).toEqual(['heavy-copie-1', 'heavy-copie-2']);
-    // Avant : 12 déchets → −24, après : 4 déchets → −8
+    // Avant : 12 déchets → −12, après : 4 déchets → −4
     expect(sim.before.score).toBeLessThan(sim.after.score ?? 0);
     expect(sim.delta).toBe((sim.after.score ?? 0) - (sim.before.score ?? 0));
     expect(sim.after.usedSessions).toHaveLength(4);
@@ -72,5 +73,18 @@ describe('simulateAll', () => {
     const sims = simulateAll(generateMockSessions(), dryConditions(), NOW);
     expect(sims.map((s) => s.kind)).toEqual(['duplicate', 'missing-weather', 'inconsistent']);
     expect(sims.every((s) => s.anomalies.length > 0)).toBe(true);
+  });
+});
+
+describe('comparePenalties', () => {
+  it("aligne les pénalités avant et après pour expliquer l'écart", () => {
+    const rows = comparePenalties(simulateMissingWeather(cleanSessions(3), dryConditions(), NOW));
+    expect(rows.find((r) => r.before !== r.after)).toEqual({ label: 'Pluie 24 h (valeur de repli)', before: 0, after: RAIN_FALLBACK_MM });
+  });
+
+  it('compte 0 quand un score est indisponible', () => {
+    const rows = comparePenalties(simulateDuplicate(cleanSessions(1), dryConditions(), NOW));
+    expect(rows.every((r) => r.after === 0)).toBe(true);
+    expect(rows).toHaveLength(5);
   });
 });

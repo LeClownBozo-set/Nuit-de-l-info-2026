@@ -1,5 +1,6 @@
 import type { AnomalyKind, Conditions, SurfSession } from '../types';
 import { applyCorrections, type Anomaly, detectDuplicates, detectInconsistent, detectMissingWeather } from './anomalies';
+import { formatDay } from './format';
 import { computeWaterQuality, SYMPTOM_SEVERITY, type WaterQualityResult } from './waterQuality';
 
 /**
@@ -70,7 +71,7 @@ export function simulateDuplicate(sessions: SurfSession[], conditions: Condition
   return finish({
     kind: 'duplicate',
     title: 'Fiche soumise en double',
-    scenario: `La fiche du ${target.date} (${target.startTime}–${target.endTime}) arrive 3 fois, par exemple après un envoi répété sur un réseau instable.`,
+    scenario: `La fiche du ${formatDay(target.date)} (${target.startTime}–${target.endTime}) arrive 3 fois, par exemple après un envoi répété sur un réseau instable.`,
     anomalies,
     before: computeWaterQuality(data, conditions, now),
     after: computeWaterQuality(applyCorrections(data, anomalies), conditions, now),
@@ -123,4 +124,33 @@ export function simulateAll(sessions: SurfSession[], conditions: Conditions | nu
     simulateMissingWeather(sessions, conditions, now),
     simulateInconsistent(sessions, conditions, now),
   ];
+}
+
+/** Résultat sans les fiches brutes : seule forme envoyée au navigateur (aucun nom de waterman). */
+export type ScoreSummary = Omit<WaterQualityResult, 'usedSessions'> & { usedCount: number };
+
+export interface SimulationView extends Omit<Simulation, 'before' | 'after'> {
+  before: ScoreSummary;
+  after: ScoreSummary;
+}
+
+export function summarize({ usedSessions, ...rest }: WaterQualityResult): ScoreSummary {
+  return { ...rest, usedCount: usedSessions.length };
+}
+
+export function toSimulationView(sim: Simulation): SimulationView {
+  return { ...sim, before: summarize(sim.before), after: summarize(sim.after) };
+}
+
+export interface PenaltyComparison {
+  label: string;
+  before: number;
+  after: number;
+}
+
+/** Pénalités côte à côte, pour montrer d'où vient l'écart entre les deux scores. */
+export function comparePenalties(sim: Pick<Simulation, 'before' | 'after'> | SimulationView): PenaltyComparison[] {
+  const labels = new Map([...sim.before.penalties, ...sim.after.penalties].map((p) => [p.key, p.label]));
+  const points = (result: Pick<WaterQualityResult, 'penalties'>, key: string) => result.penalties.find((p) => p.key === key)?.points ?? 0;
+  return [...labels].map(([key, label]) => ({ label, before: points(sim.before, key), after: points(sim.after, key) }));
 }

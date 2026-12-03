@@ -2,7 +2,7 @@ import { PRACTICE_LABELS, PRODUCT_LABELS, SYMPTOM_LABELS } from '../labels';
 import type { Conditions, SurfSession } from '../types';
 import { anonymizeWaterman } from './anonymize';
 import { type Anomaly, applyCorrections, detectAnomalies } from './anomalies';
-import { type Simulation, simulateAll } from './simulate';
+import { simulateAll, type SimulationView, toSimulationView } from './simulate';
 import {
   CHEMICAL_WEIGHT,
   computeWaterQuality,
@@ -39,7 +39,8 @@ export interface TrustReport {
   weather: { at: string | null; origin: Conditions['origin'] | null; rainMm24h: number | null };
   /** Anomalies trouvées dans les vraies fiches du spot (déjà exclues du score). */
   anomalies: Anomaly[];
-  simulations: Simulation[];
+  /** Sans fiches brutes : transmis au composant client. */
+  simulations: SimulationView[];
 }
 
 export function toTrustRow(session: SurfSession, now: Date): TrustSessionRow {
@@ -74,6 +75,6 @@ export function buildTrustReport(
     lastReportAt: latest?.createdAt ?? null,
     weather: { at: conditions?.at ?? null, origin: conditions?.origin ?? null, rainMm24h: conditions?.rainMm24h ?? null },
     anomalies,
-    simulations: simulateAll(reliable, conditions, now),
+    simulations: simulateAll(reliable, conditions, now).map(toSimulationView),
   };
 }

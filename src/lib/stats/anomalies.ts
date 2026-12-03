@@ -1,4 +1,5 @@
 import type { AnomalyKind, Conditions, SurfSession } from '../types';
+import { formatDay } from './format';
 import { RAIN_FALLBACK_MM } from './waterQuality';
 
 /**
@@ -66,7 +67,7 @@ export function detectDuplicates(sessions: SurfSession[]): Anomaly[] {
       kind: 'duplicate',
       sessionIds: [kept.id, ...excludeIds],
       excludeIds,
-      message: `Fiche soumise ${copies.length + 1} fois (même waterman, même spot, le ${kept.date} entre ${kept.startTime} et ${kept.endTime}).`,
+      message: `Fiche soumise ${copies.length + 1} fois (même waterman, même spot, le ${formatDay(kept.date)} entre ${kept.startTime} et ${kept.endTime}).`,
       correction: `Garder la première fiche reçue et retirer ${copies.length === 1 ? 'la copie' : `les ${copies.length} copies`}.`,
     });
   }
@@ -116,7 +117,7 @@ export function detectInconsistent(sessions: SurfSession[], now: Date): Anomaly[
         kind: 'inconsistent' as const,
         sessionIds: [s.id],
         excludeIds: [s.id],
-        message: `Relevé incohérent du ${s.date} : ${reasons.join(', ')}.`,
+        message: `Relevé incohérent du ${formatDay(s.date)} : ${reasons.join(', ')}.`,
         correction: 'Exclure cette fiche du calcul.',
       },
     ];

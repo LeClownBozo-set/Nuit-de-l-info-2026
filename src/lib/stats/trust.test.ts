@@ -45,8 +45,12 @@ describe('buildTrustReport', () => {
     expect(report.anomalies.map((a) => a.kind)).toEqual(['missing-weather']);
   });
 
-  it('est sérialisable pour passer au composant client', () => {
-    const report = buildTrustReport('spot', cleanSessions(3), dryConditions(), NOW);
+  it('est sérialisable et ne transmet aucun nom de waterman au client', () => {
+    const named = cleanSessions(3).map((s, i) => ({ ...s, waterman: `Maïa${i}` }));
+    const report = buildTrustReport('spot', named, dryConditions(), NOW);
     expect(JSON.parse(JSON.stringify(report))).toEqual(report);
+    const clientPayload = JSON.stringify(report.simulations);
+    expect(clientPayload).not.toContain('Maïa');
+    expect(report.simulations[0].after.usedCount).toBe(3);
   });
 });

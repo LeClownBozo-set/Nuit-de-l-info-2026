@@ -80,7 +80,7 @@ export function TrustSources({ report }: Readonly<TrustSourcesProps>) {
           <p className="text-sm text-[var(--mute)]">Aucune fiche sur les 30 derniers jours.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[32rem] text-sm">
+            <table className="w-full min-w-[36rem] text-sm [&_td]:pr-3 [&_th]:pr-3">
               <thead>
                 <tr className="text-left text-[var(--mute)]">
                   <th scope="col" className="py-1">Date</th>

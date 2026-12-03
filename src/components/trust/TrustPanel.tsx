@@ -1,6 +1,9 @@
-import { getConditions, listSessions } from '@/lib/data';
+import { getConditions, listAuditDecisions, listSessions } from '@/lib/data';
 import { formatScore } from '@/lib/stats/format';
 import { buildTrustReport } from '@/lib/stats/trust';
+import { ANOMALY_LABELS } from '@/lib/stats/decision';
+import { AnomalySimulator } from './AnomalySimulator';
+import { DecisionLog } from './DecisionLog';
 import { TrustSources } from './TrustSources';
 
 interface TrustPanelProps {
@@ -12,7 +15,11 @@ interface TrustPanelProps {
  * Composant serveur : lit les données via src/lib/data, tout le calcul est dans src/lib/stats.
  */
 export async function TrustPanel({ spotId }: Readonly<TrustPanelProps>) {
-  const [sessions, conditions] = await Promise.all([listSessions({ spotId }), getConditions(spotId)]);
+  const [sessions, conditions, decisions] = await Promise.all([
+    listSessions({ spotId }),
+    getConditions(spotId),
+    listAuditDecisions(spotId),
+  ]);
   const report = buildTrustReport(spotId, sessions, conditions ?? null, new Date());
 
   return (
@@ -27,10 +34,31 @@ export async function TrustPanel({ spotId }: Readonly<TrustPanelProps>) {
         <summary className="cursor-pointer font-semibold text-[var(--sea)] focus-visible:outline-2">
           Vérifier ce chiffre
         </summary>
-        <div className="mt-4">
+        <div className="mt-4 space-y-6">
           <TrustSources report={report} />
+          {report.anomalies.length > 0 && (
+            <section aria-labelledby="trust-real-anomalies">
+              <h3 id="trust-real-anomalies" className="font-semibold">
+                Anomalies trouvées dans les fiches de ce spot (déjà corrigées dans le score)
+              </h3>
+              <ul className="list-disc pl-5 text-sm">
+                {report.anomalies.map((a) => (
+                  <li key={a.message}>
+                    {ANOMALY_LABELS[a.kind]} : {a.message} {a.correction}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <section aria-labelledby="trust-simulator">
+            <h3 id="trust-simulator" className="text-lg font-extrabold">
+              Et si les données étaient fausses ? Rejouer une anomalie
+            </h3>
+            <AnomalySimulator spotId={spotId} simulations={report.simulations} />
+          </section>
         </div>
       </details>
+      <DecisionLog decisions={decisions} />
     </section>
   );
 }
