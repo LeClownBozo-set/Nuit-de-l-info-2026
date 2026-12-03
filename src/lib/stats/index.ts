@@ -1,9 +1,11 @@
 import type { Conditions, Crowd, CountItem, SpotStats, SurfSession } from '../types';
+import { applyCorrections, detectAnomalies } from './anomalies';
 import { computeWaterQuality, WATER_QUALITY_RULE } from './waterQuality';
 
 /**
  * Statistiques d'un spot (périmètre personne 4).
- * Le score de qualité d'eau suit la règle documentée de waterQuality.ts.
+ * Le score de qualité d'eau suit la règle documentée de waterQuality.ts,
+ * calculée sur les fiches débarrassées des doublons et des relevés incohérents (anomalies.ts).
  */
 
 export { MIN_SESSIONS_FOR_SCORE } from './waterQuality';
@@ -44,7 +46,8 @@ export function computeSpotStats(
   now = new Date(),
 ): SpotStats {
   const sorted = [...sessions].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const quality = computeWaterQuality(sorted, conditions, now);
+  const reliable = applyCorrections(sorted, detectAnomalies(sorted, conditions, now));
+  const quality = computeWaterQuality(reliable, conditions, now);
   return {
     spotId,
     sessionsCount: sorted.length,

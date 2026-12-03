@@ -37,6 +37,15 @@ describe('stats socle', () => {
     expect(stats.lastReportAt).toBe(fresh[2].createdAt);
   });
 
+  it('exclut doublons et relevés incohérents avant de noter', () => {
+    const fresh = cleanSessions(3);
+    const dup = { ...fresh[0], id: 'dup', createdAt: '2026-12-03T23:00:00.000Z' };
+    const bad = cleanSession({ id: 'bad', waterman: 'X', durationMin: -10 });
+    const stats = computeSpotStats('x', [...fresh, dup, bad], dryConditions(), NOW);
+    expect(stats.sessionsCount).toBe(5);
+    expect(stats.provenance.sessionIds).toEqual(['c-3', 'c-2', 'c-1']);
+  });
+
   it('gère une liste vide', () => {
     const stats = computeSpotStats('x', [], null);
     expect(stats.lastReportAt).toBeNull();

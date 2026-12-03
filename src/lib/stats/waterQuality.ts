@@ -31,6 +31,7 @@ export type PenaltyKey = keyof typeof PENALTY_CAPS;
 
 export const WATER_QUALITY_RULE = [
   `On part de 100 points et on ne garde que les fiches des ${SCORE_WINDOW_DAYS} derniers jours.`,
+  'Les fiches en double et les relevés incohérents sont détectés et exclus avant le calcul.',
   'Poids de récence : fiche de 7 jours ou moins ×1, de 8 à 14 jours ×0,5, de 15 à 30 jours ×0,25.',
   `Déchets (fiches de ${WASTE_WINDOW_DAYS} jours ou moins) : −2 points par déchet pondéré, au plus −${PENALTY_CAPS.waste}.`,
   `Symptômes : on retient le plus lourd (gastro 25, otite 15, irritation 10, autre 5) × poids de la fiche, au plus −${PENALTY_CAPS.symptoms}.`,
