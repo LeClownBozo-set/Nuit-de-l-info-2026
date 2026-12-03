@@ -16,6 +16,8 @@ export { clearConditionsCache, fetchConditionsForSpots, fetchForecastsForSpots, 
 export { buildForecastChartGeometry, CHART_HEIGHT, CHART_WIDTH } from './chart';
 export type { ChartPoint, ForecastChartGeometry } from './chart';
 export { clusterSpots, coordinateKey, DEFAULT_CLUSTER_RADIUS_KM, haversineKm } from './cluster';
+export { buildSpotsOverview, filterAndSortSpots, pickFeaturedSpot } from './homeView';
+export type { SpotOverview, SpotSortKey } from './homeView';
 export { buildCoastMapGeometry, MAP_HEIGHT, MAP_WIDTH, projectAtlanticCoord, spreadLabelY } from './map';
 export type { CoastMapGeometry, ProjectedSpotPin } from './map';
 export { buildMockForecast, FORECAST_HOURS } from './mockForecast';
