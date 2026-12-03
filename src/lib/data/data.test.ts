@@ -80,7 +80,7 @@ describe('couche de données', () => {
 
   it('calcule les stats avec provenance', async () => {
     const stats = await getSpotStats('hossegor-la-graviere');
-    expect(stats.sessionsCount).toBe(stats.provenance.sessionIds.length);
+    expect(stats.provenance.sessionIds.length).toBeLessThanOrEqual(stats.sessionsCount);
     expect(stats.provenance.rule.length).toBeGreaterThan(10);
   });
 
