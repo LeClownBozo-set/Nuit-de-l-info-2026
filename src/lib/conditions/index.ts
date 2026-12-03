@@ -13,8 +13,14 @@ export async function fetchConditions(spot: Spot, now = new Date()): Promise<Con
 }
 
 export { clearConditionsCache, fetchConditionsForSpots, fetchForecastsForSpots, fetchSpotForecast };
+export { buildForecastChartGeometry, CHART_HEIGHT, CHART_WIDTH } from './chart';
+export type { ChartPoint, ForecastChartGeometry } from './chart';
 export { clusterSpots, coordinateKey, DEFAULT_CLUSTER_RADIUS_KM, haversineKm } from './cluster';
+export { buildCoastMapGeometry, MAP_HEIGHT, MAP_WIDTH, projectAtlanticCoord, spreadLabelY } from './map';
+export type { CoastMapGeometry, ProjectedSpotPin } from './map';
 export { buildMockForecast, FORECAST_HOURS } from './mockForecast';
+export { formatFrenchDate, RECENT_ALERT_DAYS, summarizeSpotReports } from './reports';
+export type { RecentReportItem, SpotAlertSummary } from './reports';
 export {
   angularDiffDeg,
   classifyWaterQuality,
@@ -24,6 +30,8 @@ export {
   normalizeDeg,
 } from './scoring';
 export { computeNextTide, formatFrenchHour, getTideStatus, parseOpenMeteoTime } from './tide';
+export { getSpotWebcam, isSafeHttpUrl } from './webcams';
+export type { SpotWebcam } from './webcams';
 export type {
   HourlyForecastPoint,
   SpotCluster,
