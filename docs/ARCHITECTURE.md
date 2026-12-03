@@ -66,9 +66,9 @@ Les traits pointillés désignent des liens optionnels : sans Postgres, sans cl�
 | `SpotOdds`, `TrustPanel` | `src/components/casino/`, `src/components/trust/` | en place, branchés sur `/spots/[id]` |
 | Accueil (liste des spots) | `src/app/page.tsx` | en place |
 | Pages spot, débrief, historique, dashboard, collection, équipement | `src/app/**` | en place (`/spots/[id]`, `/session/new`, `/session/history`, `/dashboard`, `/dashboard/qualite/[spotId]`, `/collection`, `/equipement`) |
-| Validation Zod partagée | `src/lib/validation/session.ts` | en place (formulaire et `/api/sessions` ; prête pour le MCP) |
+| Validation Zod partagée | `src/lib/validation/session.ts` | en place (formulaire, `/api/sessions` et `/api/mcp`) |
 | Routes API sessions et export | `src/app/api/sessions/**`, `src/app/api/export/**` | en place |
-| Endpoint MCP | `src/app/api/mcp/**`, `src/lib/mcp/**` | prévu (dépendances `mcp-handler` et `@modelcontextprotocol/sdk` installées) |
+| Endpoint MCP | `src/app/api/mcp/**`, `src/lib/mcp/**` | en place : Streamable HTTP (`mcp-handler`), 5 outils, Bearer + confirmation HMAC |
 
 ## Contrat de données
 
@@ -126,7 +126,7 @@ Ces signatures sont un contrat : chaque propriétaire enrichit l'implémentation
 | `<SpotOdds spotId />` | `src/components/casino/SpotOdds.tsx` | personne 6 | page spot |
 | `<TrustPanel spotId />` | `src/components/trust/TrustPanel.tsx` | personne 4 | page spot |
 | `awardTokens(session)` | `src/lib/casino/tokens.ts` | personne 6 | après l'envoi d'une fiche |
-| `sessionInputSchema` | `src/lib/validation/session.ts` | personne 3 | route API sessions (en place) et serveur MCP (prévu) |
+| `sessionInputSchema` | `src/lib/validation/session.ts` | personne 3 | route API sessions et serveur MCP `/api/mcp` |
 
 La carte complète des périmètres est dans [AGENTS.md](../AGENTS.md).
 

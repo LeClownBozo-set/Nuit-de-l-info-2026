@@ -10,7 +10,7 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 
 ## Avancement
 
-État au vendredi 4 décembre, 00h35 : branches pré-session, post-session et suivi qualité mergées, 388 tests, 70,1 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
+État au vendredi 4 décembre, 00h50 : fonctionnalités des 8 rôles intégrées sur `main` (pré-session, post-session, suivi qualité et serveur MCP), 409 tests, 71,6 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
 
 | Partie | État | Où |
 |---|---|---|
@@ -23,7 +23,7 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 | Cotes des spots, croupier IA, collection de cartes (CGI) | **en place**, cotes affichées sur la page spot | `/collection`, `<SpotOdds spotId />` |
 | Fiche produit caméléon (Decathlon) | **en place**, liée sur la page spot | `/equipement`, `<SpotGearLink spotId />` |
 | Skill d'éco-conception (Salvia) | **en place** | `/greenskill-analyser` |
-| Serveur MCP (Cyberg) | **prévu** : une version Python est proposée en PR #5, à porter dans `src/app/api/mcp` | |
+| Serveur MCP (Cyberg) | **en place** : Streamable HTTP, 5 outils, confirmation en 2 temps | `/api/mcp` |
 | Usine logicielle (Toyota) | **en cours** : CI, hook pre-push et déploiement en place ; SonarCloud et protection de `main` à faire | `.github/workflows` |
 
 En production, l'IA tourne sur son repli tant que `GEMINI_API_KEY` n'est pas défini sur Vercel (`/api/health` renvoie `"ai":"fallback"`).
@@ -139,6 +139,7 @@ Toutes les variables sont facultatives en local : sans `GEMINI_API_KEY`, les fon
 │       ├── conditions/   houle, vent, marée (personne 2)
 │       ├── validation/   schéma Zod partagé et règles de débrief (personne 3)
 │       ├── stats/        statistiques et qualité de l'eau (personne 4)
+│       ├── mcp/          outils, résolution de spots et sécurité MCP (personne 5)
 │       └── casino/       jetons et cartes (personne 6)
 ├── AGENTS.md             contexte, contrat et carte des périmètres
 └── CONTRIBUTING.md       workflow Git et andon Quality Gate
@@ -152,6 +153,7 @@ Toutes les variables sont facultatives en local : sans `GEMINI_API_KEY`, les fon
 | [docs/DATA.md](docs/DATA.md) | couche de données, schéma Postgres, `DATABASE_URL` |
 | [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) | déploiement Vercel, variables, vérifications, rollback |
 | [docs/DEMO.md](docs/DEMO.md) | scénario de démo de 5 minutes pour les jurys |
+| [docs/MCP.md](docs/MCP.md) | serveur MCP `/api/mcp`, sécurité, configuration Claude/Gemini |
 | [docs/TOYOTA.md](docs/TOYOTA.md) | inscription et barème du défi Toyota |
 | [docs/GREENSKILL.md](docs/GREENSKILL.md) | skill d'éco-conception, règles du scanner, journal des corrections |
 | [AGENTS.md](AGENTS.md) | contexte, stack imposée, règles d'équipe |
@@ -165,11 +167,32 @@ Chaque défi est intégré à l'application, jamais un projet à part.
 
 ### Cyberg « IA qu'à demander » : serveur MCP
 
-Un endpoint MCP en HTTP permet à un assistant IA de consulter Line-up et d'enregistrer une fiche de session en langage naturel, avec authentification (`MCP_API_KEY`), validation par le même schéma que le formulaire, confirmation avant écriture et protection contre l'injection de prompt. État : **prévu** (endpoint `/api/mcp`). Une version Python autonome est proposée en PR #5. Son parcours de confirmation par la personne connectée est à reprendre dans l'appli Next.js.
+Un endpoint MCP en Streamable HTTP sur `/api/mcp` (`mcp-handler` + `@modelcontextprotocol/sdk`) permet à un assistant IA de consulter Line-up et d'enregistrer une fiche de session en langage naturel. État : **en place**.
 
-Documentation : `docs/MCP.md` (à venir) ; brief du rôle : [docs/prompts/05-serveur-mcp.md](docs/prompts/05-serveur-mcp.md).
+- **5 outils** : `list_spots`, `get_spot_conditions` (nom approximatif accepté), `where_should_i_surf` (croise houle, niveau, qualité d'eau et signalements récents), `export_surfrider_report` et `log_surf_session` (`source: "mcp"`, validé par `sessionInputSchema`).
+- **Sécurité** : lecture publique, écriture protégée par `Authorization: Bearer <MCP_API_KEY>` (comparaison à temps constant), confirmation humaine en deux temps par jeton HMAC-SHA256 lié au payload (TTL 15 min, anti-rejeu), limitation de débit (429) et assainissement anti-injection de prompt.
 
-_Section complétée par le propriétaire du périmètre._
+Brancher Claude Code :
+
+```bash
+claude mcp add --transport http line-up https://nuit-du-goon-2026.vercel.app/api/mcp \
+  --header "Authorization: Bearer <MCP_API_KEY>"
+```
+
+Gemini CLI (`~/.gemini/settings.json`) :
+
+```json
+{
+  "mcpServers": {
+    "line-up": {
+      "httpUrl": "https://nuit-du-goon-2026.vercel.app/api/mcp",
+      "headers": { "Authorization": "Bearer <MCP_API_KEY>" }
+    }
+  }
+}
+```
+
+Documentation complète (y compris Claude Desktop et dialogue de démo) : [docs/MCP.md](docs/MCP.md) ; brief du rôle : [docs/prompts/05-serveur-mcp.md](docs/prompts/05-serveur-mcp.md).
 
 ### Salvia « GreenSkill » : éco-conception
 
@@ -215,7 +238,7 @@ Brief du rôle : [docs/prompts/08-equipement-cameleon.md](docs/prompts/08-equipe
 
 ### Toyota « Développez façon TPS » : usine logicielle
 
-Qualité construite à chaque commit : TypeScript strict, ESLint strict, tests Vitest avec couverture LCOV, CI GitHub Actions, hook pre-push, SonarCloud et Quality Gate obligatoire sur `main`, commits réguliers de toute l'équipe. État : **en cours**. CI, hook pre-push et déploiement automatique sont en place, avec 388 tests et 70,1 % des lignes couvertes ; SonarCloud et la protection de `main` restent à faire (voir [docs/TOYOTA.md](docs/TOYOTA.md)).
+Qualité construite à chaque commit : TypeScript strict, ESLint strict, tests Vitest avec couverture LCOV, CI GitHub Actions, hook pre-push, SonarCloud et Quality Gate obligatoire sur `main`, commits réguliers de toute l'équipe. État : **en cours**. CI, hook pre-push et déploiement automatique sont en place, avec 409 tests et 71,6 % des lignes couvertes ; SonarCloud et la protection de `main` restent à faire (voir [docs/TOYOTA.md](docs/TOYOTA.md)).
 
 Documentation : [docs/TOYOTA.md](docs/TOYOTA.md).
 
