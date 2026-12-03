@@ -60,14 +60,14 @@ Les traits pointillés désignent des liens optionnels : sans Postgres, sans cl�
 | Stockage | `src/lib/data/repository.ts` (interface), `memory.ts`, `postgres.ts`, `store.ts` (sélection) | en place : Postgres si `DATABASE_URL`, mémoire sinon (détails dans [DATA.md](DATA.md)) |
 | Données de démo | `src/lib/mocks/**` (8 spots réels de la côte atlantique, sessions générées) | en place |
 | Helper IA | `src/lib/ai.ts` (`askGemini`, `askGeminiJson`, délai de 8 s) | en place |
-| Conditions | `src/lib/conditions/index.ts` | socle : données de démo, Open-Meteo prévu |
-| Statistiques | `src/lib/stats/index.ts` | socle : score simple, règle documentée et anomalies prévues |
-| Jetons casino | `src/lib/casino/tokens.ts` | socle : barème minimal |
-| `SpotOdds`, `TrustPanel` | `src/components/casino/`, `src/components/trust/` | socle : composants vides |
+| Conditions | `src/lib/conditions/index.ts` | en place : Open-Meteo Marine et Forecast (cache 30 min), marée, score « ça rentre », repli démo |
+| Statistiques | `src/lib/stats/index.ts` | en place : score pondéré par la récence, détection et simulation d'anomalies, classement qualité, agrégats dashboard |
+| Jetons casino | `src/lib/casino/tokens.ts` | en place : barème de jetons, cartes et roulette |
+| `SpotOdds`, `TrustPanel` | `src/components/casino/`, `src/components/trust/` | en place, branchés sur `/spots/[id]` |
 | Accueil (liste des spots) | `src/app/page.tsx` | en place |
-| Pages spot, débrief, historique, dashboard, collection, équipement | `src/app/**` | en construction (pages d'attente) |
-| Validation Zod partagée | `src/lib/validation/session.ts` | prévu (personne 3) |
-| Routes API sessions et export | `src/app/api/sessions/**`, `src/app/api/export/**` | prévu |
+| Pages spot, débrief, historique, dashboard, collection, équipement | `src/app/**` | en place (`/spots/[id]`, `/session/new`, `/session/history`, `/dashboard`, `/dashboard/qualite/[spotId]`, `/collection`, `/equipement`) |
+| Validation Zod partagée | `src/lib/validation/session.ts` | en place (formulaire et `/api/sessions` ; prête pour le MCP) |
+| Routes API sessions et export | `src/app/api/sessions/**`, `src/app/api/export/**` | en place |
 | Endpoint MCP | `src/app/api/mcp/**`, `src/lib/mcp/**` | prévu (dépendances `mcp-handler` et `@modelcontextprotocol/sdk` installées) |
 
 ## Contrat de données
@@ -126,7 +126,7 @@ Ces signatures sont un contrat : chaque propriétaire enrichit l'implémentation
 | `<SpotOdds spotId />` | `src/components/casino/SpotOdds.tsx` | personne 6 | page spot |
 | `<TrustPanel spotId />` | `src/components/trust/TrustPanel.tsx` | personne 4 | page spot |
 | `awardTokens(session)` | `src/lib/casino/tokens.ts` | personne 6 | après l'envoi d'une fiche |
-| `sessionInputSchema` | `src/lib/validation/session.ts` | personne 3 | route API sessions et serveur MCP (prévu) |
+| `sessionInputSchema` | `src/lib/validation/session.ts` | personne 3 | route API sessions (en place) et serveur MCP (prévu) |
 
 La carte complète des périmètres est dans [AGENTS.md](../AGENTS.md).
 

@@ -10,23 +10,21 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 
 ## Avancement
 
-État au jeudi 3 décembre, 22 h : 6 PR mergées, 277 tests, 67,6 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
+État au vendredi 4 décembre, 00h35 : branches pré-session, post-session et suivi qualité mergées, 388 tests, 70,1 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
 
 | Partie | État | Où |
 |---|---|---|
 | Socle, contrat de données, couche de données (mémoire ou Postgres) | **en place** | `src/lib/data`, `src/lib/types.ts` |
-| Accueil : liste des spots | **en place** | `/` |
-| Page spot : conditions, qualité de l'eau | **en cours** : page encore en construction, conditions de démo (Open-Meteo prévu) | `/spots/[id]` |
-| Débrief en 30 secondes et historique | **prévu** : pages en construction, schéma de validation à refaire | `/session/new`, `/session/history` |
-| Tableau de bord Surfrider et export CSV/JSON | **en place** | `/dashboard`, `/api/export` |
-| Score d'eau vérifiable et simulateur d'anomalies (BGH) | **en place**, à afficher sur la page spot | `<TrustPanel spotId />` |
-| Cotes des spots, croupier IA, collection de cartes (CGI) | **en place**, cotes à afficher sur la page spot | `/collection`, `<SpotOdds spotId />` |
-| Fiche produit caméléon (Decathlon) | **en place** | `/equipement` |
+| Accueil : carte atlantique et score « ça rentre » | **en place** | `/` |
+| Page spot : conditions Open-Meteo, marée, webcam et raccords | **en place** | `/spots/[id]` |
+| Débrief en 30 secondes, historique et validation Zod partagée | **en place** | `/session/new`, `/session/history`, `/api/sessions` |
+| Tableau de bord Surfrider, classement qualité et export CSV/JSON | **en place** | `/dashboard`, `/dashboard/qualite/[spotId]`, `/api/export` |
+| Score d'eau vérifiable et simulateur d'anomalies (BGH) | **en place**, affiché sur la page spot | `<TrustPanel spotId />` |
+| Cotes des spots, croupier IA, collection de cartes (CGI) | **en place**, cotes affichées sur la page spot | `/collection`, `<SpotOdds spotId />` |
+| Fiche produit caméléon (Decathlon) | **en place**, liée sur la page spot | `/equipement`, `<SpotGearLink spotId />` |
 | Skill d'éco-conception (Salvia) | **en place** | `/greenskill-analyser` |
 | Serveur MCP (Cyberg) | **prévu** : une version Python est proposée en PR #5, à porter dans `src/app/api/mcp` | |
 | Usine logicielle (Toyota) | **en cours** : CI, hook pre-push et déploiement en place ; SonarCloud et protection de `main` à faire | `.github/workflows` |
-
-Reste à brancher sur la page spot : `<TrustPanel spotId />`, `<SpotOdds spotId />` et `<SpotGearLink spotId />`. Les trois composants sont prêts.
 
 En production, l'IA tourne sur son repli tant que `GEMINI_API_KEY` n'est pas défini sur Vercel (`/api/health` renvoie `"ai":"fallback"`).
 
@@ -43,16 +41,16 @@ En production, l'IA tourne sur son repli tant que `GEMINI_API_KEY` n'est pas dé
 Le surfeur choisit son spot et retrouve au même endroit ce qu'il consulte déjà ailleurs : houle, période, vent, marée, température de l'eau, pluie des dernières 24 heures, webcam, et un indicateur de qualité de l'eau calculé à partir des fiches de la communauté.
 
 - Liste des 8 spots de démo (Biarritz, Anglet, Hossegor, Seignosse, Guéthary, Lacanau, La Torche) : **en place**
-- Page spot avec conditions et qualité de l'eau : **en cours** (page en construction, conditions de démo ; Open-Meteo Marine et Forecast avec cache prévu)
+- Page spot avec conditions Open-Meteo (cache 30 min, repli démo), marée, webcam et qualité de l'eau : **en place** sur `/spots/[id]`
 - Équipement adapté au spot (épaisseur de combinaison selon l'eau du jour, crème solaire déclarée sur le spot) : **en place** sur `/equipement?spot=…`
 
 ### Après la session
 
 Un débrief en 30 secondes remplace la fiche papier : spot, horaires, pratique, fréquentation, produits utilisés, déchets visibles, symptômes éventuels. Chaque fiche rapporte des jetons.
 
-- Formulaire de débrief et historique : **prévu** (pages en construction)
-- Schéma de validation partagé entre le formulaire et le MCP : **prévu**
-- Barème de jetons par fiche : **en place** (`awardTokens`), à appeler à l'envoi du débrief
+- Formulaire de débrief en 4 étapes avec file hors-ligne et historique : **en place** (`/session/new`, `/session/history`, `/api/sessions`)
+- Schéma de validation partagé entre le formulaire et le MCP : **en place** (`src/lib/validation/session.ts`)
+- Barème de jetons par fiche (`awardTokens`) : **en place**, appelé à l'envoi du débrief
 
 ### Pour Surfrider
 
@@ -139,6 +137,7 @@ Toutes les variables sont facultatives en local : sans `GEMINI_API_KEY`, les fon
 │       ├── mocks/        spots et sessions de démo
 │       ├── ai.ts         helper Gemini avec repli
 │       ├── conditions/   houle, vent, marée (personne 2)
+│       ├── validation/   schéma Zod partagé et règles de débrief (personne 3)
 │       ├── stats/        statistiques et qualité de l'eau (personne 4)
 │       └── casino/       jetons et cartes (personne 6)
 ├── AGENTS.md             contexte, contrat et carte des périmètres
@@ -216,7 +215,7 @@ Brief du rôle : [docs/prompts/08-equipement-cameleon.md](docs/prompts/08-equipe
 
 ### Toyota « Développez façon TPS » : usine logicielle
 
-Qualité construite à chaque commit : TypeScript strict, ESLint strict, tests Vitest avec couverture LCOV, CI GitHub Actions, hook pre-push, SonarCloud et Quality Gate obligatoire sur `main`, commits réguliers de toute l'équipe. État : **en cours**. CI, hook pre-push et déploiement automatique sont en place, avec 277 tests et 67,6 % des lignes couvertes ; SonarCloud et la protection de `main` restent à faire (voir [docs/TOYOTA.md](docs/TOYOTA.md)).
+Qualité construite à chaque commit : TypeScript strict, ESLint strict, tests Vitest avec couverture LCOV, CI GitHub Actions, hook pre-push, SonarCloud et Quality Gate obligatoire sur `main`, commits réguliers de toute l'équipe. État : **en cours**. CI, hook pre-push et déploiement automatique sont en place, avec 388 tests et 70,1 % des lignes couvertes ; SonarCloud et la protection de `main` restent à faire (voir [docs/TOYOTA.md](docs/TOYOTA.md)).
 
 Documentation : [docs/TOYOTA.md](docs/TOYOTA.md).
 
