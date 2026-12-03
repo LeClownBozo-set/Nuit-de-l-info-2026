@@ -55,8 +55,8 @@ export interface WaterQualityResult {
   usedSessions: SurfSession[];
   /** Pluie réellement utilisée dans le calcul, en mm. */
   rainUsedMm: number;
-  /** true si la pluie manquait et que la valeur de repli a servi. */
-  rainFallback: boolean;
+  /** Origine de la pluie utilisée : mesurée, repli prudent, ou absente comptée 0 (calcul naïf). */
+  rainMode: RainMode;
 }
 
 const round1 = (n: number): number => Math.round(n * 10) / 10;
@@ -116,9 +116,27 @@ function crowdPenalty(items: Weighted[]): number {
   return capped(load, PENALTY_CAPS.crowd);
 }
 
-export function resolveRain(conditions: Conditions | null): { mm: number; fallback: boolean } {
+export type RainMode = 'measured' | 'fallback' | 'missing-as-zero';
+
+/**
+ * Pluie retenue pour le calcul. Donnée absente : repli prudent (RAIN_FALLBACK_MM),
+ * ou 0 mm si l'on simule un calcul naïf qui ignore le trou de données.
+ */
+export function resolveRain(conditions: Conditions | null, missingAsZero = false): { mm: number; mode: RainMode } {
   const rain = conditions?.rainMm24h;
-  return rain === null || rain === undefined ? { mm: RAIN_FALLBACK_MM, fallback: true } : { mm: rain, fallback: false };
+  if (rain !== null && rain !== undefined) return { mm: rain, mode: 'measured' };
+  return missingAsZero ? { mm: 0, mode: 'missing-as-zero' } : { mm: RAIN_FALLBACK_MM, mode: 'fallback' };
+}
+
+const RAIN_LABELS: Record<RainMode, string> = {
+  measured: 'Pluie 24 h',
+  fallback: 'Pluie 24 h (valeur de repli)',
+  'missing-as-zero': 'Pluie 24 h (absente, comptée 0 mm)',
+};
+
+export interface WaterQualityOptions {
+  /** Simulation d'un calcul naïf : une pluie absente compte pour 0 mm. */
+  missingRainAsZero?: boolean;
 }
 
 /** Calcule le score détaillé : chaque pénalité est exposée pour le panneau « Vérifier ce chiffre ». */
@@ -126,6 +144,7 @@ export function computeWaterQuality(
   sessions: SurfSession[],
   conditions: Conditions | null,
   now: Date,
+  options: WaterQualityOptions = {},
 ): WaterQualityResult {
   const items = sessions
     .map((session) => {
@@ -135,14 +154,14 @@ export function computeWaterQuality(
     .filter((i) => i.weight > 0)
     .sort((a, b) => b.session.createdAt.localeCompare(a.session.createdAt));
   const usedSessions = items.map((i) => i.session);
-  const rain = resolveRain(conditions);
-  const base = { usedSessions, rainUsedMm: rain.mm, rainFallback: rain.fallback };
+  const rain = resolveRain(conditions, options.missingRainAsZero);
+  const base = { usedSessions, rainUsedMm: rain.mm, rainMode: rain.mode };
   if (items.length < MIN_SESSIONS_FOR_SCORE) return { ...base, score: null, penalties: [] };
 
   const penalties: Penalty[] = [
     { key: 'waste', label: 'Déchets signalés (14 j)', points: wastePenalty(items) },
     { key: 'symptoms', label: 'Symptôme le plus lourd', points: symptomPenalty(items) },
-    { key: 'rain', label: rain.fallback ? 'Pluie 24 h (valeur de repli)' : 'Pluie 24 h', points: capped(rain.mm, PENALTY_CAPS.rain) },
+    { key: 'rain', label: RAIN_LABELS[rain.mode], points: capped(rain.mm, PENALTY_CAPS.rain) },
     { key: 'chemicals', label: 'Produits chimiques déclarés', points: chemicalPenalty(items) },
     { key: 'crowd', label: 'Fréquentation', points: crowdPenalty(items) },
   ];

@@ -33,12 +33,17 @@ describe('recencyWeight et sessionAgeDays', () => {
 
 describe('resolveRain', () => {
   it('utilise la pluie mesurée', () => {
-    expect(resolveRain(dryConditions({ rainMm24h: 12 }))).toEqual({ mm: 12, fallback: false });
+    expect(resolveRain(dryConditions({ rainMm24h: 12 }))).toEqual({ mm: 12, mode: 'measured' });
+    expect(resolveRain(dryConditions({ rainMm24h: 12 }), true)).toEqual({ mm: 12, mode: 'measured' });
   });
 
   it('se replie sur une valeur prudente si la pluie ou les conditions manquent', () => {
-    expect(resolveRain(dryConditions({ rainMm24h: null }))).toEqual({ mm: RAIN_FALLBACK_MM, fallback: true });
-    expect(resolveRain(null)).toEqual({ mm: RAIN_FALLBACK_MM, fallback: true });
+    expect(resolveRain(dryConditions({ rainMm24h: null }))).toEqual({ mm: RAIN_FALLBACK_MM, mode: 'fallback' });
+    expect(resolveRain(null)).toEqual({ mm: RAIN_FALLBACK_MM, mode: 'fallback' });
+  });
+
+  it('compte 0 mm en mode naïf', () => {
+    expect(resolveRain(null, true)).toEqual({ mm: 0, mode: 'missing-as-zero' });
   });
 });
 
@@ -88,7 +93,7 @@ describe('computeWaterQuality', () => {
     const wet = computeWaterQuality(cleanSessions(3), dryConditions({ rainMm24h: 50 }), NOW);
     expect(points(wet, 'rain')).toBe(PENALTY_CAPS.rain);
     const missing = computeWaterQuality(cleanSessions(3), dryConditions({ rainMm24h: null }), NOW);
-    expect(missing.rainFallback).toBe(true);
+    expect(missing.rainMode).toBe('fallback');
     expect(missing.rainUsedMm).toBe(RAIN_FALLBACK_MM);
     expect(missing.score).toBe(100 - RAIN_FALLBACK_MM);
     expect(missing.penalties.find((p) => p.key === 'rain')?.label).toContain('repli');
