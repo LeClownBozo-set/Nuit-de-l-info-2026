@@ -1,7 +1,23 @@
-import { Placeholder } from '@/components/Placeholder';
+import { SessionWizard } from '@/components/session/SessionWizard';
+import { listSpots } from '@/lib/data';
 
-export const metadata = { title: 'Débrief de session' };
+export const dynamic = 'force-dynamic';
 
-export default function NewSessionPage() {
-  return <Placeholder title="Débrief en 30 secondes" owner="personne 3 : saisie post-session" />;
+export const metadata = {
+  title: 'Débrief de session',
+  description: 'Remplacez la fiche papier Surfrider en moins de 30 secondes après votre session.',
+};
+
+export default async function NewSessionPage({ searchParams }: PageProps<'/session/new'>) {
+  const [spots, params] = await Promise.all([listSpots(), searchParams]);
+  const rawSpot = params.spot;
+  const initialSpotId = typeof rawSpot === 'string' ? rawSpot : undefined;
+
+  return (
+    <SessionWizard
+      spots={spots}
+      initialSpotId={initialSpotId}
+      serverNowIso={new Date().toISOString()}
+    />
+  );
 }
