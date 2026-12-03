@@ -61,6 +61,7 @@ Toute différence avec le fichier généré, même d'un caractère, entraîne la
 2. Dans le repo GitHub, **Add file → New file**, chemin `.github/workflows/appeler-tps-challenge.yml`.
 3. Coller tel quel et commiter depuis l'interface web (elle garantit des fins de ligne LF).
 4. Ne jamais le reformater : pas de Prettier, pas d'éditeur qui change les apostrophes ou l'indentation. Le fichier ne doit plus être touché par personne.
+5. Il cohabite avec notre CI interne `.github/workflows/ci.yml` : ce sont deux fichiers distincts, on ne fusionne rien.
 
 Le bloc `secrets` généré doit rester tel quel :
 
@@ -143,8 +144,11 @@ Les tests lancés par la CI servent de garde-fou mais ne rapportent pas de point
 | Maintenabilité A | TypeScript strict, ESLint (config Next), pas de `any`, pas de `console.log`, pas de code mort ni de duplication | en place pour le socle |
 | Sécurité A | aucun secret dans le code (`.env*` ignoré, seul `.env.example` est versionné), appels IA uniquement côté serveur | en place |
 | Dépendances sans vulnérabilité critique ou haute | dépendances à jour, `npm audit` à surveiller | à vérifier avant la fin de la nuit |
+| CI interne (Jidoka) | `.github/workflows/ci.yml` : lint, typecheck, tests avec couverture, build, sur chaque push et PR vers `main` ; la couverture est publiée en artefact | en place |
 | Quality Gate obligatoire | workflow Toyota + protection de `main` | prévu (voir checklist) |
-| Poka-yoke local | `npm run check` (lint + typecheck + tests) avant chaque push | en place comme règle d'équipe ; hook pre-push automatique prévu |
+| Poka-yoke local | hook `.githooks/pre-push` qui lance `npm run check` ; activé par `npm install` (script `prepare` : `git config core.hooksPath .githooks`) | en place |
+| Dépendances suivies | `.github/dependabot.yml` | en place |
+| Revue par périmètre | `.github/CODEOWNERS` et modèle de PR | en place (pseudos à compléter) |
 | Heijunka | un commit toutes les 30 à 45 minutes par personne, préfixes `feat:`, `fix:`, `test:`, `refactor:`, `docs:` | règle d'équipe, voir [AGENTS.md](../AGENTS.md) |
 | 20 commits minimum | 8 personnes qui commitent régulièrement | en cours |
 
