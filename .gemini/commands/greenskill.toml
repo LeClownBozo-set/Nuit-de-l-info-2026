@@ -1,0 +1,20 @@
+# Commande Gemini CLI : /greenskill [périmètre]
+# Même déroulé et mêmes fiches que le skill Claude, pour ne pas maintenir deux versions.
+
+description = "Analyse et réduit la consommation (réseau, CPU, mémoire, I/O) du code de l'appli, avec mesure avant/après."
+
+prompt = """
+Tu appliques le skill GreenSkill de l'équipe. Suis exactement le déroulé ci-dessous, étape par étape.
+
+Périmètre demandé : {{args}}
+S'il est vide, le périmètre est src/.
+
+Pour l'étape « Scanner », lance depuis la racine du repo :
+node .claude/skills/greenskill-analyser/scripts/scan.mjs <périmètre>
+
+Déroulé du skill :
+@{.claude/skills/greenskill-analyser/SKILL.md}
+
+Fiches d'anti-patterns, avec détection, exemples et mesure :
+@{.claude/skills/greenskill-analyser/references}
+"""
