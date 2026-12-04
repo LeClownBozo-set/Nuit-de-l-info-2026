@@ -29,7 +29,7 @@ Cible : surfeurs réguliers (plusieurs fois par mois, toute l'année), très con
 - Hébergement : Vercel. Le règlement exige une URL publique permanente.
 
 ## Contrat de données (src/lib/types.ts). Toute modification passe par la personne 1.
-Spot { id, name, city, lat, lon, webcamUrl? }
+Spot { id, name, city, lat, lon, webcamUrl?, seabed?: 'sable'|'roche'|'sable-roche' }
 SurfSession { id, spotId, waterman, practice: 'surf'|'bodyboard'|'kitesurf'|'windsurf'|'paddle'|'nage'|'autre', date: 'YYYY-MM-DD', startTime: 'HH:mm', endTime: 'HH:mm', durationMin, crowd: { bathers, practitioners, fishingBoats, leisureBoats, sailBoats }, products: Product[], waste: { type: WasteType, count }[], symptoms: Symptom[], notes?, source: 'form'|'mcp'|'import', createdAt }
 Conditions { spotId, at, waveHeightM, wavePeriodS, waveDirDeg, windKmh, windDirDeg, seaTempC?, tide?: { nextHigh, nextLow }, rainMm24h }
 SpotStats { spotId, sessionsCount, lastReportAt, waterQualityScore (0-100), avgCrowd, topProducts, topWaste, provenance: { sessionIds, rule, computedAt } }

@@ -1,12 +1,14 @@
 import { Icon } from '@/components/icons';
 import { degreesToCardinal, formatFrenchHour, type SurfScore, type TideStatus } from '@/lib/conditions';
-import type { Conditions } from '@/lib/types';
+import { SEABED_HINTS, SEABED_LABELS } from '@/lib/labels';
+import type { Conditions, Seabed } from '@/lib/types';
 import { DirectionArrow, formatDecimalFr } from './SpotBadges';
 
 interface SpotConditionsGridProps {
   conditions: Conditions;
   surfScore: SurfScore;
   tideStatus: TideStatus;
+  seabed?: Seabed;
 }
 
 function rainNote(rainMm24h: number | null): { value: string; hint: string; alert: boolean } {
@@ -22,8 +24,8 @@ function rainNote(rainMm24h: number | null): { value: string; hint: string; aler
   return { value: `${formatDecimalFr(rainMm24h)} mm`, hint: 'Temps sec sur les dernières 24 h', alert: false };
 }
 
-/** Grille détaillée des conditions actuelles (houle, vent, marée, température/pluie). */
-export function SpotConditionsGrid({ conditions, surfScore, tideStatus }: Readonly<SpotConditionsGridProps>) {
+/** Grille détaillée des conditions actuelles (houle, vent, marée et fond, température/pluie). */
+export function SpotConditionsGrid({ conditions, surfScore, tideStatus, seabed }: Readonly<SpotConditionsGridProps>) {
   const waveCard = degreesToCardinal(conditions.waveDirDeg);
   const windCard = degreesToCardinal(conditions.windDirDeg);
   const rain = rainNote(conditions.rainMm24h);
@@ -69,7 +71,7 @@ export function SpotConditionsGrid({ conditions, surfScore, tideStatus }: Readon
         <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-4">
           <dt className="flex items-center gap-1.5 text-sm text-[var(--mute)]">
             <Icon name="tide" size={18} className="text-[var(--sea)]" />
-            Marée
+            Marée et fond
           </dt>
           <dd className="mt-1 font-display text-xl font-extrabold">{tideStatus.label}</dd>
           {conditions.tide ? (
@@ -83,6 +85,11 @@ export function SpotConditionsGrid({ conditions, surfScore, tideStatus }: Readon
             </>
           ) : (
             <dd className="mt-1 text-xs text-[var(--mute)]">Horaires de marée non disponibles</dd>
+          )}
+          {seabed && (
+            <dd className="mt-2 text-xs text-[var(--mute)]">
+              Fond : <strong className="text-[var(--foreground)]">{SEABED_LABELS[seabed]}</strong>. {SEABED_HINTS[seabed]}
+            </dd>
           )}
         </div>
 
