@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, Inter } from 'next/font/google';
+import { Archivo, IBM_Plex_Sans } from 'next/font/google';
 import Link from 'next/link';
-import { SITE_DESCRIPTION, SITE_NAME, THEME_COLOR, siteUrl } from '@/lib/site';
+import { SiteNav } from '@/components/SiteNav';
+import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '@/lib/site';
 import './globals.css';
 
-const display = Archivo({ variable: '--font-display', subsets: ['latin'], weight: ['500', '800'] });
-const text = Inter({ variable: '--font-text', subsets: ['latin'] });
+const display = Archivo({ variable: '--font-display', subsets: ['latin'], axes: ['wdth'] });
+const text = IBM_Plex_Sans({ variable: '--font-text', subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -22,47 +23,45 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: 'default' },
 };
 
-export const viewport: Viewport = { themeColor: THEME_COLOR, width: 'device-width', initialScale: 1 };
-
-const NAV = [
-  { href: '/', label: 'Spots' },
-  { href: '/session/new', label: 'Fiche de session' },
-  { href: '/collection', label: 'Collection' },
-  { href: '/dashboard', label: 'Données Surfrider' },
-  { href: '/equipement', label: 'Équipement' },
-];
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f5f3ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f1417' },
+  ],
+  width: 'device-width',
+  initialScale: 1,
+};
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="fr" className={`${display.variable} ${text.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:p-2 focus:bg-white">
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-[var(--background)] focus:p-2"
+        >
           Aller au contenu
         </a>
-        <header className="bg-[var(--sea)] text-white">
+        <header className="border-b border-[var(--line)]">
           <nav
             aria-label="Navigation principale"
-            className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3"
+            className="mx-auto flex max-w-6xl flex-wrap items-end gap-x-8 px-4 pt-3 sm:flex-nowrap"
           >
-            <Link href="/" className="font-display text-xl font-extrabold tracking-tight">
-              Line-up
+            <Link href="/" className="flex items-baseline gap-2 pb-3">
+              <span className="font-display text-xl font-bold [font-stretch:87.5%]">Line-up</span>
+              <span className="text-xs text-[var(--mute)]">avec Surfrider</span>
             </Link>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {NAV.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="hover:underline focus-visible:underline">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <SiteNav />
           </nav>
         </header>
-        <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           {children}
         </main>
-        <footer className="border-t border-[var(--line)] px-4 py-4 text-center text-sm text-[var(--mute)]">
-          Projet Nuit de l&apos;Info 2026, équipe Nuit du Goon. Données collectées pour Surfrider Foundation Europe.
+        <footer className="border-t border-[var(--line)]">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-[var(--mute)]">
+            <p>Line-up, Nuit de l&apos;Info 2026, équipe Nuit du Goon.</p>
+            <p>Données transmises à Surfrider Foundation Europe. Prévisions Open-Meteo.</p>
+          </div>
         </footer>
       </body>
     </html>
