@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearConditionsCache } from '@/lib/conditions';
+import CollectionPage from './collection/page';
 import DashboardPage from './dashboard/page';
 import SpotQualityPage from './dashboard/qualite/[spotId]/page';
 import ProductRoute from './equipement/[id]/page';
@@ -53,6 +54,13 @@ describe('pages', () => {
     expect(html).toContain('preuve du score');
     expect(html).toContain('Vérifier ce chiffre');
     expect(html).toContain('href="/spots/lacanau-nord"');
+  });
+
+  it('collection : jetons et cartes sans argent réel, cotes du spot choisi', async () => {
+    const html = renderToStaticMarkup(await CollectionPage(props({}, { spot: 'lacanau-nord' })));
+    expect(html).toContain('Aucun argent réel');
+    expect(html).toContain('Cotes du spot');
+    expect(html).toMatch(/aria-current="page"|bg-\[var\(--sea\)\][^>]*>Plage Nord</);
   });
 
   it('page spot inconnue : 404', async () => {

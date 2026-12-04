@@ -1,8 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setAiClient } from '@/lib/ai';
 import { CASINO_CARDS, type CardCategory } from '@/lib/casino/cards';
+import { clearConditionsCache } from '@/lib/conditions';
+import { MOCK_SPOTS } from '@/lib/mocks';
 import { CardArt } from './CardArt';
 import { CardItem } from './CardItem';
+import { CollectionClient } from './CollectionClient';
+import { SpotOdds } from './SpotOdds';
 
 const noop = () => {};
 const card = CASINO_CARDS.find((c) => c.rarity === 'legendaire') ?? CASINO_CARDS[0];
@@ -39,5 +44,33 @@ describe('cartes à collectionner', () => {
 
   it.each<CardCategory>(['spot', 'espece', 'pollution'])('dessine une illustration pour la catégorie %s', (category) => {
     expect(renderToStaticMarkup(<CardArt category={category} />)).toContain('<svg');
+  });
+});
+
+describe('casino intégré au parcours', () => {
+  /** Hors ligne et sans clé Gemini : conditions de repli et croupier sans IA. */
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('hors ligne'))));
+    setAiClient(null);
+    clearConditionsCache();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setAiClient(undefined);
+  });
+
+  it('affiche les cotes d’un spot commentées par le croupier, même sans IA', async () => {
+    const element = await SpotOdds({ spotId: 'lacanau-nord' });
+    const html = renderToStaticMarkup(element);
+    expect(html).toMatch(/jeton/i);
+  });
+
+  it('ne rend rien pour un spot inconnu', async () => {
+    expect(await SpotOdds({ spotId: 'nulle-part' })).toBeNull();
+  });
+
+  it('affiche la collection avec la roulette du jour', () => {
+    const html = renderToStaticMarkup(<CollectionClient spots={MOCK_SPOTS} todayKey="2026-12-04" />);
+    expect(html).toMatch(/roulette/i);
   });
 });
