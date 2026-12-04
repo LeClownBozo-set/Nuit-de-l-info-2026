@@ -41,6 +41,7 @@ const EXTRAS = { id: 'chaussettes-test', easyRead: ['Des chaussettes.'], reviews
 describe('cleanText', () => {
   it('retire les espaces avant les virgules, les doubles espaces et les lignes vides', () => {
     expect(cleanText('Coton , doux  et\n\n  solide. ')).toBe('Coton, doux et\nsolide.');
+    expect(cleanText('  ,  léger   ,\t\trespirant  , ')).toBe(', léger, respirant,');
   });
 });
 
