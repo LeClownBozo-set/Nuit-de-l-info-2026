@@ -77,3 +77,17 @@ export function speechChunks(text: string, max = SPEECH_CHUNK_MAX): string[] {
     return [...chunks, current];
   });
 }
+
+/** Ce dont la lecture à voix haute a besoin du navigateur : arrêter, et lire un morceau. */
+export interface SpeechPort {
+  cancel: () => void;
+  speak: (chunk: string, onEnd?: () => void) => void;
+}
+
+/** Lit le texte morceau par morceau ; onDone est appelé à la fin du dernier. Renvoie false s'il n'y a rien à lire. */
+export function readAloud(port: SpeechPort, text: string, onDone: () => void): boolean {
+  port.cancel();
+  const chunks = speechChunks(text);
+  chunks.forEach((chunk, i) => port.speak(chunk, i === chunks.length - 1 ? onDone : undefined));
+  return chunks.length > 0;
+}

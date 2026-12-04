@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
-import { speechChunks } from './reading';
+import { readAloud } from './reading';
 
 const noSubscription = () => () => {};
 const hasSpeech = () => 'speechSynthesis' in window;
@@ -23,20 +23,22 @@ export function ListenButton({ target, className }: Readonly<ListenButtonProps>)
 
   const toggle = () => {
     const synth = window.speechSynthesis;
-    synth.cancel();
     if (speaking) {
+      synth.cancel();
       setSpeaking(false);
       return;
     }
-    const chunks = speechChunks(target.current?.querySelector('article')?.innerText ?? '');
-    if (chunks.length === 0) return;
-    chunks.forEach((chunk, i) => {
-      const utterance = new SpeechSynthesisUtterance(chunk);
-      utterance.lang = 'fr-FR';
-      if (i === chunks.length - 1) utterance.onend = () => setSpeaking(false);
-      synth.speak(utterance);
-    });
-    setSpeaking(true);
+    const port = {
+      cancel: () => synth.cancel(),
+      speak: (chunk: string, onEnd?: () => void) => {
+        const utterance = new SpeechSynthesisUtterance(chunk);
+        utterance.lang = 'fr-FR';
+        if (onEnd) utterance.onend = onEnd;
+        synth.speak(utterance);
+      },
+    };
+    const text = target.current?.querySelector('article')?.innerText ?? '';
+    setSpeaking(readAloud(port, text, () => setSpeaking(false)));
   };
 
   return (

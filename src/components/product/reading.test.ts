@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { DEFAULT_READING, parseReading, readingStyle, speechChunks, stepTextScale } from './reading';
+import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_READING, parseReading, readAloud, readingStyle, speechChunks, stepTextScale } from './reading';
 
 describe('parseReading', () => {
   it('relit des réglages valides', () => {
@@ -60,5 +60,36 @@ describe('speechChunks', () => {
 
   it('ne renvoie rien pour un texte vide', () => {
     expect(speechChunks('  \n ')).toEqual([]);
+  });
+});
+
+describe('readAloud', () => {
+  function fakePort() {
+    const spoken: string[] = [];
+    let onEnd: (() => void) | undefined;
+    const port = {
+      cancel: vi.fn(),
+      speak: (chunk: string, end?: () => void) => {
+        spoken.push(chunk);
+        if (end) onEnd = end;
+      },
+    };
+    return { port, spoken, finish: () => onEnd?.() };
+  }
+
+  it('arrête la lecture en cours puis lit chaque phrase, et prévient à la fin de la dernière', () => {
+    const { port, spoken, finish } = fakePort();
+    const done = vi.fn();
+    expect(readAloud(port, 'Première phrase. Seconde phrase.', done)).toBe(true);
+    expect(port.cancel).toHaveBeenCalledOnce();
+    expect(spoken).toEqual(['Première phrase.', 'Seconde phrase.']);
+    finish();
+    expect(done).toHaveBeenCalledOnce();
+  });
+
+  it('ne lit rien quand la fiche est vide', () => {
+    const { port, spoken } = fakePort();
+    expect(readAloud(port, '', vi.fn())).toBe(false);
+    expect(spoken).toEqual([]);
   });
 });
