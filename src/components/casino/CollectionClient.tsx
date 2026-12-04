@@ -252,7 +252,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
                 Tout retourner
               </button>
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid max-w-4xl grid-cols-1 gap-6 min-[480px]:grid-cols-3">
               {boosterSlots.map((slot) => (
                 <CardItem
                   key={slot.slotKey}
@@ -260,6 +260,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
                   ownedCount={wallet.collection[slot.card.id] ?? 1}
                   flipped={slot.revealed}
                   boosterUnrevealed={!slot.revealed}
+                  inBooster
                   isNew={slot.isNew}
                   onFlip={() => handleRevealSlot(slot.slotKey)}
                 />
@@ -360,7 +361,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
           ))}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {filteredCards.map((card) => {
             const count = wallet.collection[card.id] ?? 0;
             return (
