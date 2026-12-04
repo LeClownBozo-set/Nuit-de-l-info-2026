@@ -164,11 +164,11 @@ describe('récapitulatif post-envoi, historique et pages serveur', () => {
         serverNowIso="2026-12-03T12:00:00.000Z"
       />,
     );
-    expect(wizardHtml).toContain('Fiche de session');
+    expect(wizardHtml).toContain('Spot, pratique et durée');
     expect(wizardHtml).toContain('1. Session');
 
     const historyHtml = renderToStaticMarkup(<SessionHistoryClient spots={MOCK_SPOTS} />);
-    expect(historyHtml).toContain('Mes sessions');
+    expect(historyHtml).toContain('Nom du waterman');
     expect(historyHtml).toContain('Maïa');
 
     const newPageEl = await NewSessionPage({

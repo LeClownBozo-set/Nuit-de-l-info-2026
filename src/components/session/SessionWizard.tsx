@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { awardTokens } from '@/lib/casino/tokens';
@@ -271,19 +270,7 @@ export function SessionWizard({
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Fiche de session</h1>
-          <p className="mt-1 text-sm text-[var(--mute)]">Quatre écrans, une trentaine de secondes. Transmise à Surfrider.</p>
-        </div>
-        <Link
-          href="/session/history"
-          className="inline-flex min-h-11 items-center rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-bold hover:border-[var(--sea)]"
-        >
-          Mes sessions
-        </Link>
-      </div>
+    <div className="max-w-2xl space-y-5">
 
       <OfflineQueueBanner
         isOnline={isOnline}
@@ -358,7 +345,7 @@ export function SessionWizard({
 
         <StepBody draft={draft} spots={spots} onPatch={patchDraft} />
 
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--background)] px-4 pt-4 pb-3 sm:static sm:mx-0 sm:px-0 sm:pb-0">
           <button
             type="button"
             disabled={draft.step === 0}

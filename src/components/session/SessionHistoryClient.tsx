@@ -262,30 +262,6 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Mes sessions</h1>
-          <p className="mt-1 text-sm text-[var(--mute)]">
-            Votre temps passé dans l’eau, vos spots et ce que vous avez observé.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/session/new"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[var(--coral)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
-          >
-            Nouvelle fiche
-          </Link>
-          <Link
-            href="/collection"
-            className="inline-flex min-h-11 items-center rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-bold hover:border-[var(--sea)]"
-          >
-            Ma collection
-          </Link>
-        </div>
-      </div>
-
       <section
         aria-label="Choix du profil waterman"
         className="rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-5"

@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { HEADER_SECONDARY, PageHeader } from '@/components/PageHeader';
 import { SessionWizard } from '@/components/session/SessionWizard';
 import { listSpots } from '@/lib/data';
 
@@ -14,10 +16,19 @@ export default async function NewSessionPage({ searchParams }: PageProps<'/sessi
   const initialSpotId = typeof rawSpot === 'string' ? rawSpot : undefined;
 
   return (
-    <SessionWizard
-      spots={spots}
-      initialSpotId={initialSpotId}
-      serverNowIso={new Date().toISOString()}
-    />
+    <div className="space-y-8">
+      <PageHeader
+        kicker="En sortant de l’eau"
+        title="Fiche de session"
+        actions={
+          <Link href="/session/history" className={HEADER_SECONDARY}>
+            Mes sessions
+          </Link>
+        }
+      >
+        Quatre écrans, une trentaine de secondes. Vos réponses remplacent la fiche papier et partent chez Surfrider.
+      </PageHeader>
+      <SessionWizard spots={spots} initialSpotId={initialSpotId} serverNowIso={new Date().toISOString()} />
+    </div>
   );
 }
