@@ -124,7 +124,6 @@ h3 {
   --s5: #8fd3e8;
   --s5-ink: #0b2a38;
   background-color: var(--deep);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='240' viewBox='0 0 640 240' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1'%3E%3Cpath d='M0 24q80 -8 160 0t160 0 160 0 160 0'/%3E%3Cpath d='M0 72q80 -11 160 0t160 0 160 0 160 0'/%3E%3Cpath d='M0 120q80 -14 160 0t160 0 160 0 160 0'/%3E%3Cpath d='M0 168q80 -11 160 0t160 0 160 0 160 0'/%3E%3Cpath d='M0 216q80 -8 160 0t160 0 160 0 160 0'/%3E%3C/svg%3E");
   color: var(--foreground);
 }
 
