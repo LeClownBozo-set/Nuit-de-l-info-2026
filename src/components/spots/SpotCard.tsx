@@ -88,7 +88,7 @@ export function SpotCard({ overview }: Readonly<{ overview: SpotOverview }>) {
             )}
           </div>
           <span className="font-semibold text-[var(--sea)]">
-            {stats.sessionsCount} {stats.sessionsCount > 1 ? 'fiches' : 'fiche'} →
+            {stats.sessionsCount} {stats.sessionsCount > 1 ? 'fiches' : 'fiche'}
           </span>
         </div>
       </Link>

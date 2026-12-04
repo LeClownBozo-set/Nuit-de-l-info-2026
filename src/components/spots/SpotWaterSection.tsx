@@ -21,21 +21,19 @@ export function SpotWaterSection({ spotId, stats, waterBadge, rainMm24h }: Reado
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-            Surveillance citoyenne Surfrider
-          </p>
-          <h2 id="qualite-eau-heading" className="mt-1 text-xl font-extrabold">
-            Qualité de l&apos;eau sur ce spot
+          <h2 id="qualite-eau-heading" className="text-xl font-extrabold">
+            Qualité de l&apos;eau
           </h2>
+          <p className="mt-0.5 text-xs text-[var(--mute)]">Calculée à partir des fiches remplies par les surfeurs.</p>
         </div>
         <WaterQualityPill score={stats.waterQualityScore} badge={waterBadge} detailed />
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl bg-[var(--foam)] p-3">
-          <p className="text-xs font-semibold text-[var(--mute)]">Indice communautaire</p>
+          <p className="text-xs font-semibold text-[var(--mute)]">Indice sur 100</p>
           <p className="mt-1 font-display text-3xl font-extrabold">
-            {stats.waterQualityScore === null ? '—' : `${stats.waterQualityScore}/100`}
+            {stats.waterQualityScore === null ? 'Pas de score' : `${stats.waterQualityScore}/100`}
           </p>
         </div>
 
@@ -48,21 +46,22 @@ export function SpotWaterSection({ spotId, stats, waterBadge, rainMm24h }: Reado
         </div>
 
         <div className="rounded-xl bg-[var(--foam)] p-3">
-          <p className="text-xs font-semibold text-[var(--mute)]">Lessivage pluie (24 h)</p>
+          <p className="text-xs font-semibold text-[var(--mute)]">Pluie sur 24 h</p>
           <p className="mt-1 font-display text-2xl font-extrabold">
             {rainMm24h === null ? 'Non connu' : `${formatDecimalFr(rainMm24h)} mm`}
           </p>
           <p className="text-xs text-[var(--mute)]">
             {rainMm24h !== null && rainMm24h >= 5
-              ? 'Pluie récente pouvant dégrader la qualité bactériologique'
-              : 'Pas de fort ruissellement détecté'}
+              ? 'La pluie lessive les sols : l’eau peut être plus polluée.'
+              : 'Pas de fort ruissellement.'}
           </p>
         </div>
       </div>
 
-      <p className="mt-3 rounded-lg border border-[var(--line)] bg-[var(--foam)]/50 px-3 py-2 text-xs text-[var(--mute)]">
-        <strong className="text-[var(--foreground)]">Règle de calcul :</strong> {stats.provenance.rule}
-      </p>
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer font-semibold">Comment ce score est calculé</summary>
+        <p className="mt-2 text-xs leading-relaxed text-[var(--mute)]">{stats.provenance.rule}</p>
+      </details>
 
       {/* Emplacement Data Detective (personne 4) autour du score de qualité d'eau */}
       <div className="mt-3">

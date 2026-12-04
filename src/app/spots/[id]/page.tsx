@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { SpotOdds } from '@/components/casino/SpotOdds';
 import { SpotGearLink } from '@/components/product/SpotGearLink';
 import { HourlyForecastChart } from '@/components/spots/HourlyForecastChart';
-import { ConditionsOriginBadge, SurfScoreBadge } from '@/components/spots/SpotBadges';
+import { ConditionsOrigin, SurfScoreBadge } from '@/components/spots/SpotBadges';
 import { SpotConditionsGrid } from '@/components/spots/SpotConditionsGrid';
 import { SpotReportsSection } from '@/components/spots/SpotReportsSection';
 import { SpotWaterSection } from '@/components/spots/SpotWaterSection';
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<'/spots/[id]'>): Pr
 function SpotOddsLoading() {
   return (
     <div className="rounded-2xl border border-[var(--line)] bg-[var(--foam)] p-5 text-sm text-[var(--mute)]">
-      Calcul des cotes du spot et avis du croupier…
+      Chargement des cotes du spot…
     </div>
   );
 }
@@ -65,42 +65,31 @@ export default async function SpotPage({ params }: PageProps<'/spots/[id]'>) {
     <div className="space-y-6">
       <nav aria-label="Fil d'Ariane" className="text-sm">
         <Link href="/" className="font-semibold text-[var(--sea)] hover:underline">
-          ← Tous les spots
+          Tous les spots
         </Link>
       </nav>
 
       <header className="rounded-2xl border border-[var(--line)] bg-[var(--foam)] p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <ConditionsOriginBadge origin={conditions.origin} />
-            <span className="text-xs text-[var(--mute)]">
-              Relevé {formatFrenchHour(conditions.at)} · {spot.lat.toFixed(2)}°N, {Math.abs(spot.lon).toFixed(2)}°O
-            </span>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-extrabold sm:text-4xl">{spot.name}</h1>
+            <p className="mt-1 text-base font-medium text-[var(--mute)]">{spot.city}</p>
           </div>
           <SurfScoreBadge surfScore={surfScore} size="lg" />
         </div>
 
-        <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{spot.name}</h1>
-        <p className="mt-1 text-base font-medium text-[var(--mute)]">{spot.city}</p>
-
         <p className="mt-3 text-sm font-medium">{surfScore.summary}</p>
-        <ul className="mt-2 flex flex-wrap gap-2 text-xs text-[var(--mute)]">
-          {surfScore.factors.map((factor) => (
-            <li
-              key={factor}
-              className="rounded-full border border-[var(--line)] bg-[var(--background)] px-2.5 py-0.5"
-            >
-              {factor}
-            </li>
-          ))}
-        </ul>
+        <p className="mt-1 text-sm text-[var(--mute)]">{surfScore.factors.join(', ')}.</p>
+        <p className="mt-1 text-xs text-[var(--mute)]">
+          <ConditionsOrigin origin={conditions.origin} />, relevé de {formatFrenchHour(conditions.at)}.
+        </p>
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Link
             href={debriefHref}
             className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[var(--coral)] px-5 py-3 text-center text-base font-extrabold text-white shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)] sm:flex-initial"
           >
-            Je sors de l&apos;eau → débrief en 30 s
+            Remplir ma fiche de session
           </Link>
 
           {webcam && (

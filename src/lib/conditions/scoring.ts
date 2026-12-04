@@ -100,8 +100,9 @@ function scoreWind(windKmh: number, orientation: WindOrientation): { points: num
   return { points, note: `Vent onshore (${windKmh} km/h)` };
 }
 
+/** Arrondi à l'inférieur : 5/5 est réservé aux conditions qui cochent toutes les cases. */
 function clampSurfScore(value: number): SurfScore['score'] {
-  const rounded = Math.round(value);
+  const rounded = Math.floor(value + 1e-9);
   if (rounded <= 0) return 0;
   if (rounded >= 5) return 5;
   return rounded as SurfScore['score'];

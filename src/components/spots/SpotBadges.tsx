@@ -72,22 +72,9 @@ export function WaterQualityPill({
   );
 }
 
-/** Indique explicitement l'origine de la mesure (Open-Meteo en direct ou démo hors ligne). */
-export function ConditionsOriginBadge({ origin }: Readonly<{ origin: 'live' | 'mock' }>) {
-  if (origin === 'live') {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/30 bg-[var(--ok)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--ok)]">
-        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current" />
-        Open-Meteo · cache 30 min
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--foam)] px-2.5 py-1 text-xs font-semibold text-[var(--mute)]">
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current" />
-      Conditions de démo
-    </span>
-  );
+/** Origine de la mesure, dite en clair : prévisions Open-Meteo ou valeurs de démonstration. */
+export function ConditionsOrigin({ origin }: Readonly<{ origin: 'live' | 'mock' }>) {
+  return <>{origin === 'live' ? 'Prévisions Open-Meteo' : 'Prévisions indisponibles, valeurs de démonstration'}</>;
 }
 
 /** Flèche orientée dans le sens de propagation (0° = venant du Nord -> pointe vers le Sud). */

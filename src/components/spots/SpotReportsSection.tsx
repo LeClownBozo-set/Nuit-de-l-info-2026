@@ -19,15 +19,15 @@ export function SpotReportsSection({ spotId, alerts, stats }: Readonly<SpotRepor
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h2 id="signalements-heading" className="text-xl font-extrabold">
-            Derniers signalements sur le spot
+            Derniers signalements
           </h2>
           <p className="mt-0.5 text-xs text-[var(--mute)]">
-            Observations déchets et symptômes partagées par les pratiquants ({alerts.recentSessionsCount}{' '}
+            Déchets et symptômes notés dans les fiches ({alerts.recentSessionsCount}{' '}
             {alerts.recentSessionsCount > 1 ? 'fiches' : 'fiche'} sur les {alerts.recentWindowDays} derniers jours)
           </p>
         </div>
         <Link href="/dashboard" className="text-xs font-bold text-[var(--sea)] hover:underline">
-          Tableau de bord Surfrider →
+          Toutes les données
         </Link>
       </div>
 
