@@ -1,5 +1,5 @@
 # Contexte commun : équipe « Epi&CoAuthoredByClodeOpus5.5 », Nuit de l'Info 2026 (jeu. 3 → ven. 4 déc., 16h39 → 08h01)
-Repo public : https://github.com/Z3phyr1s/Nuit-du-goon-2026
+Repo public : https://github.com/LeClownBozo-set/Nuit-de-l-info-2026
 On est 8 et chacun travaille avec son IA sur un périmètre différent. Ne modifie JAMAIS les fichiers d'un autre périmètre sans me le dire.
 
 ## Sujet national (sujet n°3, porté par Surfrider Foundation Europe)

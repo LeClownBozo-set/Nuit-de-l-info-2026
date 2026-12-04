@@ -23,7 +23,7 @@ Ordre à respecter : SonarCloud d'abord (il fournit la clé d'organisation deman
 
 ### 1. Repo public
 
-Le repo [Z3phyr1s/Nuit-du-goon-2026](https://github.com/Z3phyr1s/Nuit-du-goon-2026) doit rester **public** de l'inscription jusqu'à la clôture.
+Le repo [LeClownBozo-set/Nuit-de-l-info-2026](https://github.com/LeClownBozo-set/Nuit-de-l-info-2026) doit rester **public** de l'inscription jusqu'à la clôture.
 
 ### 2. SonarCloud : compte et import du repo
 
@@ -47,7 +47,7 @@ Ouvrir [l'issue d'inscription](https://github.com/Haingue/nuitdelinfo2026/issues
 | Champ | Valeur |
 |---|---|
 | Nom de votre équipe | `Epi&CoAuthoredByClodeOpus5.5` (unique : c'est le nom affiché sur le leaderboard) |
-| URL de votre repository GitHub public | `https://github.com/Z3phyr1s/Nuit-du-goon-2026` |
+| URL de votre repository GitHub public | `https://github.com/LeClownBozo-set/Nuit-de-l-info-2026` |
 | Clé de votre organisation SonarCloud | la clé notée à l'étape 2 |
 | Engagement | cocher « Notre repository est public et nous acceptons le règlement du défi » |
 
@@ -171,7 +171,7 @@ npm audit --omit=dev   # vulnérabilités des dépendances de production
 
 À cocher au fur et à mesure dans ce fichier. Aucune case n'est cochée d'avance.
 
-- [ ] Repo `Z3phyr1s/Nuit-du-goon-2026` public
+- [ ] Repo `LeClownBozo-set/Nuit-de-l-info-2026` public
 - [ ] Compte SonarCloud créé avec le compte GitHub du propriétaire du repo
 - [ ] Repo importé dans SonarCloud par le propriétaire
 - [ ] Clé d'organisation SonarCloud notée : `__________`
