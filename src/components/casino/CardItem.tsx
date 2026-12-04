@@ -53,7 +53,7 @@ function LockedCard({ card }: Readonly<{ card: CasinoCard }>) {
 function BoosterBack() {
   return (
     <div className="flex h-full flex-col items-center justify-center text-center">
-      <p className="font-display text-lg font-extrabold text-[var(--sea)]">Carte Surfrider</p>
+      <p className="font-head text-lg font-extrabold text-[var(--sea)]">Carte Surfrider</p>
       <p className="mt-1 text-xs font-medium text-[var(--mute)]">Cliquez pour retourner</p>
     </div>
   );

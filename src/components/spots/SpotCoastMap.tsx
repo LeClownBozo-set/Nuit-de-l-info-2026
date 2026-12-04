@@ -27,7 +27,7 @@ export function SpotCoastMap({ geometry, overviews, highlightedIds }: Readonly<S
   return (
     <figure className="rounded-xl border border-[var(--line)] bg-[var(--foam)] p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <figcaption className="font-display text-sm font-extrabold">Côte atlantique</figcaption>
+        <figcaption className="font-head text-sm font-extrabold">Côte atlantique</figcaption>
         <span className="text-[11px] text-[var(--mute)]">Cliquez sur un spot</span>
       </div>
 

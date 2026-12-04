@@ -23,7 +23,7 @@ export function ProductCard({ product, href }: Readonly<{ product: CatalogProduc
         </span>
       )}
       <span className="text-xs text-[var(--mute)]">{profile.name}</span>
-      <span className="font-display text-lg font-extrabold">{product.name}</span>
+      <span className="font-head text-lg font-extrabold">{product.name}</span>
       <span className="mt-auto text-sm">{priceLabel(product)}</span>
     </Link>
   );

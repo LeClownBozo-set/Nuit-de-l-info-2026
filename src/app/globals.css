@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /*
- * Identité Line-up : papier sable, encre bleu océan, corail réservé aux alertes et à l'action principale.
- * Contrastes vérifiés AA (≥ 4,5) pour chaque couleur de texte sur --background et --foam,
- * et pour --on-accent sur --sea, --coral et --ok, en clair comme en sombre.
+ * Identité « bulletin de surf » : papier, encre bleu océan, chiffres en police mono comme sur un relevé,
+ * cases colorées façon tableau de prévisions. Corail réservé aux alertes et à l'action principale.
+ * Contrastes vérifiés AA (≥ 4,5) : textes sur --background et --foam, --on-accent sur les accents,
+ * et chaque encre de case (--sN-ink) sur sa case (--sN), en clair comme en sombre.
  */
 :root {
   --background: #f5f3ee;
@@ -16,6 +17,21 @@
   --ok: #2b6e45;
   --warn: #8f5600;
   --on-accent: #ffffff;
+
+  /* Échelle des cases de prévision, du plus faible (1) au plus fort (5). */
+  --s1: #e6eef0;
+  --s2: #c9dfe4;
+  --s3: #93c3ce;
+  --s4: #337a8e;
+  --s5: #0d5b77;
+  --s1-ink: #15212b;
+  --s2-ink: #15212b;
+  --s3-ink: #15212b;
+  --s4-ink: #ffffff;
+  --s5-ink: #ffffff;
+  --cell-good: #d5eadb;
+  --cell-warn: #f3e3c3;
+  --cell-bad: #f4d5cc;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -30,6 +46,20 @@
     --ok: #7cc99a;
     --warn: #e3ab55;
     --on-accent: #0f1417;
+
+    --s1: #152126;
+    --s2: #183543;
+    --s3: #1f5468;
+    --s4: #3291b0;
+    --s5: #7cc8e0;
+    --s1-ink: #e6e8e4;
+    --s2-ink: #e6e8e4;
+    --s3-ink: #e6e8e4;
+    --s4-ink: #0f1417;
+    --s5-ink: #0f1417;
+    --cell-good: #1c3a28;
+    --cell-warn: #3d3016;
+    --cell-bad: #4a241c;
   }
 }
 
@@ -42,8 +72,9 @@
   --color-mute: var(--mute);
   --color-coral: var(--coral);
   --font-sans: var(--font-text), system-ui, sans-serif;
-  --font-display: var(--font-display), var(--font-text), sans-serif;
-  /* Angles nets : les composants gardent leurs classes, la charte fixe les rayons. */
+  /* font-display : les valeurs mesurées (mono). font-head : titres et noms (Archivo condensé). */
+  --font-display: var(--font-data), ui-monospace, monospace;
+  --font-head: var(--font-heading), var(--font-text), sans-serif;
   --radius-md: 0.25rem;
   --radius-lg: 0.25rem;
   --radius-xl: 0.375rem;
@@ -61,10 +92,23 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-heading), system-ui, sans-serif;
   font-stretch: 87.5%;
   letter-spacing: -0.01em;
   line-height: 1.1;
+}
+
+/* Isobathes en filigrane, comme sur une carte marine. */
+.isobaths {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='240' viewBox='0 0 640 240' fill='none' stroke='%230d5b77' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M0 40c80-30 160 30 240 0s160-30 240 0 120 20 160 0'/%3E%3Cpath d='M0 80c90-35 170 35 250 5s150-35 230 0 120 25 160 0'/%3E%3Cpath d='M0 120c100-40 180 40 260 10s140-40 220-5 120 30 160 0'/%3E%3Cpath d='M0 160c110-45 190 45 270 15s130-45 210-10 120 35 160 0'/%3E%3Cpath d='M0 200c120-50 200 50 280 20s120-50 200-15 120 40 160 0'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: right bottom;
+}
+
+@media (prefers-color-scheme: dark) {
+  .isobaths {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='240' viewBox='0 0 640 240' fill='none' stroke='%236fbcd6' stroke-opacity='.14' stroke-width='1'%3E%3Cpath d='M0 40c80-30 160 30 240 0s160-30 240 0 120 20 160 0'/%3E%3Cpath d='M0 80c90-35 170 35 250 5s150-35 230 0 120 25 160 0'/%3E%3Cpath d='M0 120c100-40 180 40 260 10s140-40 220-5 120 30 160 0'/%3E%3Cpath d='M0 160c110-45 190 45 270 15s130-45 210-10 120 35 160 0'/%3E%3Cpath d='M0 200c120-50 200 50 280 20s120-50 200-15 120 40 160 0'/%3E%3C/svg%3E");
+  }
 }
 
 ::selection {

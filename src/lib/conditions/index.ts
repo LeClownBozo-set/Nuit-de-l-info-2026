@@ -13,6 +13,8 @@ export async function fetchConditions(spot: Spot, now = new Date()): Promise<Con
 }
 
 export { clearConditionsCache, fetchConditionsForSpots, fetchForecastsForSpots, fetchSpotForecast };
+export { surfScoreLevel, waterTone, waveHeightLevel, wavePeriodLevel, windTone } from './board';
+export type { CellLevel, CellTone } from './board';
 export { buildForecastChartGeometry, CHART_HEIGHT, CHART_WIDTH } from './chart';
 export type { ChartPoint, ForecastChartGeometry } from './chart';
 export { clusterSpots, coordinateKey, DEFAULT_CLUSTER_RADIUS_KM, haversineKm } from './cluster';

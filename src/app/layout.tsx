@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, IBM_Plex_Sans } from 'next/font/google';
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '@/lib/site';
 import './globals.css';
 
-const display = Archivo({ variable: '--font-display', subsets: ['latin'], axes: ['wdth'] });
+const heading = Archivo({ variable: '--font-heading', subsets: ['latin'], axes: ['wdth'] });
+const data = IBM_Plex_Mono({ variable: '--font-data', subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 const text = IBM_Plex_Sans({ variable: '--font-text', subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="fr" className={`${display.variable} ${text.variable} h-full antialiased`}>
+    <html lang="fr" className={`${heading.variable} ${data.variable} ${text.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <a
           href="#contenu"
@@ -48,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             className="mx-auto flex max-w-6xl flex-wrap items-end gap-x-8 px-4 pt-3 sm:flex-nowrap"
           >
             <Link href="/" className="flex items-baseline gap-2 pb-3">
-              <span className="font-display text-xl font-bold [font-stretch:87.5%]">Line-up</span>
+              <span className="font-head text-xl font-bold [font-stretch:87.5%]">Line-up</span>
               <span className="text-xs text-[var(--mute)]">avec Surfrider</span>
             </Link>
             <SiteNav />

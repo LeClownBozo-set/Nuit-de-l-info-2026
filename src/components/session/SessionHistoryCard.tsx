@@ -28,7 +28,7 @@ export function SessionHistoryCard({ session, spot }: Readonly<SessionHistoryCar
         <div>
           <Link
             href={`/spots/${session.spotId}`}
-            className="font-display text-lg font-extrabold hover:text-[var(--sea)] hover:underline"
+            className="font-head text-lg font-extrabold hover:text-[var(--sea)] hover:underline"
           >
             {spotName}
           </Link>
