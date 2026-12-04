@@ -5,7 +5,8 @@ import { Suspense } from 'react';
 import { SpotOdds } from '@/components/casino/SpotOdds';
 import { SpotGearLink } from '@/components/product/SpotGearLink';
 import { HourlyForecastChart } from '@/components/spots/HourlyForecastChart';
-import { ConditionsOrigin, SurfScoreBadge } from '@/components/spots/SpotBadges';
+import { ConditionsOrigin } from '@/components/spots/SpotBadges';
+import { SpotBoard } from '@/components/spots/SpotBoard';
 import { SpotConditionsGrid } from '@/components/spots/SpotConditionsGrid';
 import { SpotReportsSection } from '@/components/spots/SpotReportsSection';
 import { SpotWaterSection } from '@/components/spots/SpotWaterSection';
@@ -63,25 +64,26 @@ export default async function SpotPage({ params }: PageProps<'/spots/[id]'>) {
 
   return (
     <div className="space-y-10">
-      <nav aria-label="Fil d'Ariane" className="text-sm">
-        <Link href="/" className="font-semibold text-[var(--sea)] hover:underline">
-          Tous les spots
-        </Link>
-      </nav>
+      <header className="isobaths -mx-4 -mt-8 border-b border-[var(--line)] px-4 pt-8 pb-8">
+        <nav aria-label="Fil d'Ariane" className="font-display text-xs tracking-wide uppercase">
+          <Link href="/" className="text-[var(--sea)] hover:underline">
+            Bulletin
+          </Link>
+          <span className="text-[var(--mute)]">
+            {' '}
+            / {spot.city} · relevé de {formatFrenchHour(conditions.at)}
+          </span>
+        </nav>
+        <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">{spot.name}</h1>
+        <p className="mt-2 max-w-2xl text-lg">{surfScore.summary}</p>
 
-      <header className="border-b border-[var(--line)] pb-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-extrabold sm:text-4xl">{spot.name}</h1>
-            <p className="mt-1 text-base font-medium text-[var(--mute)]">{spot.city}</p>
-          </div>
-          <SurfScoreBadge surfScore={surfScore} size="lg" />
+        <div className="mt-6">
+          <SpotBoard showSpot={false} overviews={[{ spot, conditions, stats, surfScore, tideStatus, waterBadge, alerts }]} />
         </div>
 
-        <p className="mt-3 text-sm font-medium">{surfScore.summary}</p>
-        <p className="mt-1 text-sm text-[var(--mute)]">{surfScore.factors.map((f, i) => (i === 0 ? f : f.charAt(0).toLowerCase() + f.slice(1))).join(', ')}.</p>
-        <p className="mt-1 text-xs text-[var(--mute)]">
-          <ConditionsOrigin origin={conditions.origin} />, relevé de {formatFrenchHour(conditions.at)}.
+        <p className="mt-3 text-sm text-[var(--mute)]">
+          {surfScore.factors.map((f, i) => (i === 0 ? f : f.charAt(0).toLowerCase() + f.slice(1))).join(', ')}.{' '}
+          <ConditionsOrigin origin={conditions.origin} />.
         </p>
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">

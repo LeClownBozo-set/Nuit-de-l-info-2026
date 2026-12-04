@@ -1,7 +1,5 @@
 import { Icon } from '@/components/icons';
-import type { SurfScore, WaterQualityBadge, WaterQualityTone } from '@/lib/conditions';
-
-const SCORE_LEVELS = [1, 2, 3, 4, 5] as const;
+import type { WaterQualityBadge, WaterQualityTone } from '@/lib/conditions';
 
 const WATER_TONE_CLASSES: Record<WaterQualityTone, string> = {
   ok: 'text-[var(--ok)]',
@@ -10,50 +8,8 @@ const WATER_TONE_CLASSES: Record<WaterQualityTone, string> = {
   neutral: 'text-[var(--mute)]',
 };
 
-const SCORE_BADGE_CLASSES = {
-  high: 'text-[var(--sea)]',
-  medium: 'text-[var(--warn)]',
-  low: 'text-[var(--mute)]',
-} as const;
-
 export function formatDecimalFr(value: number): string {
   return value.toFixed(1).replace('.', ',');
-}
-
-function scoreTone(score: SurfScore['score']): keyof typeof SCORE_BADGE_CLASSES {
-  if (score >= 3) return 'high';
-  if (score === 2) return 'medium';
-  return 'low';
-}
-
-/** Indicateur « ça rentre ? » (0 à 5) avec barres de houle et libellé clair. */
-export function SurfScoreBadge({ surfScore, size = 'sm' }: Readonly<{ surfScore: SurfScore; size?: 'sm' | 'lg' }>) {
-  const tone = scoreTone(surfScore.score);
-  const textSize = size === 'lg' ? 'text-base' : 'text-sm';
-
-  return (
-    <span
-      aria-label={`Score surf : ${surfScore.score} sur 5, ${surfScore.label}`}
-      className={`inline-flex shrink-0 items-center gap-2 font-semibold ${textSize} ${SCORE_BADGE_CLASSES[tone]}`}
-    >
-      <span className="inline-flex items-end gap-0.5" aria-hidden="true">
-        {SCORE_LEVELS.map((level) => {
-          const active = level <= surfScore.score;
-          const heightPx = 6 + level * 2;
-          return (
-            <span
-              key={level}
-              style={{ height: `${heightPx}px` }}
-              className={`w-1 rounded-sm ${active ? 'bg-current' : 'bg-current opacity-25'}`}
-            />
-          );
-        })}
-      </span>
-      <span>
-        {surfScore.score}/5 <span className="font-normal text-[var(--foreground)]">{surfScore.label}</span>
-      </span>
-    </span>
-  );
 }
 
 /** Badge de qualité de l'eau basé sur waterQualityScore (0-100 ou null). */

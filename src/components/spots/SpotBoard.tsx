@@ -39,32 +39,34 @@ function Sub({ children }: Readonly<{ children: ReactNode }>) {
   return <span className="block text-[11px] leading-tight opacity-80">{children}</span>;
 }
 
-function BoardRow({ overview }: Readonly<{ overview: SpotOverview }>) {
+function BoardRow({ overview, showSpot }: Readonly<{ overview: SpotOverview; showSpot: boolean }>) {
   const { spot, conditions, stats, surfScore, tideStatus, alerts } = overview;
   const windCardinal = degreesToCardinal(conditions.windDirDeg);
   const score = stats.waterQualityScore;
 
   return (
     <tr className="group">
-      <th
-        scope="row"
-        className="sticky left-0 z-10 bg-[var(--background)] py-2 pr-3 text-left align-middle font-normal"
-      >
-        <Link href={`/spots/${spot.id}`} className="block min-w-32 group-hover:text-[var(--sea)]">
-          <span className="font-head text-base font-bold leading-tight underline-offset-2 group-hover:underline">
-            {spot.name}
-          </span>
-          <span className="flex items-center gap-1 text-xs text-[var(--mute)]">
-            {spot.city}
-            {alerts.hasAlert && (
-              <span className="flex items-center gap-0.5 font-semibold text-[var(--coral)]">
-                <Icon name="alert" size={13} />
-                signalement
-              </span>
-            )}
-          </span>
-        </Link>
-      </th>
+      {showSpot && (
+        <th
+          scope="row"
+          className="sticky left-0 z-10 bg-[var(--background)] py-2 pr-3 text-left align-middle font-normal"
+        >
+          <Link href={`/spots/${spot.id}`} className="block min-w-32 group-hover:text-[var(--sea)]">
+            <span className="font-head text-base font-bold leading-tight underline-offset-2 group-hover:underline">
+              {spot.name}
+            </span>
+            <span className="flex items-center gap-1 text-xs text-[var(--mute)]">
+              {spot.city}
+              {alerts.hasAlert && (
+                <span className="flex items-center gap-0.5 font-semibold text-[var(--coral)]">
+                  <Icon name="alert" size={13} />
+                  signalement
+                </span>
+              )}
+            </span>
+          </Link>
+        </th>
+      )}
       <Cell className={LEVEL_CLASSES[surfScoreLevel(surfScore.score)]}>
         <span className="text-lg font-bold">{surfScore.score}</span>
         <Sub>{surfScore.label}</Sub>
@@ -113,16 +115,21 @@ function BoardRow({ overview }: Readonly<{ overview: SpotOverview }>) {
 const COLUMNS = ['Score', 'Houle', 'Période', 'Vent km/h', 'Marée', 'Eau /100', 'Eau °C'];
 
 /** Bulletin des spots : une ligne par spot, des cases colorées qu'on lit sans lire les chiffres. */
-export function SpotBoard({ overviews }: Readonly<{ overviews: SpotOverview[] }>) {
+export function SpotBoard({
+  overviews,
+  showSpot = true,
+}: Readonly<{ overviews: SpotOverview[]; /** Masquée sur la page d'un spot : la ligne parle déjà de lui. */ showSpot?: boolean }>) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[44rem] border-separate [border-spacing:3px] text-sm">
         <caption className="sr-only">Bulletin des spots : score, houle, vent, marée et qualité de l’eau</caption>
         <thead>
           <tr className="font-display text-[11px] tracking-wide text-[var(--mute)] uppercase">
-            <th scope="col" className="sticky left-0 z-10 bg-[var(--background)] pb-1 text-left font-medium">
-              Spot
-            </th>
+            {showSpot && (
+              <th scope="col" className="sticky left-0 z-10 bg-[var(--background)] pb-1 text-left font-medium">
+                Spot
+              </th>
+            )}
             {COLUMNS.map((label) => (
               <th key={label} scope="col" className="pb-1 text-center font-medium">
                 {label}
@@ -132,7 +139,7 @@ export function SpotBoard({ overviews }: Readonly<{ overviews: SpotOverview[] }>
         </thead>
         <tbody>
           {overviews.map((overview) => (
-            <BoardRow key={overview.spot.id} overview={overview} />
+            <BoardRow key={overview.spot.id} overview={overview} showSpot={showSpot} />
           ))}
         </tbody>
       </table>
