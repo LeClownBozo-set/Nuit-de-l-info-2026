@@ -25,7 +25,7 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 | Fiche produit caméléon (Decathlon) | **en place**, liée sur la page spot | `/equipement`, `<SpotGearLink spotId />` |
 | Skill d'éco-conception (Salvia) | **en place** | `/greenskill-analyser` |
 | Serveur MCP (Cyberg) | **en place** : Streamable HTTP, 5 outils, confirmation en 2 temps | `/api/mcp` |
-| Usine logicielle (Toyota) | **en cours** : CI, hook pre-push et déploiement en place ; SonarCloud et protection de `main` à faire | `.github/workflows` |
+| Usine logicielle (Toyota) | **en place** : CI, hook pre-push, déploiement, workflow TPS Challenge (SonarCloud) sur `main`, `main` protégée (revue et contrôles obligatoires) | `.github/workflows` |
 
 En production, l'IA tourne sur son repli tant que `GEMINI_API_KEY` n'est pas défini sur Vercel (`/api/health` renvoie `"ai":"fallback"`).
 
