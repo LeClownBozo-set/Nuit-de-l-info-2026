@@ -48,7 +48,7 @@ interface StepProgressBarProps {
 
 function StepProgressBar({ currentStep, onSelectStep }: Readonly<StepProgressBarProps>) {
   return (
-    <nav aria-label="Étapes du débrief">
+    <nav aria-label="Étapes de la fiche">
       <ol className="grid grid-cols-4 gap-2">
         {FORM_STEPS.map((item, index) => {
           const isCurrent = index === currentStep;
@@ -261,10 +261,8 @@ export function SessionWizard({
     <div className="mx-auto max-w-2xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-            Fiche post-session Surfrider
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Débrief en 30 secondes</h1>
+          <h1 className="text-3xl font-extrabold sm:text-4xl">Fiche de session</h1>
+          <p className="mt-1 text-sm text-[var(--mute)]">Quatre écrans, une trentaine de secondes. Transmise à Surfrider.</p>
         </div>
         <Link
           href="/session/history"
@@ -354,7 +352,7 @@ export function SessionWizard({
             onClick={() => patchDraft({ step: Math.max(0, draft.step - 1) })}
             className="min-h-12 rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold disabled:opacity-40"
           >
-            ← Précédent
+            Précédent
           </button>
 
           {isLastStep ? (
@@ -363,20 +361,20 @@ export function SessionWizard({
               disabled={submitting}
               className="min-h-12 flex-1 rounded-xl bg-[var(--coral)] px-5 py-2.5 text-base font-extrabold text-white transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
             >
-              {submitting ? 'Envoi en cours…' : 'Envoyer mon débrief'}
+              {submitting ? 'Envoi en cours…' : 'Envoyer ma fiche'}
             </button>
           ) : (
             <button
               type="submit"
               className="min-h-12 flex-1 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-base font-extrabold text-white transition hover:opacity-90 sm:flex-none"
             >
-              Suivant →
+              Suivant
             </button>
           )}
         </div>
 
         <p className="text-center text-xs text-[var(--mute)]">
-          Brouillon sauvegardé automatiquement sur cet appareil (fonctionne hors réseau sur la plage).
+          Brouillon enregistré sur cet appareil, même sans réseau.
         </p>
       </form>
     </div>

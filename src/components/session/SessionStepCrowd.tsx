@@ -22,11 +22,8 @@ function CrowdCounterRow({ field, value, onChange }: Readonly<CrowdCounterRowPro
   return (
     <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-3.5 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor={inputId} className="flex items-center gap-2 text-base font-bold">
-          <span aria-hidden="true" className="text-xl">
-            {field.icon}
-          </span>
-          <span>{field.label}</span>
+        <label htmlFor={inputId} className="text-base font-bold">
+          {field.label}
         </label>
 
         <div className="flex items-center gap-2">

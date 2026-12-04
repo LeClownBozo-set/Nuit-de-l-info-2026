@@ -4,7 +4,7 @@ import { listSpots } from '@/lib/data';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Débrief de session',
+  title: 'Fiche de session',
   description: 'Remplacez la fiche papier Surfrider en moins de 30 secondes après votre session.',
 };
 

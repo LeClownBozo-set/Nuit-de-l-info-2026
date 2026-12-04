@@ -3,7 +3,6 @@
 import { PRODUCT_LABELS } from '@/lib/labels';
 import { PRODUCTS, type Product } from '@/lib/types';
 import { toggleArrayItem } from '@/lib/validation/draft';
-import { PRODUCT_ICONS } from './constants';
 
 interface SessionStepProductsProps {
   products: readonly Product[];
@@ -44,10 +43,7 @@ export function SessionStepProducts({ products, onChange }: Readonly<SessionStep
                   : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--sea)]'
               }`}
             >
-              <span aria-hidden="true" className="text-xl">
-                {PRODUCT_ICONS[product]}
-              </span>
-              <span>{PRODUCT_LABELS[product]}</span>
+              {PRODUCT_LABELS[product]}
             </button>
           );
         })}

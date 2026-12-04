@@ -10,7 +10,7 @@ import {
   computeTimeRangeFromEnd,
   MAX_WATERMAN_LENGTH,
 } from '@/lib/validation/session';
-import { PRACTICE_ICONS, QUICK_DURATIONS } from './constants';
+import { QUICK_DURATIONS } from './constants';
 
 interface SessionStepBasicsProps {
   draft: SessionDraft;
@@ -112,8 +112,7 @@ export function SessionStepBasics({ draft, spots, onPatch }: Readonly<SessionSte
                     : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--sea)]'
                 }`}
               >
-                <span aria-hidden="true">{PRACTICE_ICONS[practice]}</span>
-                <span>{PRACTICE_LABELS[practice]}</span>
+                {PRACTICE_LABELS[practice]}
               </button>
             );
           })}

@@ -26,7 +26,7 @@ export const viewport: Viewport = { themeColor: THEME_COLOR, width: 'device-widt
 
 const NAV = [
   { href: '/', label: 'Spots' },
-  { href: '/session/new', label: 'Débrief' },
+  { href: '/session/new', label: 'Fiche de session' },
   { href: '/collection', label: 'Collection' },
   { href: '/dashboard', label: 'Données Surfrider' },
   { href: '/equipement', label: 'Équipement' },

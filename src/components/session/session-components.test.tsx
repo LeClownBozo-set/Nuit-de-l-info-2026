@@ -164,7 +164,7 @@ describe('récapitulatif post-envoi, historique et pages serveur', () => {
         serverNowIso="2026-12-03T12:00:00.000Z"
       />,
     );
-    expect(wizardHtml).toContain('Débrief en 30 secondes');
+    expect(wizardHtml).toContain('Fiche de session');
     expect(wizardHtml).toContain('1. Session');
 
     const historyHtml = renderToStaticMarkup(<SessionHistoryClient spots={MOCK_SPOTS} />);
@@ -175,7 +175,7 @@ describe('récapitulatif post-envoi, historique et pages serveur', () => {
       params: Promise.resolve({}),
       searchParams: Promise.resolve({ spot: 'hossegor-la-graviere' }),
     });
-    expect(renderToStaticMarkup(newPageEl)).toContain('Débrief en 30 secondes');
+    expect(renderToStaticMarkup(newPageEl)).toContain('Fiche de session');
 
     const historyPageEl = await HistoryPage();
     expect(renderToStaticMarkup(historyPageEl)).toContain('Mes sessions');

@@ -40,11 +40,8 @@ export function SessionRecap({ result, spot, onNewSession }: Readonly<SessionRec
       className="space-y-6 rounded-2xl border border-[var(--line)] bg-[var(--background)] p-5 sm:p-6"
     >
       <div className="rounded-xl border border-[var(--ok)] bg-[var(--foam)] p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-[var(--ok)]">
-          Fiche transmise à Surfrider
-        </p>
-        <h2 id="recap-heading" className="mt-1 text-2xl font-extrabold sm:text-3xl">
-          Merci {session.waterman}, votre débrief est enregistré !
+        <h2 id="recap-heading" className="text-2xl font-extrabold sm:text-3xl">
+          Merci {session.waterman}, votre fiche est transmise à Surfrider.
         </h2>
         <p className="mt-1 text-sm text-[var(--mute)]">
           {spotLabel} · {session.date} · {session.startTime}–{session.endTime} (
@@ -68,21 +65,21 @@ export function SessionRecap({ result, spot, onNewSession }: Readonly<SessionRec
 
         <div className="rounded-xl border border-[var(--sea)] bg-[var(--foam)] p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-[var(--sea)]">
-            Récompense Casino Surfrider
+            Jetons gagnés
           </p>
           <p className="mt-2 font-display text-3xl font-extrabold text-[var(--ok)]">
-            🪙 +{tokenAward.tokens} jeton{tokenAward.tokens > 1 ? 's' : ''}
+            +{tokenAward.tokens} jeton{tokenAward.tokens > 1 ? 's' : ''}
           </p>
           <ul className="mt-2 space-y-1 text-xs text-[var(--foreground)]">
             {tokenAward.reasons.map((reason) => (
-              <li key={reason}>• {reason}</li>
+              <li key={reason}>{reason}</li>
             ))}
           </ul>
           <Link
             href="/collection"
             className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[var(--sea)] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90"
           >
-            Dépenser mes jetons dans la collection
+            Ouvrir ma collection
           </Link>
         </div>
       </div>
@@ -136,7 +133,7 @@ export function SessionRecap({ result, spot, onNewSession }: Readonly<SessionRec
           onClick={onNewSession}
           className="min-h-11 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90"
         >
-          Nouveau débrief
+          Nouvelle fiche
         </button>
         <Link
           href="/session/history"

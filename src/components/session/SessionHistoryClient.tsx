@@ -102,7 +102,7 @@ function TopSpotsSection({ topSpots }: Readonly<{ topSpots: readonly SpotFrequen
                     href={`/session/new?spot=${encodeURIComponent(spot.spotId)}`}
                     className="font-bold text-[var(--sea)] hover:underline"
                   >
-                    Débriefer
+                    Remplir une fiche
                   </Link>
                 </div>
               </div>
@@ -148,7 +148,7 @@ function HistoryResults({
           Renseignez votre pseudo waterman pour afficher votre historique
         </p>
         <p className="mt-1 text-sm text-[var(--mute)]">
-          Saisissez le nom utilisé lors de vos débriefs ou essayez un profil de démo ci-dessus.
+          Saisissez le prénom utilisé dans vos fiches ou essayez un profil de démo ci-dessus.
         </p>
       </div>
     );
@@ -264,12 +264,9 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-            Carnet de bord post-session
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Mes sessions</h1>
+          <h1 className="text-3xl font-extrabold sm:text-4xl">Mes sessions</h1>
           <p className="mt-1 text-sm text-[var(--mute)]">
-            Suivez votre temps d’exposition cumulé, vos spots favoris et vos observations Surfrider.
+            Votre temps passé dans l’eau, vos spots et ce que vous avez observé.
           </p>
         </div>
 
@@ -278,13 +275,13 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
             href="/session/new"
             className="inline-flex min-h-11 items-center rounded-xl bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
           >
-            + Nouveau débrief
+            Nouvelle fiche
           </Link>
           <Link
             href="/collection"
             className="inline-flex min-h-11 items-center rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-bold hover:border-[var(--sea)]"
           >
-            Collection Casino
+            Ma collection
           </Link>
         </div>
       </div>

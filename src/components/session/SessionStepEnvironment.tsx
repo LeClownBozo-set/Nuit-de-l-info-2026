@@ -10,7 +10,6 @@ import {
 } from '@/lib/types';
 import { toggleArrayItem, updateWasteCount } from '@/lib/validation/draft';
 import { MAX_NOTES_LENGTH, MAX_WASTE_COUNT } from '@/lib/validation/session';
-import { SYMPTOM_ICONS, WASTE_ICONS } from './constants';
 
 interface WasteChipRowProps {
   type: WasteType;
@@ -36,10 +35,7 @@ function WasteChipRow({ type, count, onSetCount }: Readonly<WasteChipRowProps>) 
         onClick={() => onSetCount(active ? count + 1 : 1)}
         className="flex min-h-11 flex-1 items-center gap-2 text-left text-sm font-bold"
       >
-        <span aria-hidden="true" className="text-lg">
-          {WASTE_ICONS[type]}
-        </span>
-        <span>{label}</span>
+        {label}
       </button>
 
       {active ? (
@@ -161,8 +157,7 @@ export function SessionStepEnvironment({
                     : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--coral)]'
                 }`}
               >
-                <span aria-hidden="true">{SYMPTOM_ICONS[symptom]}</span>
-                <span>{SYMPTOM_LABELS[symptom]}</span>
+                {SYMPTOM_LABELS[symptom]}
               </button>
             );
           })}
