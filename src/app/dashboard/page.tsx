@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 /** Palette catégorielle validée (clair / sombre), ordre fixe : 1 bleu, 2 orange, 3 aqua, 4 jaune. */
 const CHART_VARS =
-  '[--chart-1:#257de0] [--chart-2:#f47230] [--chart-3:#00b894] [--chart-4:#f2a600] dark:[--chart-1:#338ced] dark:[--chart-2:#e76624] dark:[--chart-3:#00a888] dark:[--chart-4:#d28e05]';
+  '[--chart-1:#1f6f8b] [--chart-2:#f47230] [--chart-3:#00b894] [--chart-4:#f2a600] dark:[--chart-1:#6fbcd6] dark:[--chart-2:#e76624] dark:[--chart-3:#00a888] dark:[--chart-4:#d28e05]';
 
 function Tile({ label, value, hint }: Readonly<{ label: string; value: string; hint: string }>) {
   return (
