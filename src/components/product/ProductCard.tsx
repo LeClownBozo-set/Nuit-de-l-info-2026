@@ -1,8 +1,16 @@
 import Link from 'next/link';
+import { Icon, type IconName } from '@/components/icons';
 import { priceLabel } from './indicators';
 import { ProductImage } from './ProductImage';
 import { selectProfile } from './profiles';
 import type { CatalogProduct } from './types';
+
+/** Pictogramme des fiches sans photo : la combinaison va à l'eau, la crème solaire y finit. */
+function placeholderIcon(product: CatalogProduct): IconName {
+  if (product.wetsuit) return 'waves';
+  if (product.sunscreen) return 'drop';
+  return 'pin';
+}
 
 export function ProductCard({ product, href }: Readonly<{ product: CatalogProduct; href: string }>) {
   const image = product.variants.find((v) => v.image)?.image;
@@ -17,8 +25,9 @@ export function ProductCard({ product, href }: Readonly<{ product: CatalogProduc
       ) : (
         <span
           aria-hidden="true"
-          className="flex aspect-square items-center justify-center rounded-lg bg-[var(--foam)] p-4 text-center text-sm text-[var(--mute)]"
+          className="ocean flex aspect-square flex-col items-center justify-center gap-3 rounded-lg p-4 text-center text-sm text-[var(--mute)]"
         >
+          <Icon name={placeholderIcon(product)} size={72} className="text-[var(--sea)]" />
           {product.nature}
         </span>
       )}
