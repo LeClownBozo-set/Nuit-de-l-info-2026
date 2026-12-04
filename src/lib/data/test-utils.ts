@@ -32,15 +32,30 @@ export function createFakeSql(): SqlClient & { tables: Map<string, Row[]>; log: 
     return [];
   }
 
+  function parseWhereConditions(text: string): [string, string, number][] {
+    const wherePart = text.split(' WHERE ')[1]?.split(' ORDER BY ')[0];
+    if (!wherePart) return [];
+    return wherePart.split(' AND ').map((clause) => {
+      const [col, op, placeholder] = clause.trim().split(' ');
+      return [col, op, Number(placeholder.slice(1))];
+    });
+  }
+
+  function parseOrderColumns(text: string): string[] {
+    const orderPart = text.split(' ORDER BY ')[1];
+    if (!orderPart) return [];
+    return orderPart.split(',').map((part) => part.trim().split(' ')[0]);
+  }
+
   function select(text: string, params: unknown[]): Row[] {
-    const name = /FROM (\w+)/.exec(text)?.[1] ?? '';
-    const conditions = [...text.matchAll(/(\w+) (=|>=|<=) \$(\d+)/g)];
+    const name = text.split(' FROM ')[1]?.split(' ')[0] ?? '';
+    const conditions = parseWhereConditions(text);
     const keep = (row: Row) =>
-      conditions.every(([, col, op, n]) => {
-        const [a, b] = [String(row[col]), String(params[Number(n) - 1])];
+      conditions.every(([col, op, n]) => {
+        const [a, b] = [String(row[col]), String(params[n - 1])];
         return COMPARE[op](a, b);
       });
-    const order = [...(/ORDER BY (.+)$/.exec(text)?.[1] ?? '').matchAll(/(\w+) DESC/g)].map((m) => m[1]);
+    const order = parseOrderColumns(text);
     const compare = (x: Row, y: Row) => {
       for (const col of order) {
         const diff = String(y[col]).localeCompare(String(x[col]));
