@@ -3,7 +3,7 @@ import { seededRandom } from './random';
 
 function hashString(value: string): number {
   let h = 0;
-  for (const ch of value) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  for (const ch of value) h = Math.trunc(Math.imul(h, 31) + ch.charCodeAt(0));
   return h;
 }
 
