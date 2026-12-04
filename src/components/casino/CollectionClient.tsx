@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import {
   BOOSTER_COST,
@@ -24,7 +23,6 @@ import { MAX_DAILY_TOKENS } from '@/lib/casino/tokens';
 import { notifyCasinoChange, setActiveWaterman, useCasinoState } from '@/lib/casino/useCasinoStore';
 import type { Spot } from '@/lib/types';
 import { CardItem } from './CardItem';
-import { SoundToggle } from './SoundToggle';
 import { SpotRoulette } from './SpotRoulette';
 
 interface CollectionClientProps {
@@ -126,29 +124,8 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
   return (
     <div className="space-y-8">
       {/* En-tête & Portefeuille */}
-      <section>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold sm:text-4xl">Ma collection</h1>
-            <p className="mt-2 max-w-2xl text-sm text-[var(--mute)]">
-              Chaque fiche de session rapporte des jetons, davantage hors saison. Les jetons ouvrent des
-              paquets de cartes : 18 faits sur les spots, la faune et la pollution, tous sourcés. Aucun
-              argent réel.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <SoundToggle />
-            <Link
-              href="/session/new"
-              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90"
-            >
-              Remplir une fiche
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <section aria-label="Mon portefeuille">
+        <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-4">
             <label className="block text-xs font-bold uppercase tracking-wide text-[var(--mute)]">
               Pseudo de waterman

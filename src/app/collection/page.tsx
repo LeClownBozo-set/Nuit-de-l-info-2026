@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { CollectionClient } from '@/components/casino/CollectionClient';
+import { SoundToggle } from '@/components/casino/SoundToggle';
+import { HEADER_PRIMARY, PageHeader } from '@/components/PageHeader';
 import { SpotOdds } from '@/components/casino/SpotOdds';
 import { listSpots } from '@/lib/data';
 
@@ -13,6 +15,21 @@ export default async function CollectionPage({ searchParams }: PageProps<'/colle
 
   return (
     <div className="space-y-10">
+      <PageHeader
+        kicker="Jetons, cartes et cotes"
+        title="Ma collection"
+        actions={
+          <>
+            <SoundToggle />
+            <Link href="/session/new" className={HEADER_PRIMARY}>
+              Remplir une fiche
+            </Link>
+          </>
+        }
+      >
+        Chaque fiche de session rapporte des jetons, davantage hors saison. Les jetons ouvrent des paquets de cartes :
+        18 faits sur les spots, la faune et la pollution, tous sourcés. Aucun argent réel.
+      </PageHeader>
       <CollectionClient spots={spots} todayKey={todayKey} />
 
       {activeSpot && (
