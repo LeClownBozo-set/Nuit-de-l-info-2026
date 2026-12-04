@@ -37,8 +37,8 @@ Fil conducteur : **un surfeur réel, une session réelle**, puis ce que ses donn
 | Temps | Séquence | Écran | Message clé |
 |---|---|---|---|
 | 0:00 – 0:30 | **Le problème** | accueil | Un tiers des surfeurs ont déjà eu une otite, une gastro ou une irritation. La qualité de l'eau n'est surveillée qu'en été. Surfrider a besoin de données toute l'année, que seuls les surfeurs peuvent fournir. |
-| 0:30 – 1:15 | **Avant la session** | accueil puis page spot | Le surfeur choisit son spot. Houle, période, vent, marée, eau, webcam et qualité de l'eau au même endroit : la raison d'ouvrir l'appli à chaque session. |
-| 1:15 – 2:00 | **Le débrief en 30 secondes** | débrief | On remplit la fiche préparée, chronomètre visible. Elle remplace la fiche papier et rapporte des jetons. |
+| 0:30 – 1:15 | **Avant la session** | accueil puis page spot | Le bulletin se lit d'un coup d'œil : une ligne par spot, des cases colorées pour la houle, le vent et la qualité de l'eau. On ouvre le meilleur spot : conditions, marée, webcam, au même endroit. La raison d'ouvrir l'appli à chaque session. |
+| 1:15 – 2:00 | **La fiche de session en 30 secondes** | Fiche de session | On remplit la fiche, chronomètre visible ; le résumé à droite se complète à chaque réponse. Elle remplace la fiche papier et rapporte des jetons. |
 | 2:00 – 2:30 | **Ce que voit Surfrider** | dashboard | La fiche apparaît dans les données du spot. Export CSV ou JSON en un clic, pour l'expertise et le plaidoyer européen. |
 | 2:30 – 4:45 | **Un passage par défi** | voir ci-dessous | Chaque défi est une fonctionnalité de l'appli, pas un projet à part. |
 | 4:45 – 5:00 | **Conclusion** | accueil | Un suivi après la session comme pour le running, au service d'une surveillance des eaux toute l'année. |
@@ -48,7 +48,7 @@ Fil conducteur : **un surfeur réel, une session réelle**, puis ce que ses donn
 | Durée | Défi | Ce qu'on montre |
 |---|---|---|
 | 25 s | **BGH Data Detective** | Sur la page spot, « Vérifier ce chiffre » : sessions utilisées, règle de calcul, date. On simule une anomalie (doublon), le score réagit, on consigne la décision. |
-| 25 s | **CGI casino** | Les cotes du spot et le commentaire du croupier IA, les jetons gagnés par la fiche, une carte débloquée dans la collection. En bonus, la 404 « Rien ne va plus ». |
+| 25 s | **CGI casino** | Les cotes du spot et le commentaire du croupier IA, les jetons gagnés par la fiche, un paquet ouvert dans la collection : la carte se retourne, s'incline en 3D sous la souris et révèle son fait sourcé. |
 | 25 s | **Cyberg MCP** | Dans le client MCP : « J'ai surfé ce matin à la Côte des Basques de 7 h 30 à 9 h, j'ai vu des mégots. » L'assistant demande confirmation, la fiche est validée puis apparaît dans l'appli avec la source `mcp`. |
 | 20 s | **Decathlon caméléon** | Deux fiches produit à la suite : l'interface, le ton et les indicateurs changent selon l'article. |
 | 20 s | **Salvia GreenSkill** | La skill appliquée à notre code : un anti-pattern détecté, la correction, la mesure avant/après. Cache Open-Meteo de 30 minutes. |
