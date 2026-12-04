@@ -37,8 +37,8 @@
   /* Eau profonde : bandeaux du haut et du bas, entre lesquels s'étend la plage (le papier). */
   --deep: #0b4560;
   --deep-foam: #11506d;
-  /* Houle de fond du rivage, plus claire que l'eau profonde. */
-  --swell: #5b9fb3;
+  /* Écume du rivage : la frange claire de la vague qui déferle sur le sable. */
+  --swell: #dbe9ea;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -71,7 +71,7 @@
 
     --deep: #0a2633;
     --deep-foam: #0f3445;
-    --swell: #164a5f;
+    --swell: #1d3b47;
   }
 }
 
@@ -145,7 +145,7 @@ h3 {
 }
 
 .swell-slow {
-  animation: swell 22s linear infinite reverse;
+  animation: swell 21s linear infinite;
 }
 
 /*

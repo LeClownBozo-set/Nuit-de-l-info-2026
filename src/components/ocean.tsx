@@ -5,9 +5,9 @@ const WIDTH = 1440;
 const HEIGHT = 64;
 // Le point de contrôle d'une courbe q est à « amplitude » : la crête réelle monte de la moitié.
 const FRONT = buildWavePath(WIDTH, 180, 30, 26);
-const BACK = buildWavePath(WIDTH, 240, 34, 40);
+const FOAM = buildWavePath(WIDTH, 240, 26, 36);
 
-/** Bord de vagues entre l'eau profonde et la plage ; deux houles décalées qui glissent lentement. */
+/** Rivage : la vague d'eau profonde et sa frange d'écume avancent dans le même sens, à deux vitesses. */
 export function Shoreline({ flip = false }: Readonly<{ flip?: boolean }>) {
   return (
     <div aria-hidden="true" className={`relative h-12 overflow-hidden sm:h-16 text-[var(--deep)] ${flip ? '-scale-y-100' : ''}`}>
@@ -16,7 +16,7 @@ export function Shoreline({ flip = false }: Readonly<{ flip?: boolean }>) {
         preserveAspectRatio="none"
         className="swell-slow absolute inset-y-0 left-0 h-full w-[200%] text-[var(--swell)]"
       >
-        <path d={BACK} fill="currentColor" />
+        <path d={FOAM} fill="currentColor" />
       </svg>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" className="swell absolute inset-y-0 left-0 h-full w-[200%]">
         <path d={FRONT} fill="currentColor" />
