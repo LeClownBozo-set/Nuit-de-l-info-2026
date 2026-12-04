@@ -16,13 +16,6 @@ function tideShortLabel(trend: SpotOverview['tideStatus']['trend']): string {
   return 'Inconnue';
 }
 
-/** Liseré du haut de carte : la couleur dit d'un coup d'œil si ça vaut le déplacement. */
-function scoreStripeClass(score: number): string {
-  if (score >= 3) return 'border-t-[var(--sea)]';
-  if (score === 2) return 'border-t-[var(--warn)]';
-  return 'border-t-[var(--line)]';
-}
-
 function Reading({ icon, label, value, detail }: Readonly<{ icon: IconName; label: string; value: string; detail: ReactNode }>) {
   return (
     <div>
@@ -46,7 +39,7 @@ export function SpotCard({ overview }: Readonly<{ overview: SpotOverview }>) {
     <article className="h-full">
       <Link
         href={`/spots/${spot.id}`}
-        className={`flex h-full flex-col gap-4 rounded-xl border border-t-4 border-[var(--line)] ${scoreStripeClass(surfScore.score)} bg-[var(--background)] p-4 transition hover:border-[var(--sea)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sea)]`}
+        className="flex h-full flex-col gap-4 rounded-xl border border-[var(--line)] bg-[var(--background)] p-4 transition hover:border-[var(--sea)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sea)]"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
