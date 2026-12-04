@@ -166,6 +166,7 @@ npm audit --omit=dev   # vulnérabilités des dépendances de production
 - **Gate rouge** : on arrête d'empiler des fonctionnalités et on le ramène au vert dans le commit suivant (+3, et +5 si jamais plus de 30 minutes de rouge).
 - **Dernier scan** : il doit être au moins aussi bon que l'avant-dernier (sinon −5). Pas de gros commit risqué juste avant 8 h.
 - **Fichier d'appel** : personne ne le modifie, même pour un espace.
+- **Nom du repo** : le workflow déduit la clé du projet SonarCloud du nom du repo (`<propriétaire>_<nom>`). Renommer le repo envoie les scans vers un projet qui n'existe pas : le run reste vert, mais le log affiche « Échec de la récupération du Quality Gate: HTTPError » et le scan n'est pas compté. C'est arrivé le 4 décembre vers 03h20, avec le passage de `Nuit-du-goon-2026` à `Nuit-de-l-info-2026`. Correctif : dans SonarCloud, *Administration → Update Key* avec la nouvelle clé, puis relancer le workflow.
 
 ## Checklist pour l'humain
 
