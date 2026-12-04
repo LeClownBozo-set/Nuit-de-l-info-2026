@@ -46,12 +46,30 @@ export interface DecathlonExtras {
 const LEVEL_TYPE = 'niveau de pratique';
 const NOT_APPLICABLE = /^non concern/i;
 
+function cleanLine(line: string): string {
+  const out: string[] = [];
+  let pendingSpace = false;
+
+  for (const ch of line) {
+    if (ch.trim() === '') {
+      pendingSpace = out.length > 0;
+    } else if (ch === ',') {
+      pendingSpace = false;
+      out.push(',');
+    } else {
+      if (pendingSpace) {
+        out.push(' ');
+        pendingSpace = false;
+      }
+      out.push(ch);
+    }
+  }
+
+  return out.join('');
+}
+
 export function cleanText(text: string): string {
-  return text
-    .split('\n')
-    .map((line) => line.replaceAll(/\s+,/g, ',').replaceAll(/\s{2,}/g, ' ').trim())
-    .filter(Boolean)
-    .join('\n');
+  return text.split('\n').map(cleanLine).filter(Boolean).join('\n');
 }
 
 function lines(text: string | undefined): string[] {

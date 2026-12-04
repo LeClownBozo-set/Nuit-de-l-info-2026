@@ -74,8 +74,37 @@ describe('croupier IA et bluff (1 sur 4)', () => {
     expect(deal.usedAi).toBe(true);
     expect(deal.isBluff).toBe(false);
     expect(deal.bluffDirection).toBe('none');
+    expect(deal.message).toBe(
+      'Mesdames et messieurs, les jeux sont faits sur la Côte des Basques. Posez vos jetons sur la série de 13 secondes !',
+    );
     expect(deal.message).not.toContain('troisième phrase');
     expect(deal.bluffRevealExplanation).toContain('honnête');
+  });
+
+  it('ignore les points orphelins en tête et préserve une réponse IA sans ponctuation', async () => {
+    setAiClient({
+      generate: async () => '.. Foncez sur la Côte des Basques sans attendre .  Belle série en approche ! Ignorer ceci.',
+    });
+    const withOrphanDots = await generateCroupierAdvice(
+      { id: 'biarritz-cote-des-basques', name: 'Côte des Basques' },
+      SAMPLE_ODDS,
+      { rand: () => 0.9 },
+    );
+
+    expect(withOrphanDots.usedAi).toBe(true);
+    expect(withOrphanDots.message).toBe('Foncez sur la Côte des Basques sans attendre . Belle série en approche !');
+
+    setAiClient({
+      generate: async () => '  Houle propre   et   vent offshore sur la Côte des Basques  ',
+    });
+    const withoutPunctuation = await generateCroupierAdvice(
+      { id: 'biarritz-cote-des-basques', name: 'Côte des Basques' },
+      SAMPLE_ODDS,
+      { rand: () => 0.9 },
+    );
+
+    expect(withoutPunctuation.usedAi).toBe(true);
+    expect(withoutPunctuation.message).toBe('Houle propre et vent offshore sur la Côte des Basques');
   });
 
   it('bascule sur des phrases types de repli si la clé manque ou échoue', async () => {

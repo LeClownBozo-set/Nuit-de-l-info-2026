@@ -74,11 +74,32 @@ export function buildFallbackCroupierMessage(
   return `Table technique aujourd’hui sur ${spotName} : ${wavePct} % de bonnes vagues (cote ${odds.goodWaves.decimalOdds}) pour ${riskPct} % de risque sanitaire. À vous de voir si vous suivez la donne ou si vous attendez la prochaine série !`;
 }
 
+const SENTENCE_END_CHARS = new Set(['.', '!', '?']);
+
 function normalizeTwoSentences(raw: string): string {
-  const cleaned = raw.replace(/\s+/g, ' ').trim();
-  const sentences = cleaned.match(/[^.!?]+[.!?]+/g);
-  if (!sentences || sentences.length === 0) return cleaned;
-  return sentences.slice(0, 2).join(' ').trim();
+  const cleaned = raw.trim().split(/\s+/).filter(Boolean).join(' ');
+  const sentences: string[] = [];
+  let start = 0;
+  let i = 0;
+
+  while (i < cleaned.length && sentences.length < 2) {
+    if (SENTENCE_END_CHARS.has(cleaned[i])) {
+      let end = i + 1;
+      while (end < cleaned.length && SENTENCE_END_CHARS.has(cleaned[end])) {
+        end += 1;
+      }
+      const sentence = cleaned.slice(start, end).trim();
+      if (sentence.length > end - i) {
+        sentences.push(sentence);
+      }
+      i = end;
+      start = end;
+      continue;
+    }
+    i += 1;
+  }
+
+  return sentences.length > 0 ? sentences.join(' ') : cleaned;
 }
 
 export function buildCroupierPrompt(

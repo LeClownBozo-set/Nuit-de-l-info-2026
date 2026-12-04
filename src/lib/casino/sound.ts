@@ -26,12 +26,9 @@ export function playCasinoSound(effect: CasinoSoundEffect, storage?: StorageLike
   try {
     const audio = new Audio(SOUND_PATHS[effect]);
     audio.volume = 0.45;
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Ignore le blocage autoplay éventuel du navigateur.
-      });
-    }
+    Promise.resolve(audio.play()).catch(() => {
+      // Ignore le blocage autoplay éventuel du navigateur.
+    });
     return true;
   } catch {
     return false;
