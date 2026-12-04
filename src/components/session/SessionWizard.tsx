@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Icon, type IconName } from '@/components/icons';
 import { awardTokens } from '@/lib/casino/tokens';
 import { notifyCasinoChange } from '@/lib/casino/useCasinoStore';
 import type { Spot } from '@/lib/types';
@@ -46,10 +47,23 @@ interface StepProgressBarProps {
   onSelectStep: (step: number) => void;
 }
 
+/** Un pictogramme par étape : durée, monde à l'eau, produits, milieu. */
+const STEP_ICONS: readonly IconName[] = ['clock', 'people', 'drop', 'waves'];
+
+function stepCircleClass(isCurrent: boolean, isDone: boolean): string {
+  if (isCurrent) return 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]';
+  if (isDone) return 'border-[var(--ok)] bg-[var(--background)] text-[var(--ok)]';
+  return 'border-[var(--line)] bg-[var(--background)] text-[var(--mute)]';
+}
+
 function StepProgressBar({ currentStep, onSelectStep }: Readonly<StepProgressBarProps>) {
+  const progress = (currentStep / (FORM_STEPS.length - 1)) * 100;
   return (
-    <nav aria-label="Étapes de la fiche">
-      <ol className="grid grid-cols-4 gap-2">
+    <nav aria-label="Étapes de la fiche" className="relative">
+      <div aria-hidden="true" className="absolute top-5 right-[12.5%] left-[12.5%] h-0.5 bg-[var(--line)]">
+        <div className="h-0.5 bg-[var(--ok)] transition-all" style={{ width: `${progress}%` }} />
+      </div>
+      <ol className="relative grid grid-cols-4">
         {FORM_STEPS.map((item, index) => {
           const isCurrent = index === currentStep;
           const isDone = index < currentStep;
@@ -59,15 +73,14 @@ function StepProgressBar({ currentStep, onSelectStep }: Readonly<StepProgressBar
                 type="button"
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => onSelectStep(index)}
-                className={`min-h-11 w-full rounded-xl border px-2 py-2 text-xs font-bold transition sm:text-sm ${
-                  isCurrent
-                    ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
-                    : isDone
-                      ? 'border-[var(--ok)] bg-[var(--foam)] text-[var(--ok)]'
-                      : 'border-[var(--line)] bg-[var(--background)] text-[var(--mute)] hover:border-[var(--sea)]'
-                }`}
+                className="group flex min-h-11 w-full flex-col items-center gap-1.5 text-xs font-semibold sm:text-sm"
               >
-                {item.shortLabel}
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border-2 transition group-hover:border-[var(--sea)] ${stepCircleClass(isCurrent, isDone)}`}
+                >
+                  <Icon name={STEP_ICONS[index]} size={20} />
+                </span>
+                <span className={isCurrent ? 'text-[var(--foreground)]' : 'text-[var(--mute)]'}>{item.shortLabel}</span>
               </button>
             </li>
           );
