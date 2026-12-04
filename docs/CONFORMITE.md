@@ -15,7 +15,7 @@ Ce document reprend chaque exigence du sujet national et des défis, et indique 
 | Pollution et déchets visibles ; symptômes (otite, gastro, irritation) | Étape « Déchets, symptômes et notes » : déchets par type et nombre, symptômes | fiche, export CSV |
 | Visualiser les données pour l'expertise de Surfrider | Tableau de bord filtrable : chiffres clés, part des sessions hors saison estivale (argument du plaidoyer), symptômes par mois, produits, déchets, classement de la qualité d'eau | `/dashboard` |
 | Extraire les données | Export CSV (séparateur « ; », ouverture directe dans un tableur) et JSON, mêmes filtres que le tableau de bord, waterman pseudonymisé, envoi en flux | `/api/export?format=csv` |
-| Cible : surfeurs réguliers, très connectés | Interface mobile d'abord, PWA installable (`manifest`), serveur MCP pour les assistants IA | toutes les pages |
+| Cible : surfeurs réguliers, très connectés | Interface mobile d'abord, manifeste web pour l'ajout à l'écran d'accueil, serveur MCP pour les assistants IA | toutes les pages |
 
 ## Cyberg : « IA qu'à demander » (serveur MCP)
 

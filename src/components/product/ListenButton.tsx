@@ -42,7 +42,7 @@ export function ListenButton({ target, className }: Readonly<ListenButtonProps>)
   };
 
   return (
-    <button type="button" aria-pressed={speaking} onClick={toggle} className={className}>
+    <button type="button" onClick={toggle} className={className}>
       {speaking ? 'Arrêter la lecture' : 'Écouter la fiche'}
     </button>
   );

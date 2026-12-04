@@ -31,8 +31,11 @@ describe('bulletin des spots', () => {
   });
 
   it('explique ses couleurs et son fonctionnement', () => {
-    expect(renderToStaticMarkup(<BoardLegend />)).toMatch(/<span/);
-    expect(renderToStaticMarkup(<HowItWorks />).length).toBeGreaterThan(100);
+    const legend = renderToStaticMarkup(<BoardLegend />);
+    for (const word of ['faible', 'favorable', 'défavorable']) expect(legend).toContain(`>${word}<`);
+    const steps = renderToStaticMarkup(<HowItWorks />);
+    for (const href of ['#spots', '/session/new', '/dashboard']) expect(steps).toContain(`href="${href}"`);
+    expect(steps).toContain('Toute l’année');
   });
 });
 
