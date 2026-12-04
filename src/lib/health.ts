@@ -46,3 +46,15 @@ export async function probeStorage(countSessions: () => Promise<number>, clock: 
     return { reachable: false, sessions: null, latencyMs: clock() - start, error: 'storage_unreachable' };
   }
 }
+
+export interface AiProbe {
+  reachable: boolean;
+  latencyMs: number;
+}
+
+/** Vérifie que le modèle répond réellement (un seul appel très court). */
+export async function probeAi(ask: () => Promise<string | null>, clock: () => number = Date.now): Promise<AiProbe> {
+  const start = clock();
+  const reply = await ask().catch(() => null);
+  return { reachable: Boolean(reply?.trim()), latencyMs: clock() - start };
+}

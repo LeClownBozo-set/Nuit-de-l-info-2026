@@ -6,7 +6,7 @@ import { GoogleGenAI } from '@google/genai';
  * chaque appelant DOIT prévoir un repli sans IA.
  */
 
-export const DEFAULT_MODEL = process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
+export const DEFAULT_MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite';
 const DEFAULT_TIMEOUT_MS = 8000;
 
 export interface AskOptions {
