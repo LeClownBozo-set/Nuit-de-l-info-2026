@@ -10,7 +10,7 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 
 ## Avancement
 
-État au vendredi 4 décembre, 03h15 : fonctionnalités des 8 rôles intégrées sur `main`, interface « bulletin de surf » sur toutes les pages, 425 tests, 71,3 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
+État au vendredi 4 décembre, 04h : fonctionnalités des 8 rôles intégrées sur `main`, interface « bulletin de surf » sur toutes les pages, 457 tests, 80 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
 
 | Partie | État | Où |
 |---|---|---|
@@ -27,7 +27,9 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 | Serveur MCP (Cyberg) | **en place** : Streamable HTTP, 5 outils, confirmation en 2 temps | `/api/mcp` |
 | Usine logicielle (Toyota) | **en place** : CI, hook pre-push, déploiement, workflow TPS Challenge (SonarCloud) sur `main`, `main` protégée (revue et contrôles obligatoires) | `.github/workflows` |
 
-En production, l'IA tourne sur son repli tant que `GEMINI_API_KEY` n'est pas défini sur Vercel (`/api/health` renvoie `"ai":"fallback"`).
+En production, l'IA tourne sur Gemini (`gemini-3.5-flash-lite`) : `/api/health?deep=1` renvoie `"ai":"gemini"`. Sans clé, chaque fonctionnalité IA garde un repli sans IA.
+
+La correspondance point par point avec le sujet et chaque défi est dans [docs/CONFORMITE.md](docs/CONFORMITE.md).
 
 ## Le problème
 
@@ -39,7 +41,7 @@ En production, l'IA tourne sur son repli tant que `GEMINI_API_KEY` n'est pas dé
 
 ### Avant la session
 
-Le surfeur choisit son spot et retrouve au même endroit ce qu'il consulte déjà ailleurs : houle, période, vent, marée, température de l'eau, pluie des dernières 24 heures, webcam, et un indicateur de qualité de l'eau calculé à partir des fiches de la communauté.
+Le surfeur choisit son spot et retrouve au même endroit ce qu'il consulte déjà ailleurs : houle, période, vent, marée, nature du fond (sable, roche), température de l'eau, pluie des dernières 24 heures, webcam, et un indicateur de qualité de l'eau calculé à partir des fiches de la communauté.
 
 - Liste des 8 spots de démo (Biarritz, Anglet, Hossegor, Seignosse, Guéthary, Lacanau, La Torche) : **en place**
 - Page spot avec conditions Open-Meteo (cache 30 min, repli démo), marée, webcam et qualité de l'eau : **en place** sur `/spots/[id]`
@@ -93,8 +95,8 @@ Version actuelle, en mode clair :
 Prérequis : Node.js 22 et npm.
 
 ```bash
-git clone https://github.com/Z3phyr1s/Nuit-du-goon-2026.git
-cd Nuit-du-goon-2026
+git clone https://github.com/LeClownBozo-set/Nuit-de-l-info-2026.git
+cd Nuit-de-l-info-2026
 npm install                  # active aussi le hook pre-push (.githooks)
 cp .env.example .env.local   # puis renseigner GEMINI_API_KEY (facultatif)
 npm run dev                  # http://localhost:3000
@@ -168,6 +170,7 @@ Toutes les variables sont facultatives en local : sans `GEMINI_API_KEY`, les fon
 | [docs/DATA.md](docs/DATA.md) | couche de données, schéma Postgres, `DATABASE_URL` |
 | [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) | déploiement Vercel, variables, vérifications, rollback |
 | [docs/DEMO.md](docs/DEMO.md) | scénario de démo de 5 minutes pour les jurys |
+| [docs/CONFORMITE.md](docs/CONFORMITE.md) | chaque exigence du sujet et des défis, et où la vérifier dans l'appli |
 | [docs/MCP.md](docs/MCP.md) | serveur MCP `/api/mcp`, sécurité, configuration Claude/Gemini |
 | [docs/TOYOTA.md](docs/TOYOTA.md) | inscription et barème du défi Toyota |
 | [docs/GREENSKILL.md](docs/GREENSKILL.md) | skill d'éco-conception, règles du scanner, journal des corrections |
@@ -218,13 +221,13 @@ Une skill Claude `/greenskill-analyser` détecte et corrige les anti-patterns é
 - Scanner statique sans dépendance, avec 12 règles et une sortie JSON : `node .claude/skills/greenskill-analyser/scripts/scan.mjs src`. Il est couvert par 19 tests.
 - Même déroulé côté Gemini : `/greenskill`.
 
-Premier passage sur `src/` (78 fichiers) : 2 pistes, deux `SELECT *` qui s'avèrent justifiés à la relecture, donc aucune correction à faire. Les choix sobres de la fiche Équipement sont mesurés : JSON produits réduits de 383 Ko à 19 Ko, image du vélo servie en 10 Ko au lieu de 1,68 Mo, IA appelée seulement au clic. Le journal des corrections est dans [docs/GREENSKILL.md](docs/GREENSKILL.md).
+Premier passage sur `src/` (78 fichiers) : 2 pistes, deux `SELECT *` qui s'avèrent justifiés à la relecture, donc aucune correction à faire. Les choix sobres de la fiche Équipement sont mesurés : JSON produits réduits de 383 Ko à 19 Ko, image du vélo servie en 10 Ko au lieu de 1,68 Mo, IA appelée seulement au clic. Correction appliquée et mesurée : le classement de la qualité d'eau du tableau de bord demandait la météo spot par spot (8 requêtes Open-Meteo) ; il passe par l'appel groupé de l'accueil (2 requêtes). Le journal des corrections est dans [docs/GREENSKILL.md](docs/GREENSKILL.md).
 
 Brief du rôle : [docs/prompts/07-greenskill-et-qualite-du-code.md](docs/prompts/07-greenskill-et-qualite-du-code.md).
 
 ### CGI « All in sur l'expérience utilisateur » : casino et IA
 
-Chaque spot affiche ses cotes du jour, commentées par un croupier IA qui peut bluffer ; chaque fiche rapporte des jetons, qui ouvrent des paquets de cartes à collectionner (faits sourcés sur les spots, la faune et la pollution, probabilités affichées avant chaque tirage, aucun argent réel). Les cartes ont un cadre selon la rareté, une illustration par catégorie et une inclinaison 3D au survol. État : **en place** pour les cotes sur la page spot, la collection, les jetons et la roulette.
+Chaque spot affiche ses cotes du jour, commentées par un croupier IA qui peut bluffer ; chaque fiche rapporte des jetons, qui ouvrent des paquets de cartes à collectionner (faits sourcés sur les spots, la faune et la pollution, probabilités affichées avant chaque tirage, aucun argent réel). Les cartes ont un cadre selon la rareté, une illustration par catégorie et une inclinaison 3D au survol. État : **en place** pour les cotes sur la page spot, la collection, les jetons et la roulette. Références bonus au thème : page 404 « Rien ne va plus », sons de jetons, de cartes et de jackpot (coupables), roulette du spot du jour.
 
 Brief du rôle : [docs/prompts/06-casino-spot-odds-et-cartes.md](docs/prompts/06-casino-spot-odds-et-cartes.md).
 
@@ -232,7 +235,7 @@ _Section complétée par le propriétaire du périmètre._
 
 ### BGH « Data Detective » : traçabilité et anomalies
 
-Le score de qualité de l'eau affiché sur un spot est traçable : sessions utilisées, règle de calcul en clair, date du calcul. On peut simuler des anomalies (doublons, météo manquante, incohérences) et consigner la décision prise. État : **en place**. Le score est pondéré par la récence, les doublons et relevés incohérents sont exclus, et le panneau `<TrustPanel spotId />` montre les fiches utilisées, le résultat avant/après chaque anomalie et le journal des décisions. Il reste à l'afficher sur la page spot. Pour la démo, prendre Lacanau Plage Nord : avec les données de démo, 4 spots sur 8 n'ont pas assez de fiches pour un score.
+Le score de qualité de l'eau affiché sur un spot est traçable : sessions utilisées, règle de calcul en clair, date du calcul. On peut simuler des anomalies (doublons, météo manquante, incohérences) et consigner la décision prise. État : **en place**. Le score est pondéré par la récence, les doublons et relevés incohérents sont exclus, et le panneau `<TrustPanel spotId />` montre les fiches utilisées, le résultat avant/après chaque anomalie et le journal des décisions. Il est affiché sur chaque page spot, et le classement du tableau de bord mène à une page de preuve par spot (`/dashboard/qualite/[spotId]`). Pour la démo, prendre Lacanau Plage Nord : avec les données de démo, 4 spots sur 8 n'ont pas assez de fiches pour un score.
 
 Brief du rôle : [docs/prompts/04-donnees-surfrider-et-data-detective.md](docs/prompts/04-donnees-surfrider-et-data-detective.md).
 
@@ -244,7 +247,7 @@ La page produit change d'interface, de ton et d'indicateurs selon l'article cons
 
 1. **Interface à géométrie variable.** Un moteur de règles typé choisit le profil de la fiche d'après la nature, le prix et le niveau de l'article : ordre des sections, ton, indicateurs, action principale. Les chaussettes ont une fiche express, le vélo gravel une fiche technique avec géométrie et comparateur de tailles, la combinaison une fiche selon l'eau du spot, la crème solaire une fiche « impact milieu ». Un nouvel article trouve son profil sans code.
 2. **Écosystème.** Avec `?spot=`, la combinaison conseille une épaisseur d'après la température de l'eau du jour, et la crème solaire affiche la part des fiches du spot qui en déclarent une.
-3. **Accessibilité.** Lecture simplifiée (résumé FALC rédigé pour chaque article), taille du texte réglable, contraste élevé, navigation au clavier.
+3. **Accessibilité.** Lecture simplifiée (résumé FALC rédigé pour chaque article), taille du texte réglable, contraste élevé, synthèse audio de la fiche (« Écouter la fiche », voix française du navigateur), navigation au clavier.
 4. **IA contextuelle.** Les avis sont triés et résumés selon le niveau et l'usage du lecteur, et on peut poser une question sur la fiche. Gemini n'est appelé qu'au clic ; sans clé, le tri se fait par règles et la recherche par mots-clés.
 
 Les deux produits du défi (chaussettes, vélo gravel) utilisent les vraies données Decathlon. La combinaison en caoutchouc naturel et la crème solaire minérale sont des fiches d'exemple rédigées par l'équipe, et les avis sont écrits pour la démo. C'est indiqué sur la page.
@@ -253,7 +256,7 @@ Brief du rôle : [docs/prompts/08-equipement-cameleon.md](docs/prompts/08-equipe
 
 ### Toyota « Développez façon TPS » : usine logicielle
 
-Qualité construite à chaque commit : TypeScript strict, ESLint strict, tests Vitest avec couverture LCOV, CI GitHub Actions, hook pre-push, SonarCloud et Quality Gate obligatoire sur `main`, commits réguliers de toute l'équipe. État : **en cours**. CI, hook pre-push et déploiement automatique sont en place, avec 409 tests et 71,6 % des lignes couvertes ; SonarCloud et la protection de `main` restent à faire (voir [docs/TOYOTA.md](docs/TOYOTA.md)).
+Qualité construite à chaque commit : TypeScript strict, ESLint strict, tests Vitest avec couverture LCOV, CI GitHub Actions, hook pre-push, SonarCloud et Quality Gate obligatoire sur `main`, commits réguliers de toute l'équipe. État : **en place**. CI, hook pre-push, déploiement automatique et workflow TPS Challenge (scan SonarCloud, organisation `leclownbozo-set`) tournent à chaque push sur `main`. Au scan de 03h17 : 0 bug, 0 vulnérabilité, 0 code smell, 1,5 % de duplication, mais Quality Gate rouge sur la couverture du nouveau code (47 % pour un seuil de 80 %). Les tests de rendu ajoutés ensuite portent la couverture des lignes à 80 % (457 tests).
 
 Documentation : [docs/TOYOTA.md](docs/TOYOTA.md).
 

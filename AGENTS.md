@@ -1,5 +1,5 @@
 # Contexte commun : équipe « Epi&CoAuthoredByClodeOpus5.5 », Nuit de l'Info 2026 (jeu. 3 → ven. 4 déc., 16h39 → 08h01)
-Repo public : https://github.com/Z3phyr1s/Nuit-du-goon-2026
+Repo public : https://github.com/LeClownBozo-set/Nuit-de-l-info-2026
 On est 8 et chacun travaille avec son IA sur un périmètre différent. Ne modifie JAMAIS les fichiers d'un autre périmètre sans me le dire.
 
 ## Sujet national (sujet n°3, porté par Surfrider Foundation Europe)
@@ -29,7 +29,7 @@ Cible : surfeurs réguliers (plusieurs fois par mois, toute l'année), très con
 - Hébergement : Vercel. Le règlement exige une URL publique permanente.
 
 ## Contrat de données (src/lib/types.ts). Toute modification passe par la personne 1.
-Spot { id, name, city, lat, lon, webcamUrl? }
+Spot { id, name, city, lat, lon, webcamUrl?, seabed?: 'sable'|'roche'|'sable-roche' }
 SurfSession { id, spotId, waterman, practice: 'surf'|'bodyboard'|'kitesurf'|'windsurf'|'paddle'|'nage'|'autre', date: 'YYYY-MM-DD', startTime: 'HH:mm', endTime: 'HH:mm', durationMin, crowd: { bathers, practitioners, fishingBoats, leisureBoats, sailBoats }, products: Product[], waste: { type: WasteType, count }[], symptoms: Symptom[], notes?, source: 'form'|'mcp'|'import', createdAt }
 Conditions { spotId, at, waveHeightM, wavePeriodS, waveDirDeg, windKmh, windDirDeg, seaTempC?, tide?: { nextHigh, nextLow }, rainMm24h }
 SpotStats { spotId, sessionsCount, lastReportAt, waterQualityScore (0-100), avgCrowd, topProducts, topWaste, provenance: { sessionIds, rule, computedAt } }

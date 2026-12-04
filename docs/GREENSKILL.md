@@ -50,3 +50,4 @@ Une ligne par correction réellement appliquée et mesurée.
 
 | Date et heure | Fichier | Anti-pattern | Correction | Avant | Après | Méthode de mesure | Commit |
 |---|---|---|---|---|---|---|---|
+| 2026-12-04 03:45 | `src/app/dashboard/page.tsx` | `network-call-in-loop` | Classement de la qualité d'eau : un `getConditions` par spot notable remplacé par un seul `fetchConditionsForSpots` groupé | 8 requêtes Open-Meteo (4 spots × marine + forecast) | 2 requêtes (1 marine + 1 forecast) | `fetch` simulé avec Vitest, cache vidé, 4 spots notables | ce commit |

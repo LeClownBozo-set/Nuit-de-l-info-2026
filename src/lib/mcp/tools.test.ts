@@ -36,6 +36,7 @@ describe('MCP tools handlers', () => {
       id: 'hossegor-la-graviere',
       name: 'La Gravière',
       city: 'Hossegor',
+      seabed: 'Sable',
     });
     expect(data.conditions).toHaveProperty('waveHeightM');
     expect(data.surfScore).toHaveProperty('score');

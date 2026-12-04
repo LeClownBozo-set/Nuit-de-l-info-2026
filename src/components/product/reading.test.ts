@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { DEFAULT_READING, parseReading, readingStyle, stepTextScale } from './reading';
+import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_READING, parseReading, readAloud, readingStyle, speechChunks, stepTextScale } from './reading';
 
 describe('parseReading', () => {
   it('relit des réglages valides', () => {
@@ -40,5 +40,56 @@ describe('readingStyle', () => {
     expect(style.zoom).toBe(1.15);
     expect(style['--foreground']).toBe('#000000');
     expect(style['--background']).toBe('#ffffff');
+  });
+});
+
+describe('speechChunks', () => {
+  it('lit une phrase ou une ligne par morceau, sans espaces superflus', () => {
+    expect(speechChunks('Chaussettes  de sport. Lot de 3 !\n\nTaille 39-42')).toEqual([
+      'Chaussettes de sport.',
+      'Lot de 3 !',
+      'Taille 39-42',
+    ]);
+  });
+
+  it('coupe une phrase trop longue entre deux mots', () => {
+    const chunks = speechChunks('un deux trois quatre cinq', 10);
+    expect(chunks).toEqual(['un deux', 'trois', 'quatre', 'cinq']);
+    expect(chunks.every((c) => c.length <= 10)).toBe(true);
+  });
+
+  it('ne renvoie rien pour un texte vide', () => {
+    expect(speechChunks('  \n ')).toEqual([]);
+  });
+});
+
+describe('readAloud', () => {
+  function fakePort() {
+    const spoken: string[] = [];
+    let onEnd: (() => void) | undefined;
+    const port = {
+      cancel: vi.fn(),
+      speak: (chunk: string, end?: () => void) => {
+        spoken.push(chunk);
+        if (end) onEnd = end;
+      },
+    };
+    return { port, spoken, finish: () => onEnd?.() };
+  }
+
+  it('arrête la lecture en cours puis lit chaque phrase, et prévient à la fin de la dernière', () => {
+    const { port, spoken, finish } = fakePort();
+    const done = vi.fn();
+    expect(readAloud(port, 'Première phrase. Seconde phrase.', done)).toBe(true);
+    expect(port.cancel).toHaveBeenCalledOnce();
+    expect(spoken).toEqual(['Première phrase.', 'Seconde phrase.']);
+    finish();
+    expect(done).toHaveBeenCalledOnce();
+  });
+
+  it('ne lit rien quand la fiche est vide', () => {
+    const { port, spoken } = fakePort();
+    expect(readAloud(port, '', vi.fn())).toBe(false);
+    expect(spoken).toEqual([]);
   });
 });

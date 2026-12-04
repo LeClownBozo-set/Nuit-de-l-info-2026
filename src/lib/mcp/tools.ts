@@ -6,7 +6,7 @@ import { summarizeSpotReports } from '../conditions/reports';
 import { classifyWaterQuality, computeSurfScore, degreesToCardinal } from '../conditions/scoring';
 import { formatFrenchHour, getTideStatus } from '../conditions/tide';
 import { createSession, getConditions, listSessions, listSpots } from '../data';
-import { PRACTICE_LABELS, PRODUCT_LABELS, SYMPTOM_LABELS, WASTE_LABELS } from '../labels';
+import { PRACTICE_LABELS, PRODUCT_LABELS, SEABED_LABELS, SYMPTOM_LABELS, WASTE_LABELS } from '../labels';
 import { computeSpotStats } from '../stats';
 import { computeDashboard, headlines } from '../stats/dashboard';
 import {
@@ -206,7 +206,7 @@ export async function runGetSpotConditions(
   const alerts = summarizeSpotReports(sessions, now, 5);
 
   return jsonTextResult({
-    spot: { id: spot.id, name: spot.name, city: spot.city },
+    spot: { id: spot.id, name: spot.name, city: spot.city, seabed: spot.seabed ? SEABED_LABELS[spot.seabed] : null },
     conditions: {
       at: conditions.at,
       origin: conditions.origin,
@@ -470,7 +470,7 @@ export function registerLineUpTools(server: McpServer): void {
     'get_spot_conditions',
     {
       title: 'Conditions et alertes d’un spot',
-      description: `Renvoie houle, période, vent, marée, température de l’eau, score surf, qualité d’eau et derniers signalements d’un spot (nom approximatif accepté, ex. "la gravière"). ${ANTI_INJECTION_NOTICE}`,
+      description: `Renvoie houle, période, vent, marée, nature du fond, température de l’eau, score surf, qualité d’eau et derniers signalements d’un spot (nom approximatif accepté, ex. "la gravière"). ${ANTI_INJECTION_NOTICE}`,
       inputSchema: getSpotConditionsInputSchema,
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     },

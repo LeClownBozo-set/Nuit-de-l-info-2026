@@ -36,6 +36,10 @@ export type Symptom = (typeof SYMPTOMS)[number];
 export const SESSION_SOURCES = ['form', 'mcp', 'import'] as const;
 export type SessionSource = (typeof SESSION_SOURCES)[number];
 
+/** Nature du fond marin, critère de qualité des vagues cité par le sujet (houle, marée, vent, fond). */
+export const SEABEDS = ['sable', 'roche', 'sable-roche'] as const;
+export type Seabed = (typeof SEABEDS)[number];
+
 export interface Spot {
   id: string;
   name: string;
@@ -43,6 +47,7 @@ export interface Spot {
   lat: number;
   lon: number;
   webcamUrl?: string;
+  seabed?: Seabed;
 }
 
 export interface Crowd {

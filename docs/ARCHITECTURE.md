@@ -92,7 +92,7 @@ Les libellés français affichés à l'écran sont dans `src/lib/labels.ts`.
 
 | Entité | Champs | Remarques |
 |---|---|---|
-| `Spot` | `id`, `name`, `city`, `lat`, `lon`, `webcamUrl?` | |
+| `Spot` | `id`, `name`, `city`, `lat`, `lon`, `webcamUrl?`, `seabed?` | `seabed` : nature du fond (`sable`, `roche`, `sable-roche`), affichée avec la marée |
 | `SurfSession` | `id`, `spotId`, `waterman`, `practice`, `date` (YYYY-MM-DD), `startTime` et `endTime` (HH:mm), `durationMin`, `crowd`, `products`, `waste`, `symptoms`, `notes?`, `source`, `createdAt` (ISO 8601) | reprend la fiche papier Surfrider, plus les symptômes |
 | `SurfSessionInput` | `SurfSession` sans `id`, `createdAt`, `source` | ce que saisit l'utilisateur ; le serveur complète le reste |
 | `Crowd` | `bathers`, `practitioners`, `fishingBoats`, `leisureBoats`, `sailBoats` | fréquentation |

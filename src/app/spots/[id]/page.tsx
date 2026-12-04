@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<'/spots/[id]'>): Pr
   if (!spot) return { title: 'Spot introuvable' };
   return {
     title: `${spot.name}, ${spot.city}`,
-    description: `Houle, vent, marée, webcam et qualité de l'eau à ${spot.name} (${spot.city}).`,
+    description: `Houle, vent, marée, fond, webcam et qualité de l'eau à ${spot.name} (${spot.city}).`,
   };
 }
 
@@ -111,7 +111,7 @@ export default async function SpotPage({ params }: PageProps<'/spots/[id]'>) {
         </header>
       </OceanBand>
 
-      <SpotConditionsGrid conditions={conditions} surfScore={surfScore} tideStatus={tideStatus} />
+      <SpotConditionsGrid conditions={conditions} surfScore={surfScore} tideStatus={tideStatus} seabed={spot.seabed} />
 
       <HourlyForecastChart hourly={hourly} />
 

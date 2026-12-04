@@ -18,14 +18,14 @@ Le règlement de la Nuit de l'Info exige une **URL publique permanente**. Line-u
 Le workflow [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) construit et déploie la production à chaque push sur `main`. Il lui faut un seul secret :
 
 1. Créer un jeton sur [vercel.com/account/tokens](https://vercel.com/account/tokens), avec le compte propriétaire du projet (scope : le compte Hobby, expiration après la Nuit).
-2. Le propriétaire du repo GitHub (`Z3phyr1s`) l'ajoute dans `Settings → Secrets and variables → Actions → New repository secret`, sous le nom **`VERCEL_TOKEN`**.
+2. Le propriétaire du repo GitHub (`LeClownBozo-set`) l'ajoute dans `Settings → Secrets and variables → Actions → New repository secret`, sous le nom **`VERCEL_TOKEN`**.
 3. Relancer le workflow « Déploiement Vercel » (onglet Actions → Run workflow) pour vérifier.
 
 Sans ce secret, le workflow s'arrête sans erreur. Un déploiement manuel reste possible depuis un poste lié au projet : `npx vercel deploy --prod`.
 
 ## 1. Lier le repo GitHub (intégration native, alternative)
 
-1. Sur [vercel.com/new](https://vercel.com/new), se connecter avec GitHub et importer `Z3phyr1s/Nuit-du-goon-2026`. Il faut les droits d'administration sur le repo, ou que le propriétaire autorise l'application Vercel.
+1. Sur [vercel.com/new](https://vercel.com/new), se connecter avec GitHub et importer `LeClownBozo-set/Nuit-de-l-info-2026`. Il faut les droits d'administration sur le repo, ou que le propriétaire autorise l'application Vercel.
 2. Framework : **Next.js** (détecté automatiquement). Laisser les réglages par défaut :
    - Root Directory : `./` (le projet est à la racine)
    - Install Command : `npm install` (lance aussi le script `prepare`, sans effet hors d'un dépôt git)
