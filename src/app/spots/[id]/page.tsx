@@ -79,7 +79,7 @@ export default async function SpotPage({ params }: PageProps<'/spots/[id]'>) {
         </div>
 
         <p className="mt-3 text-sm font-medium">{surfScore.summary}</p>
-        <p className="mt-1 text-sm text-[var(--mute)]">{surfScore.factors.join(', ')}.</p>
+        <p className="mt-1 text-sm text-[var(--mute)]">{surfScore.factors.map((f, i) => (i === 0 ? f : f.charAt(0).toLowerCase() + f.slice(1))).join(', ')}.</p>
         <p className="mt-1 text-xs text-[var(--mute)]">
           <ConditionsOrigin origin={conditions.origin} />, relevé de {formatFrenchHour(conditions.at)}.
         </p>
