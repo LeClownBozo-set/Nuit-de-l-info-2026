@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { healthReport, probeStorage } from './health';
+import { healthReport, probeAi, probeStorage } from './health';
 import { SECURITY_HEADERS } from './security-headers';
 import { PRODUCTION_URL, siteUrl } from './site';
 
@@ -45,12 +45,14 @@ describe('healthReport', () => {
 });
 
 describe('siteUrl', () => {
-  it('préfère le domaine de production Vercel', () => {
-    expect(siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: 'a.vercel.app', VERCEL_URL: 'b.vercel.app' })).toBe('https://a.vercel.app');
+  it('utilise le domaine public en production, même si Vercel fournit un autre hôte', () => {
+    expect(siteUrl({ VERCEL_ENV: 'production', VERCEL_PROJECT_PRODUCTION_URL: 'ancien.vercel.app' })).toBe(PRODUCTION_URL);
+    expect(PRODUCTION_URL).toBe('https://nuitdelinfo-2026.vercel.app');
   });
 
-  it("utilise l'URL du déploiement puis la production par défaut", () => {
-    expect(siteUrl({ VERCEL_URL: 'b.vercel.app' })).toBe('https://b.vercel.app');
+  it("utilise l'URL du déploiement en preview, et le domaine public par défaut", () => {
+    expect(siteUrl({ VERCEL_ENV: 'preview', VERCEL_URL: 'b.vercel.app' })).toBe('https://b.vercel.app');
+    expect(siteUrl({ VERCEL_ENV: 'preview' })).toBe(PRODUCTION_URL);
     expect(siteUrl({})).toBe(PRODUCTION_URL);
   });
 });
@@ -84,5 +86,18 @@ describe('probeStorage', () => {
     expect(probe.reachable).toBe(false);
     expect(probe.error).toBe('storage_unreachable');
     expect(JSON.stringify(probe)).not.toContain('motdepasse');
+  });
+});
+
+describe('probeAi', () => {
+  it('considère le modèle joignable quand il répond', async () => {
+    let t = 0;
+    expect(await probeAi(async () => 'OK', () => (t += 10))).toEqual({ reachable: true, latencyMs: 10 });
+  });
+
+  it('considère le modèle injoignable sur réponse vide, null ou erreur', async () => {
+    expect((await probeAi(async () => '  ')).reachable).toBe(false);
+    expect((await probeAi(async () => null)).reachable).toBe(false);
+    expect((await probeAi(() => Promise.reject(new Error('quota')))).reachable).toBe(false);
   });
 });

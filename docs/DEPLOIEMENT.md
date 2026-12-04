@@ -6,10 +6,11 @@ Le règlement de la Nuit de l'Info exige une **URL publique permanente**. Line-u
 
 ## État actuel
 
-- **Production : https://nuit-du-goon-2026.vercel.app** (projet Vercel `nuit-du-goon-2026`, compte Hobby gratuit).
+- **Production : https://nuitdelinfo-2026.vercel.app** (projet Vercel `nuit-du-goon-2026`, compte Hobby gratuit).
 - `MCP_API_KEY` est définie en Production et Preview (valeur secrète, non lisible). La personne 5 peut la remplacer par sa propre valeur : `vercel env rm MCP_API_KEY production`, puis `vercel env add MCP_API_KEY production`.
 - `DATABASE_URL` est définie (base Neon Free créée via le Marketplace Vercel) : stockage Postgres en production, vérifiable sur `/api/health?deep=1`.
-- `GEMINI_API_KEY` n'est pas encore définie : l'IA tourne en mode repli.
+- `GEMINI_API_KEY` et `GEMINI_MODEL` (`gemini-3.5-flash-lite`) sont définies en Production et Preview.
+- Domaine public : `nuitdelinfo-2026.vercel.app`. L'ancien `nuit-du-goon-2026.vercel.app` répond encore (domaine par défaut du projet) mais n'est plus cité.
 - **Déploiement automatique actif** : chaque push sur `main` est construit, déployé et testé par GitHub Actions (secret `VERCEL_TOKEN` en place). Le plan Hobby refuse les commits d'autres auteurs que le propriétaire du compte Vercel : le workflow retire donc les métadonnées Git avant l'envoi et transmet le SHA via `APP_COMMIT_SHA`.
 
 ## Déploiement automatique par GitHub Actions
@@ -40,7 +41,7 @@ Sans ce secret, le workflow s'arrête sans erreur. Un déploiement manuel reste 
 | Variable | Obligatoire | Environnements | Rôle | Sans elle |
 |---|---|---|---|---|
 | `GEMINI_API_KEY` | non, mais conseillée | Production, Preview | clé de l'API Gemini ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) | l'appli marche, avec les replis sans IA |
-| `GEMINI_MODEL` | non | Production, Preview | modèle Gemini | `gemini-2.5-flash` |
+| `GEMINI_MODEL` | non | Production, Preview | modèle Gemini | `gemini-3.5-flash-lite` (`gemini-2.5-flash` n'est plus ouvert aux nouvelles clés) |
 | `MCP_API_KEY` | oui dès que le MCP est en ligne | Production | jeton exigé par les outils MCP qui écrivent (personne 5) | les outils d'écriture MCP doivent refuser l'appel |
 | `PSEUDONYM_SALT` | non, mais conseillée | Production, Preview | sel secret HMAC-SHA256 pour pseudonymiser les noms des watermen (personne 4) | hachage local de repli sans sel |
 | `DATABASE_URL` | conseillée pour la démo publique | Production, Preview | chaîne de connexion Postgres ; créée automatiquement par l'intégration Neon du Marketplace Vercel (`Storage → Create Database → Neon`) | stockage en mémoire amorcé par les données de démo |

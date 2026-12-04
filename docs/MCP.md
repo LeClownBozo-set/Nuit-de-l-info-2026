@@ -2,7 +2,7 @@
 
 Le serveur MCP de **Line-up** expose en **Streamable HTTP** sur `/api/mcp` les données et actions du site (couche unique `src/lib/data/`, validation partagée `sessionInputSchema`).
 
-- **Endpoint production :** `https://nuit-du-goon-2026.vercel.app/api/mcp`
+- **Endpoint production :** `https://nuitdelinfo-2026.vercel.app/api/mcp`
 - **Endpoint local :** `http://localhost:3000/api/mcp`
 - **Santé MCP :** `GET /api/health` indique `"mcpAuth": "configured"` lorsque `MCP_API_KEY` est définie.
 
@@ -33,14 +33,14 @@ Le serveur MCP de **Line-up** expose en **Streamable HTTP** sur `/api/mcp` les d
 ### Claude Code
 
 ```bash
-claude mcp add --transport http line-up https://nuit-du-goon-2026.vercel.app/api/mcp \
+claude mcp add --transport http line-up https://nuitdelinfo-2026.vercel.app/api/mcp \
   --header "Authorization: Bearer <MCP_API_KEY>"
 ```
 
 Version lecture seule (sans clé) :
 
 ```bash
-claude mcp add --transport http line-up https://nuit-du-goon-2026.vercel.app/api/mcp
+claude mcp add --transport http line-up https://nuitdelinfo-2026.vercel.app/api/mcp
 ```
 
 ### Claude Desktop
@@ -55,7 +55,7 @@ Dans `claude_desktop_config.json` (via `mcp-remote`, pris en charge sur toute ve
       "args": [
         "-y",
         "mcp-remote",
-        "https://nuit-du-goon-2026.vercel.app/api/mcp",
+        "https://nuitdelinfo-2026.vercel.app/api/mcp",
         "--header",
         "Authorization: Bearer ${MCP_API_KEY}"
       ],
@@ -75,7 +75,7 @@ Dans `~/.gemini/settings.json` :
 {
   "mcpServers": {
     "line-up": {
-      "httpUrl": "https://nuit-du-goon-2026.vercel.app/api/mcp",
+      "httpUrl": "https://nuitdelinfo-2026.vercel.app/api/mcp",
       "headers": {
         "Authorization": "Bearer <MCP_API_KEY>"
       }

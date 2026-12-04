@@ -3,13 +3,13 @@
 export const SITE_NAME = 'Line-up';
 export const SITE_DESCRIPTION =
   "Line-up accompagne les surfeur·euse·s avant et après chaque session, et remonte des données utiles à Surfrider Foundation Europe pour une surveillance des eaux toute l'année.";
-export const PRODUCTION_URL = 'https://nuit-du-goon-2026.vercel.app';
+export const PRODUCTION_URL = 'https://nuitdelinfo-2026.vercel.app';
 export const THEME_COLOR = '#0047ab';
 
 type Env = Record<string, string | undefined>;
 
-/** URL publique du site : domaine de production Vercel, sinon URL du déploiement, sinon production. */
+/** URL publique du site : le domaine public en production, l'URL du déploiement en preview, sinon le domaine public. */
 export function siteUrl(env: Env = process.env): string {
-  const host = env.VERCEL_PROJECT_PRODUCTION_URL ?? env.VERCEL_URL;
-  return host ? `https://${host}` : PRODUCTION_URL;
+  if (env.VERCEL_ENV === 'preview' && env.VERCEL_URL) return `https://${env.VERCEL_URL}`;
+  return PRODUCTION_URL;
 }

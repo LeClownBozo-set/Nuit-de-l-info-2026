@@ -4,7 +4,7 @@ Projet de l'équipe **Nuit du Goon** pour la Nuit de l'Info 2026, sujet n°3 por
 
 Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, vent, qualité de l'eau) et **après** (débrief en 30 secondes à la place de la fiche papier). Les données sont agrégées et exportables pour appuyer le plaidoyer de Surfrider en faveur d'une surveillance des eaux toute l'année.
 
-**Démo en ligne : https://nuit-du-goon-2026.vercel.app**
+**Démo en ligne : https://nuitdelinfo-2026.vercel.app**
 
 > Légende d'état utilisée dans ce README : **en place** = sur `main` ; **en cours** = point de raccordement présent, fonctionnalité en développement ; **prévu** = pas encore sur `main`.
 
@@ -175,7 +175,7 @@ Un endpoint MCP en Streamable HTTP sur `/api/mcp` (`mcp-handler` + `@modelcontex
 Brancher Claude Code :
 
 ```bash
-claude mcp add --transport http line-up https://nuit-du-goon-2026.vercel.app/api/mcp \
+claude mcp add --transport http line-up https://nuitdelinfo-2026.vercel.app/api/mcp \
   --header "Authorization: Bearer <MCP_API_KEY>"
 ```
 
@@ -185,7 +185,7 @@ Gemini CLI (`~/.gemini/settings.json`) :
 {
   "mcpServers": {
     "line-up": {
-      "httpUrl": "https://nuit-du-goon-2026.vercel.app/api/mcp",
+      "httpUrl": "https://nuitdelinfo-2026.vercel.app/api/mcp",
       "headers": { "Authorization": "Bearer <MCP_API_KEY>" }
     }
   }
