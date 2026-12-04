@@ -51,3 +51,11 @@ Une ligne par correction réellement appliquée et mesurée.
 | Date et heure | Fichier | Anti-pattern | Correction | Avant | Après | Méthode de mesure | Commit |
 |---|---|---|---|---|---|---|---|
 | 2026-12-04 03:45 | `src/app/dashboard/page.tsx` | `network-call-in-loop` | Classement de la qualité d'eau : un `getConditions` par spot notable remplacé par un seul `fetchConditionsForSpots` groupé | 8 requêtes Open-Meteo (4 spots × marine + forecast) | 2 requêtes (1 marine + 1 forecast) | `fetch` simulé avec Vitest, cache vidé, 4 spots notables | ce commit |
+
+## Pistes relues et conservées
+
+Le scanner propose des pistes ; la relecture peut conclure que le code est déjà le choix le plus sobre.
+
+| Date et heure | Fichier | Règle | Pourquoi le code reste tel quel |
+|---|---|---|---|
+| 2026-12-04 04:00 | `src/components/session/SessionWizard.tsx` | `await-in-loop` | La file des fiches saisies hors ligne est envoyée une par une et s'arrête à la première erreur réseau. En parallèle, toutes les requêtes partiraient même si le réseau est encore coupé : le nombre d'appels serait le même au mieux, et plus élevé quand la connexion est instable. |
