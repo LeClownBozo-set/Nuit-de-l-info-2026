@@ -190,7 +190,7 @@ function HistoryResults({
             </p>
             <Link
               href="/session/new"
-              className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[var(--sea)] px-4 py-2 text-sm font-bold text-white"
+              className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[var(--sea)] px-4 py-2 text-sm font-bold text-[var(--on-accent)]"
             >
               Enregistrer ma première session
             </Link>
@@ -273,7 +273,7 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
         <div className="flex flex-wrap gap-2">
           <Link
             href="/session/new"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+            className="inline-flex min-h-11 items-center rounded-xl bg-[var(--coral)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
           >
             Nouvelle fiche
           </Link>
@@ -313,7 +313,7 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
           </div>
           <button
             type="submit"
-            className="min-h-11 rounded-xl bg-[var(--sea)] px-5 py-2 text-sm font-bold text-white hover:opacity-90"
+            className="min-h-11 rounded-xl bg-[var(--sea)] px-5 py-2 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
           >
             Afficher
           </button>
@@ -331,7 +331,7 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
                 onClick={() => selectWaterman(name)}
                 className={`min-h-11 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
                   isSelected
-                    ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                    ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                     : 'border-[var(--line)] bg-[var(--foam)] hover:border-[var(--sea)]'
                 }`}
               >

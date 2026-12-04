@@ -56,7 +56,7 @@ function WasteChipRow({ type, count, onSetCount }: Readonly<WasteChipRowProps>) 
             aria-label={`Ajouter un déchet ${label}`}
             disabled={count >= MAX_WASTE_COUNT}
             onClick={() => onSetCount(count + 1)}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-[var(--coral)] text-lg font-extrabold text-white disabled:opacity-40"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-[var(--coral)] text-lg font-extrabold text-[var(--on-accent)] disabled:opacity-40"
           >
             +
           </button>
@@ -135,7 +135,7 @@ export function SessionStepEnvironment({
             onClick={() => onSymptomsChange([])}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition ${
               noSymptoms
-                ? 'border-[var(--ok)] bg-[var(--ok)] text-white'
+                ? 'border-[var(--ok)] bg-[var(--ok)] text-[var(--on-accent)]'
                 : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--ok)]'
             }`}
           >
@@ -153,7 +153,7 @@ export function SessionStepEnvironment({
                 onClick={() => onSymptomsChange(toggleArrayItem(symptoms, symptom))}
                 className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition ${
                   selected
-                    ? 'border-[var(--coral)] bg-[var(--coral)] text-white'
+                    ? 'border-[var(--coral)] bg-[var(--coral)] text-[var(--on-accent)]'
                     : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--coral)]'
                 }`}
               >

@@ -108,7 +108,7 @@ export function SessionStepBasics({ draft, spots, onPatch }: Readonly<SessionSte
                 onClick={() => onPatch({ practice })}
                 className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition ${
                   selected
-                    ? 'border-[var(--sea)] bg-[var(--sea)] text-white shadow-sm'
+                    ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)] shadow-sm'
                     : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--sea)]'
                 }`}
               >
@@ -147,7 +147,7 @@ export function SessionStepBasics({ draft, spots, onPatch }: Readonly<SessionSte
                 onClick={() => handleQuickDuration(preset.minutes)}
                 className={`min-h-12 rounded-xl border px-3 py-2 text-base font-extrabold transition ${
                   active
-                    ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                    ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                     : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--sea)]'
                 }`}
               >

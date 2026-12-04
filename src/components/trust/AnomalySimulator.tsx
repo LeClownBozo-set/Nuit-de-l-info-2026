@@ -54,7 +54,7 @@ export function AnomalySimulator({ spotId, simulations, lastDecisions }: Readonl
             <label
               key={s.kind}
               className={`cursor-pointer rounded-full border px-3 py-1 text-sm has-[:focus-visible]:outline-2 ${
-                i === selected ? 'border-[var(--sea)] bg-[var(--sea)] text-white' : 'border-[var(--line)]'
+                i === selected ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]' : 'border-[var(--line)]'
               }`}
             >
               <input
@@ -155,7 +155,7 @@ export function AnomalySimulator({ spotId, simulations, lastDecisions }: Readonl
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-[var(--sea)] px-4 py-2 font-semibold text-white disabled:opacity-60"
+          className="rounded-md bg-[var(--sea)] px-4 py-2 font-semibold text-[var(--on-accent)] disabled:opacity-60"
         >
           {pending ? 'Enregistrement…' : 'Enregistrer la décision'}
         </button>

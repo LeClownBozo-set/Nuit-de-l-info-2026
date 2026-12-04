@@ -40,7 +40,7 @@ export function AskProduct({ productId, example }: Readonly<{ productId: string;
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-md bg-[var(--sea)] px-4 font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="min-h-11 rounded-md bg-[var(--sea)] px-4 font-semibold text-[var(--on-accent)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {pending ? 'Recherche…' : 'Demander'}
         </button>

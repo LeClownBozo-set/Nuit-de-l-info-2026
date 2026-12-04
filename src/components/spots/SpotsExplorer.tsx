@@ -32,7 +32,7 @@ export function SpotsExplorer({ overviews, mapGeometry }: Readonly<SpotsExplorer
 
   return (
     <div className="mt-6 space-y-4">
-      <div className="flex flex-col gap-3 rounded-xl border border-[var(--line)] bg-[var(--foam)] p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex-1">
           <span className="sr-only">Rechercher un spot ou une ville</span>
           <input
@@ -55,8 +55,8 @@ export function SpotsExplorer({ overviews, mapGeometry }: Readonly<SpotsExplorer
                 onClick={() => setSortBy(option.key)}
                 className={`min-h-11 rounded-lg px-3 py-2 text-xs font-bold transition ${
                   active
-                    ? 'bg-[var(--sea)] text-white'
-                    : 'border border-[var(--line)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--sea)]'
+                    ? 'border border-[var(--foreground)] bg-[var(--foreground)] text-[var(--background)]'
+                    : 'border border-[var(--line)] text-[var(--foreground)] hover:border-[var(--foreground)]'
                 }`}
               >
                 {option.label}

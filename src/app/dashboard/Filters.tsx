@@ -53,7 +53,7 @@ export function Filters({ filter, spots }: Readonly<FiltersProps>) {
         <input type="date" name="to" defaultValue={filter.to} className={FIELD} />
       </label>
       <div className="col-span-2 flex items-end gap-2 sm:col-span-1">
-        <button type="submit" className="flex-1 rounded-md bg-[var(--sea)] p-2 font-semibold text-white">
+        <button type="submit" className="flex-1 rounded-md bg-[var(--sea)] p-2 font-semibold text-[var(--on-accent)]">
           Filtrer
         </button>
         <a href="/dashboard" className="p-2 text-sm underline">

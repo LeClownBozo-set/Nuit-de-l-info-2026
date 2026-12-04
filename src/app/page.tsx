@@ -40,14 +40,14 @@ export default async function HomePage() {
 
         <Link
           href="/session/new"
-          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-[var(--coral)] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-[var(--coral)] px-5 py-3 text-sm font-extrabold text-[var(--on-accent)] shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
         >
           Remplir ma fiche de session
         </Link>
       </div>
 
       {featured && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--sea)]/25 bg-[var(--foam)] px-4 py-3 text-sm">
+        <div className="mt-6 border-l-4 border-[var(--sea)] py-1 pl-4 text-sm">
           <p>
             <span className="font-bold">Meilleur spot en ce moment :</span>{' '}
             <Link href={`/spots/${featured.spot.id}`} className="font-bold text-[var(--sea)] underline">

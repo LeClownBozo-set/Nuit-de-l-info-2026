@@ -45,7 +45,7 @@ export function SpotRoulette({ spots }: Readonly<SpotRouletteProps>) {
   return (
     <section
       aria-labelledby="roulette-spots-heading"
-      className="rounded-2xl border border-[var(--line)] bg-[var(--foam)] p-4 sm:p-6"
+      className="border-t border-[var(--line)] pt-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -58,7 +58,7 @@ export function SpotRoulette({ spots }: Readonly<SpotRouletteProps>) {
           type="button"
           onClick={handleSpin}
           disabled={isSpinning || spots.length === 0}
-          className="min-h-11 rounded-lg bg-[var(--sea)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-[var(--sea)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90 disabled:opacity-60"
         >
           {isSpinning ? 'La bille tourne…' : 'Lancer la roulette'}
         </button>
@@ -106,7 +106,7 @@ export function SpotRoulette({ spots }: Readonly<SpotRouletteProps>) {
             </Link>
             <Link
               href={`/session/new?spot=${encodeURIComponent(selectedSpot.id)}`}
-              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
             >
               Remplir une fiche pour {selectedSpot.name}
             </Link>

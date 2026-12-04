@@ -52,7 +52,7 @@ function ResultFollowUpLinks({ spotId }: Readonly<{ spotId: string }>) {
   return (
     <Link
       href={`/session/new?spot=${encodeURIComponent(spotId)}`}
-      className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+      className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
     >
       Faites vos jeux · Envoyer ma fiche (+jetons)
     </Link>
@@ -71,7 +71,7 @@ function ResolvedBetPanel({ result, spotId }: Readonly<{ result: ResolveBetResul
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span
           className={`rounded-full px-3 py-1 text-xs font-extrabold uppercase ${
-            bet.isBluff ? 'bg-[var(--coral)] text-white' : 'bg-[var(--ok)] text-white'
+            bet.isBluff ? 'bg-[var(--coral)] text-[var(--on-accent)]' : 'bg-[var(--ok)] text-[var(--on-accent)]'
           }`}
         >
           {bet.isBluff ? 'Bluff révélé !' : 'Croupier honnête'}
@@ -137,13 +137,13 @@ function OpenBetPanel({
         <button
           type="button"
           onClick={onReveal}
-          className="min-h-11 rounded-lg bg-[var(--sea)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+          className="min-h-11 rounded-lg bg-[var(--sea)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
         >
           Voir le résultat
         </button>
         <Link
           href={`/session/new?spot=${encodeURIComponent(spotId)}`}
-          className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+          className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
         >
           Remplir une fiche
         </Link>
@@ -161,7 +161,7 @@ function BetChoiceButtons({
       <button
         type="button"
         onClick={() => onBet('follow')}
-        className="min-h-11 flex-1 rounded-lg bg-[var(--sea)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 sm:flex-initial"
+        className="min-h-11 flex-1 rounded-lg bg-[var(--sea)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90 sm:flex-initial"
       >
         Je suis la mise
       </button>
@@ -174,7 +174,7 @@ function BetChoiceButtons({
       </button>
       <Link
         href={`/session/new?spot=${encodeURIComponent(spotId)}`}
-        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
+        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90"
       >
         Remplir une fiche
       </Link>
@@ -240,7 +240,7 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
   return (
     <section
       aria-labelledby={`spot-odds-heading-${deal.spotId}`}
-      className="rounded-2xl border border-[var(--line)] bg-[var(--foam)] p-4 sm:p-6"
+      className="border-t border-[var(--line)] pt-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -264,12 +264,12 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
       <p className="mt-2 text-sm text-[var(--mute)]">{deal.odds.tableVerdict}</p>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <OddsCard title="P(bonnes vagues)" estimate={deal.odds.goodWaves} accentClass="bg-[var(--sea)] text-white" />
+        <OddsCard title="P(bonnes vagues)" estimate={deal.odds.goodWaves} accentClass="bg-[var(--sea)] text-[var(--on-accent)]" />
         <OddsCard
           title="P(risque sanitaire)"
           estimate={deal.odds.healthRisk}
           accentClass={
-            deal.odds.healthRisk.probability >= 0.45 ? 'bg-[var(--coral)] text-white' : 'bg-[var(--ok)] text-white'
+            deal.odds.healthRisk.probability >= 0.45 ? 'bg-[var(--coral)] text-[var(--on-accent)]' : 'bg-[var(--ok)] text-[var(--on-accent)]'
           }
         />
       </div>

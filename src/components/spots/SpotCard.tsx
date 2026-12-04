@@ -30,7 +30,7 @@ export function SpotCard({ overview }: Readonly<{ overview: SpotOverview }>) {
     <article className="h-full">
       <Link
         href={`/spots/${spot.id}`}
-        className="flex h-full flex-col justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--background)] p-4 transition hover:border-[var(--sea)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sea)]"
+        className="flex h-full flex-col gap-3 rounded-xl border border-[var(--line)] bg-[var(--background)] p-4 transition hover:border-[var(--sea)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sea)]"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -73,21 +73,15 @@ export function SpotCard({ overview }: Readonly<{ overview: SpotOverview }>) {
           </div>
         </dl>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <WaterQualityPill score={stats.waterQualityScore} badge={waterBadge} />
             {conditions.seaTempC !== undefined && (
-              <span className="rounded-full border border-[var(--line)] px-2 py-0.5 font-medium text-[var(--mute)]">
-                Eau {formatDecimalFr(conditions.seaTempC)} °C
-              </span>
+              <span className="text-[var(--mute)]">Eau à {formatDecimalFr(conditions.seaTempC)} °C</span>
             )}
-            {alerts.hasAlert && (
-              <span className="rounded-full border border-[var(--coral)]/40 bg-[var(--coral)]/12 px-2 py-0.5 font-semibold text-[var(--coral)]">
-                Signalement récent
-              </span>
-            )}
+            {alerts.hasAlert && <span className="font-semibold text-[var(--coral)]">Signalement récent</span>}
           </div>
-          <span className="font-semibold text-[var(--sea)]">
+          <span className="text-[var(--mute)]">
             {stats.sessionsCount} {stats.sessionsCount > 1 ? 'fiches' : 'fiche'}
           </span>
         </div>

@@ -11,7 +11,7 @@ export default function NotFound() {
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center rounded-lg bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
+          className="inline-flex min-h-11 items-center rounded-lg bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90"
         >
           Voir les spots
         </Link>

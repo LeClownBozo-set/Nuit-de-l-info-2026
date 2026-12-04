@@ -14,7 +14,7 @@ export function SpotReportsSection({ spotId, alerts, stats }: Readonly<SpotRepor
   return (
     <section
       aria-labelledby="signalements-heading"
-      className="rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-5"
+      className="border-t border-[var(--line)] pt-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>

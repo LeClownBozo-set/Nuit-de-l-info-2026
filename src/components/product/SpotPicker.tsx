@@ -29,7 +29,7 @@ export function SpotPicker({ spots, selectedId, action, label = 'Mon spot' }: Re
       </label>
       <button
         type="submit"
-        className="min-h-11 rounded-md bg-[var(--sea)] px-4 font-semibold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="min-h-11 rounded-md bg-[var(--sea)] px-4 font-semibold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         Adapter la fiche
       </button>

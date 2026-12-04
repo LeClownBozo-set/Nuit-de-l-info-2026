@@ -28,7 +28,7 @@ const RARITY_STYLES: Record<CardRarity, RarityStyle> = {
   },
   rare: {
     border: 'border-[var(--sea)]',
-    badge: 'bg-[var(--sea)] text-white',
+    badge: 'bg-[var(--sea)] text-[var(--on-accent)]',
   },
   legendaire: {
     border: 'border-[#c27d00] dark:border-[#f0a63a]',
@@ -40,7 +40,7 @@ function LockedCard({ card }: Readonly<{ card: CasinoCard }>) {
   return (
     <div
       aria-label={`${card.title}, carte pas encore obtenue`}
-      className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--line)] bg-[var(--foam)] p-4 text-center opacity-80"
+      className="flex min-h-24 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--line)] bg-[var(--foam)] p-4 text-center opacity-80"
     >
       <p className="text-xs font-bold uppercase tracking-wide text-[var(--mute)]">
         {CATEGORY_LABELS[card.category]} · {RARITY_LABELS[card.rarity]}
@@ -74,7 +74,7 @@ function CardFront({
           </span>
           <div className="flex items-center gap-1.5">
             {isNew && (
-              <span className="rounded-full bg-[var(--ok)] px-2 py-0.5 text-xs font-bold text-white">Nouveau</span>
+              <span className="rounded-full bg-[var(--ok)] px-2 py-0.5 text-xs font-bold text-[var(--on-accent)]">Nouveau</span>
             )}
             {ownedCount > 1 && (
               <span className="rounded-full border border-[var(--line)] px-2 py-0.5 text-xs font-bold">
@@ -114,7 +114,7 @@ function CardBack({
             {RARITY_LABELS[card.rarity]}
           </span>
           {isNew && (
-            <span className="rounded-full bg-[var(--ok)] px-2 py-0.5 text-xs font-bold text-white">Nouveau</span>
+            <span className="rounded-full bg-[var(--ok)] px-2 py-0.5 text-xs font-bold text-[var(--on-accent)]">Nouveau</span>
           )}
         </div>
         <h3 className="mt-2 text-sm font-extrabold">

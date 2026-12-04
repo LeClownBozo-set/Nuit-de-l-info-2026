@@ -126,7 +126,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
   return (
     <div className="space-y-8">
       {/* En-tête & Portefeuille */}
-      <section className="rounded-2xl border border-[var(--line)] bg-[var(--foam)] p-4 sm:p-6">
+      <section>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-3xl font-extrabold sm:text-4xl">Ma collection</h1>
@@ -141,7 +141,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
             <SoundToggle />
             <Link
               href="/session/new"
-              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
+              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90"
             >
               Remplir une fiche
             </Link>
@@ -210,7 +210,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
       {/* Distributeur de Boosters + Probabilités affichées */}
       <section
         aria-labelledby="booster-heading"
-        className="rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-6"
+        className="border-t border-[var(--line)] pt-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -224,10 +224,10 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               <li className="rounded-full border border-[var(--line)] bg-[var(--foam)] px-3 py-1">
                 {`Commune : ${Math.round(RARITY_PROBABILITIES.commune * 100)} %`}
               </li>
-              <li className="rounded-full bg-[var(--sea)] px-3 py-1 text-white">
+              <li className="rounded-full bg-[var(--sea)] px-3 py-1 text-[var(--on-accent)]">
                 {`Rare : ${Math.round(RARITY_PROBABILITIES.rare * 100)} %`}
               </li>
-              <li className="rounded-full bg-[#b26a00] px-3 py-1 text-white">
+              <li className="rounded-full bg-[#b26a00] px-3 py-1 text-[var(--on-accent)]">
                 {`Légendaire : ${Math.round(RARITY_PROBABILITIES.legendaire * 100)} %`}
               </li>
             </ul>
@@ -238,7 +238,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               type="button"
               onClick={handleDrawBooster}
               disabled={wallet.tokens < BOOSTER_COST}
-              className="min-h-11 rounded-lg bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Tirer un booster ({BOOSTER_COST} jetons)
             </button>
@@ -312,7 +312,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
                 key={cat.category}
                 className={`rounded-full border px-3 py-1 font-semibold ${
                   cat.complete
-                    ? 'border-[var(--ok)] bg-[var(--ok)] text-white'
+                    ? 'border-[var(--ok)] bg-[var(--ok)] text-[var(--on-accent)]'
                     : 'border-[var(--line)] bg-[var(--foam)]'
                 }`}
               >
@@ -330,7 +330,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
             onClick={() => setCategoryFilter('all')}
             className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${
               categoryFilter === 'all'
-                ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                 : 'border-[var(--line)] bg-[var(--background)]'
             }`}
           >
@@ -344,7 +344,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               onClick={() => setCategoryFilter(cat)}
               className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${
                 categoryFilter === cat
-                  ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                  ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                   : 'border-[var(--line)] bg-[var(--background)]'
               }`}
             >
@@ -402,7 +402,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
       {/* Historique des jetons */}
       <section
         aria-labelledby="tx-heading"
-        className="rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-6"
+        className="border-t border-[var(--line)] pt-6"
       >
         <h2 id="tx-heading" className="text-lg font-extrabold">
           Derniers mouvements de jetons ({wallet.waterman})

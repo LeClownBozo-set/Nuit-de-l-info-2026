@@ -62,14 +62,14 @@ export default async function SpotPage({ params }: PageProps<'/spots/[id]'>) {
   const debriefHref = `/session/new?spot=${encodeURIComponent(spot.id)}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <nav aria-label="Fil d'Ariane" className="text-sm">
         <Link href="/" className="font-semibold text-[var(--sea)] hover:underline">
           Tous les spots
         </Link>
       </nav>
 
-      <header className="rounded-2xl border border-[var(--line)] bg-[var(--foam)] p-4 sm:p-6">
+      <header className="border-b border-[var(--line)] pb-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-3xl font-extrabold sm:text-4xl">{spot.name}</h1>
@@ -87,7 +87,7 @@ export default async function SpotPage({ params }: PageProps<'/spots/[id]'>) {
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Link
             href={debriefHref}
-            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[var(--coral)] px-5 py-3 text-center text-base font-extrabold text-white shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)] sm:flex-initial"
+            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[var(--coral)] px-5 py-3 text-center text-base font-extrabold text-[var(--on-accent)] shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)] sm:flex-initial"
           >
             Remplir ma fiche de session
           </Link>

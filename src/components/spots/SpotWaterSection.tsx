@@ -17,7 +17,7 @@ export function SpotWaterSection({ spotId, stats, waterBadge, rainMm24h }: Reado
   return (
     <section
       aria-labelledby="qualite-eau-heading"
-      className="rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-5"
+      className="border-t border-[var(--line)] pt-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

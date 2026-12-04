@@ -53,7 +53,7 @@ function CrowdCounterRow({ field, value, onChange }: Readonly<CrowdCounterRowPro
             aria-label={`Ajouter un ${field.singular}`}
             disabled={value >= max}
             onClick={() => onChange(clampCrowdValue(field.key, value + 1))}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--sea)] bg-[var(--sea)] text-xl font-extrabold text-white transition hover:opacity-90 disabled:opacity-40"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--sea)] bg-[var(--sea)] text-xl font-extrabold text-[var(--on-accent)] transition hover:opacity-90 disabled:opacity-40"
           >
             +
           </button>

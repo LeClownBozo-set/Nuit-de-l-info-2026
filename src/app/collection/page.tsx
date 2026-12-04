@@ -35,7 +35,7 @@ export default async function CollectionPage({ searchParams }: PageProps<'/colle
                     href={`/collection?spot=${encodeURIComponent(spot.id)}#croupier-preview-heading`}
                     className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                       isSelected
-                        ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                        ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                         : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--sea)]'
                     }`}
                   >

@@ -45,7 +45,7 @@ export function OfflineQueueBanner({
               type="button"
               disabled={syncing}
               onClick={onSyncNow}
-              className="min-h-11 rounded-lg bg-[var(--sea)] px-3.5 py-2 text-xs font-bold text-white disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-[var(--sea)] px-3.5 py-2 text-xs font-bold text-[var(--on-accent)] disabled:opacity-50"
             >
               {syncing ? 'Envoi en cours…' : 'Envoyer maintenant'}
             </button>

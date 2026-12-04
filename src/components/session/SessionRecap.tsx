@@ -77,7 +77,7 @@ export function SessionRecap({ result, spot, onNewSession }: Readonly<SessionRec
           </ul>
           <Link
             href="/collection"
-            className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[var(--sea)] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90"
+            className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[var(--sea)] px-3.5 py-2 text-xs font-bold text-[var(--on-accent)] hover:opacity-90"
           >
             Ouvrir ma collection
           </Link>
@@ -131,7 +131,7 @@ export function SessionRecap({ result, spot, onNewSession }: Readonly<SessionRec
         <button
           type="button"
           onClick={onNewSession}
-          className="min-h-11 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90"
+          className="min-h-11 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
         >
           Nouvelle fiche
         </button>

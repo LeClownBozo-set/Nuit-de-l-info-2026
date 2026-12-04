@@ -20,7 +20,7 @@ export function SessionStepProducts({ products, onChange }: Readonly<SessionStep
         onClick={() => onChange([])}
         className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
           noneSelected
-            ? 'border-[var(--ok)] bg-[var(--ok)] text-white'
+            ? 'border-[var(--ok)] bg-[var(--ok)] text-[var(--on-accent)]'
             : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--ok)]'
         }`}
       >
@@ -39,7 +39,7 @@ export function SessionStepProducts({ products, onChange }: Readonly<SessionStep
               onClick={() => onChange(toggleArrayItem(products, product))}
               className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border px-3 py-2.5 text-center text-sm font-bold transition ${
                 selected
-                  ? 'border-[var(--sea)] bg-[var(--sea)] text-white shadow-sm'
+                  ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)] shadow-sm'
                   : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--sea)]'
               }`}
             >

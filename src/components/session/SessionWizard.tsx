@@ -61,7 +61,7 @@ function StepProgressBar({ currentStep, onSelectStep }: Readonly<StepProgressBar
                 onClick={() => onSelectStep(index)}
                 className={`min-h-11 w-full rounded-xl border px-2 py-2 text-xs font-bold transition sm:text-sm ${
                   isCurrent
-                    ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                    ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                     : isDone
                       ? 'border-[var(--ok)] bg-[var(--foam)] text-[var(--ok)]'
                       : 'border-[var(--line)] bg-[var(--background)] text-[var(--mute)] hover:border-[var(--sea)]'
@@ -288,7 +288,7 @@ export function SessionWizard({
           <button
             type="button"
             onClick={() => patchDraft({ spotId: querySpot.id })}
-            className="min-h-11 rounded-lg bg-[var(--sea)] px-3 py-1.5 text-xs font-bold text-white"
+            className="min-h-11 rounded-lg bg-[var(--sea)] px-3 py-1.5 text-xs font-bold text-[var(--on-accent)]"
           >
             Passer sur {querySpot.name}
           </button>
@@ -359,14 +359,14 @@ export function SessionWizard({
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-12 flex-1 rounded-xl bg-[var(--coral)] px-5 py-2.5 text-base font-extrabold text-white transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
+              className="min-h-12 flex-1 rounded-xl bg-[var(--coral)] px-5 py-2.5 text-base font-extrabold text-[var(--on-accent)] transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
             >
               {submitting ? 'Envoi en cours…' : 'Envoyer ma fiche'}
             </button>
           ) : (
             <button
               type="submit"
-              className="min-h-12 flex-1 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-base font-extrabold text-white transition hover:opacity-90 sm:flex-none"
+              className="min-h-12 flex-1 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-base font-extrabold text-[var(--on-accent)] transition hover:opacity-90 sm:flex-none"
             >
               Suivant
             </button>

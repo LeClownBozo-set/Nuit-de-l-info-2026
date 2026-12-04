@@ -43,7 +43,7 @@ export function SessionHistoryCard({ session, spot }: Readonly<SessionHistoryCar
             {PRACTICE_LABELS[session.practice]}
           </span>
           {offSeason && (
-            <span className="rounded-full bg-[var(--ok)] px-2.5 py-1 text-white">
+            <span className="rounded-full bg-[var(--ok)] px-2.5 py-1 text-[var(--on-accent)]">
               Hors saison
             </span>
           )}

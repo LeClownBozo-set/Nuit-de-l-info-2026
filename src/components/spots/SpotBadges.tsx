@@ -3,16 +3,16 @@ import type { SurfScore, WaterQualityBadge, WaterQualityTone } from '@/lib/condi
 const SCORE_LEVELS = [1, 2, 3, 4, 5] as const;
 
 const WATER_TONE_CLASSES: Record<WaterQualityTone, string> = {
-  ok: 'border-[var(--ok)]/30 bg-[var(--ok)]/10 text-[var(--ok)]',
-  warn: 'border-[var(--warn)]/35 bg-[var(--warn)]/12 text-[var(--warn)]',
-  danger: 'border-[var(--coral)]/40 bg-[var(--coral)]/12 text-[var(--coral)]',
-  neutral: 'border-[var(--line)] bg-[var(--foam)] text-[var(--mute)]',
+  ok: 'text-[var(--ok)]',
+  warn: 'text-[var(--warn)]',
+  danger: 'text-[var(--coral)]',
+  neutral: 'text-[var(--mute)]',
 };
 
 const SCORE_BADGE_CLASSES = {
-  high: 'border-[var(--sea)]/30 bg-[var(--sea)] text-white',
-  medium: 'border-[var(--warn)]/35 bg-[var(--warn)]/15 text-[var(--warn)]',
-  low: 'border-[var(--line)] bg-[var(--foam)] text-[var(--mute)]',
+  high: 'text-[var(--sea)]',
+  medium: 'text-[var(--warn)]',
+  low: 'text-[var(--mute)]',
 } as const;
 
 export function formatDecimalFr(value: number): string {
@@ -28,12 +28,12 @@ function scoreTone(score: SurfScore['score']): keyof typeof SCORE_BADGE_CLASSES 
 /** Indicateur « ça rentre ? » (0 à 5) avec barres de houle et libellé clair. */
 export function SurfScoreBadge({ surfScore, size = 'sm' }: Readonly<{ surfScore: SurfScore; size?: 'sm' | 'lg' }>) {
   const tone = scoreTone(surfScore.score);
-  const padding = size === 'lg' ? 'px-3.5 py-2 text-sm' : 'px-2.5 py-1 text-xs';
+  const textSize = size === 'lg' ? 'text-base' : 'text-sm';
 
   return (
     <span
       aria-label={`Score surf : ${surfScore.score} sur 5, ${surfScore.label}`}
-      className={`inline-flex items-center gap-2 rounded-full border font-bold ${padding} ${SCORE_BADGE_CLASSES[tone]}`}
+      className={`inline-flex shrink-0 items-center gap-2 font-semibold ${textSize} ${SCORE_BADGE_CLASSES[tone]}`}
     >
       <span className="inline-flex items-end gap-0.5" aria-hidden="true">
         {SCORE_LEVELS.map((level) => {
@@ -49,7 +49,7 @@ export function SurfScoreBadge({ surfScore, size = 'sm' }: Readonly<{ surfScore:
         })}
       </span>
       <span>
-        {surfScore.score}/5 · {surfScore.label}
+        {surfScore.score}/5 <span className="font-normal text-[var(--foreground)]">{surfScore.label}</span>
       </span>
     </span>
   );
@@ -64,7 +64,7 @@ export function WaterQualityPill({
   const text = detailed ? badge.label : badge.shortLabel;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${WATER_TONE_CLASSES[badge.tone]}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${WATER_TONE_CLASSES[badge.tone]}`}
     >
       <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current" />
       <span>{score === null ? `Eau : ${text}` : `Eau ${score}/100 · ${text}`}</span>
