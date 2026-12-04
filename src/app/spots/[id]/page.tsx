@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { SpotOdds } from '@/components/casino/SpotOdds';
 import { SpotGearLink } from '@/components/product/SpotGearLink';
+import { OceanBand } from '@/components/ocean';
 import { HourlyForecastChart } from '@/components/spots/HourlyForecastChart';
 import { ConditionsOrigin } from '@/components/spots/SpotBadges';
 import { SpotBoard } from '@/components/spots/SpotBoard';
@@ -64,49 +65,51 @@ export default async function SpotPage({ params }: PageProps<'/spots/[id]'>) {
 
   return (
     <div className="space-y-10">
-      <header className="isobaths -mx-4 -mt-8 border-b border-[var(--line)] px-4 pt-8 pb-8">
-        <nav aria-label="Fil d'Ariane" className="font-display text-xs tracking-wide uppercase">
-          <Link href="/" className="text-[var(--sea)] hover:underline">
-            Bulletin
-          </Link>
-          <span className="text-[var(--mute)]">
-            {' '}
-            / {spot.city} · relevé de {formatFrenchHour(conditions.at)}
-          </span>
-        </nav>
-        <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">{spot.name}</h1>
-        <p className="mt-2 max-w-2xl text-lg">{surfScore.summary}</p>
+      <OceanBand>
+        <header>
+          <nav aria-label="Fil d'Ariane" className="font-display text-xs tracking-wide uppercase">
+            <Link href="/" className="text-[var(--sea)] hover:underline">
+              Bulletin
+            </Link>
+            <span className="text-[var(--mute)]">
+              {' '}
+              / {spot.city} · relevé de {formatFrenchHour(conditions.at)}
+            </span>
+          </nav>
+          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">{spot.name}</h1>
+          <p className="mt-2 max-w-2xl text-lg">{surfScore.summary}</p>
 
-        <div className="mt-6">
-          <SpotBoard showSpot={false} overviews={[{ spot, conditions, stats, surfScore, tideStatus, waterBadge, alerts }]} />
-        </div>
+          <div className="mt-6">
+            <SpotBoard showSpot={false} overviews={[{ spot, conditions, stats, surfScore, tideStatus, waterBadge, alerts }]} />
+          </div>
 
-        <p className="mt-3 text-sm text-[var(--mute)]">
-          {surfScore.factors.map((f, i) => (i === 0 ? f : f.charAt(0).toLowerCase() + f.slice(1))).join(', ')}.{' '}
-          <ConditionsOrigin origin={conditions.origin} />.
-        </p>
+          <p className="mt-3 text-sm text-[var(--mute)]">
+            {surfScore.factors.map((f, i) => (i === 0 ? f : f.charAt(0).toLowerCase() + f.slice(1))).join(', ')}.{' '}
+            <ConditionsOrigin origin={conditions.origin} />.
+          </p>
 
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <Link
-            href={debriefHref}
-            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[var(--coral)] px-5 py-3 text-center text-base font-extrabold text-[var(--on-accent)] shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)] sm:flex-initial"
-          >
-            Remplir ma fiche de session
-          </Link>
-
-          {webcam && (
-            <a
-              href={webcam.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--background)] px-4 py-3 text-sm font-bold transition hover:border-[var(--sea)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sea)]"
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <Link
+              href={debriefHref}
+              className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[var(--coral)] px-5 py-3 text-center text-base font-extrabold text-[var(--on-accent)] shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)] sm:flex-initial"
             >
-              <span>{webcam.label}</span>
-              <span className="text-xs font-normal text-[var(--mute)]">({webcam.provider} ↗)</span>
-            </a>
-          )}
-        </div>
-      </header>
+              Remplir ma fiche de session
+            </Link>
+
+            {webcam && (
+              <a
+                href={webcam.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--background)] px-4 py-3 text-sm font-bold transition hover:border-[var(--sea)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sea)]"
+              >
+                <span>{webcam.label}</span>
+                <span className="text-xs font-normal text-[var(--mute)]">({webcam.provider} ↗)</span>
+              </a>
+            )}
+          </div>
+        </header>
+      </OceanBand>
 
       <SpotConditionsGrid conditions={conditions} surfScore={surfScore} tideStatus={tideStatus} />
 

@@ -32,6 +32,11 @@
   --cell-good: #d5eadb;
   --cell-warn: #f3e3c3;
   --cell-bad: #f4d5cc;
+  --cell-ink: #15212b;
+
+  /* Eau profonde : bandeaux du haut et du bas, entre lesquels s'étend la plage (le papier). */
+  --deep: #0b4560;
+  --deep-foam: #11506d;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,6 +65,10 @@
     --cell-good: #1c3a28;
     --cell-warn: #3d3016;
     --cell-bad: #4a241c;
+    --cell-ink: #e6e8e4;
+
+    --deep: #0a2633;
+    --deep-foam: #0f3445;
   }
 }
 
@@ -83,6 +92,7 @@
 }
 
 body {
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-text), system-ui, sans-serif;
@@ -98,17 +108,42 @@ h3 {
   line-height: 1.1;
 }
 
-/* Isobathes en filigrane, comme sur une carte marine. */
-.isobaths {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='240' viewBox='0 0 640 240' fill='none' stroke='%230d5b77' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M0 40c80-30 160 30 240 0s160-30 240 0 120 20 160 0'/%3E%3Cpath d='M0 80c90-35 170 35 250 5s150-35 230 0 120 25 160 0'/%3E%3Cpath d='M0 120c100-40 180 40 260 10s140-40 220-5 120 30 160 0'/%3E%3Cpath d='M0 160c110-45 190 45 270 15s130-45 210-10 120 35 160 0'/%3E%3Cpath d='M0 200c120-50 200 50 280 20s120-50 200-15 120 40 160 0'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-position: right bottom;
+/*
+ * Bandeau d'eau profonde : les couleurs du texte sont redéfinies localement,
+ * les composants à l'intérieur gardent leurs classes et passent en clair sur fond sombre.
+ * Contrastes AA vérifiés sur --deep et --deep-foam.
+ */
+.ocean {
+  --background: var(--deep);
+  --foam: var(--deep-foam);
+  --foreground: #eef6f8;
+  --mute: #a9cbd6;
+  --sea: #8fd3e8;
+  --line: rgb(238 246 248 / 0.18);
+  /* La case la plus forte se confondrait avec l'eau profonde : on l'éclaircit. */
+  --s5: #8fd3e8;
+  --s5-ink: #0b2a38;
+  background-color: var(--deep);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='240' viewBox='0 0 640 240' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1'%3E%3Cpath d='M0 40c80-30 160 30 240 0s160-30 240 0 120 20 160 0'/%3E%3Cpath d='M0 80c90-35 170 35 250 5s150-35 230 0 120 25 160 0'/%3E%3Cpath d='M0 120c100-40 180 40 260 10s140-40 220-5 120 30 160 0'/%3E%3Cpath d='M0 160c110-45 190 45 270 15s130-45 210-10 120 35 160 0'/%3E%3Cpath d='M0 200c120-50 200 50 280 20s120-50 200-15 120 40 160 0'/%3E%3C/svg%3E");
+  color: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  .isobaths {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='240' viewBox='0 0 640 240' fill='none' stroke='%236fbcd6' stroke-opacity='.14' stroke-width='1'%3E%3Cpath d='M0 40c80-30 160 30 240 0s160-30 240 0 120 20 160 0'/%3E%3Cpath d='M0 80c90-35 170 35 250 5s150-35 230 0 120 25 160 0'/%3E%3Cpath d='M0 120c100-40 180 40 260 10s140-40 220-5 120 30 160 0'/%3E%3Cpath d='M0 160c110-45 190 45 270 15s130-45 210-10 120 35 160 0'/%3E%3Cpath d='M0 200c120-50 200 50 280 20s120-50 200-15 120 40 160 0'/%3E%3C/svg%3E");
+/* Houle du rivage : la vague dessinée sur deux largeurs glisse d'une largeur, en boucle. */
+@keyframes swell {
+  from {
+    transform: translateX(0);
   }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.swell {
+  animation: swell 18s linear infinite;
+}
+
+.swell-slow {
+  animation: swell 30s linear infinite reverse;
 }
 
 ::selection {
@@ -117,6 +152,11 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .swell,
+  .swell-slow {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

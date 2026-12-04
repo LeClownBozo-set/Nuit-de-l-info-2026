@@ -23,9 +23,9 @@ const LEVEL_CLASSES: Record<CellLevel, string> = {
 };
 
 const TONE_CLASSES: Record<CellTone, string> = {
-  good: 'bg-[var(--cell-good)]',
-  warn: 'bg-[var(--cell-warn)]',
-  bad: 'bg-[var(--cell-bad)]',
+  good: 'bg-[var(--cell-good)] text-[var(--cell-ink)]',
+  warn: 'bg-[var(--cell-warn)] text-[var(--cell-ink)]',
+  bad: 'bg-[var(--cell-bad)] text-[var(--cell-ink)]',
   none: 'bg-[var(--foam)] text-[var(--mute)]',
 };
 

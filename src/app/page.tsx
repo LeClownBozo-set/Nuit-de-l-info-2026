@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { OceanBand } from '@/components/ocean';
 import { HowItWorks } from '@/components/spots/HowItWorks';
 import { ConditionsOrigin, formatDecimalFr } from '@/components/spots/SpotBadges';
 import { SpotsExplorer } from '@/components/spots/SpotsExplorer';
@@ -33,61 +34,63 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10">
-      <header className="isobaths -mx-4 -mt-8 border-b border-[var(--line)] px-4 pt-8 pb-8">
-        <p className="font-display text-xs tracking-wide text-[var(--mute)] uppercase">
-          Bulletin du {BULLETIN_DATE.format(now)}
-          {featured && <> · relevé de {formatFrenchHour(featured.conditions.at)}</>}
-        </p>
-        <div className="mt-3 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h1 className="text-4xl font-extrabold sm:text-5xl">Où surfer aujourd&apos;hui ?</h1>
-            <p className="mt-2 max-w-xl text-[var(--mute)]">
-              Houle, vent et marée des spots de la côte atlantique, avec la qualité de l&apos;eau relevée par les
-              surfeurs dans leurs fiches de session.
-            </p>
-          </div>
-          <Link
-            href="/session/new"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-[var(--coral)] px-5 py-3 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
-          >
-            Remplir ma fiche de session
-          </Link>
-        </div>
-
-        {featured && (
-          <Link
-            href={`/spots/${featured.spot.id}`}
-            className="group mt-8 flex flex-wrap items-end gap-x-8 gap-y-3 border-t border-[var(--line)] pt-5"
-          >
+      <OceanBand>
+        <header>
+          <p className="font-display text-xs tracking-wide text-[var(--mute)] uppercase">
+            Bulletin du {BULLETIN_DATE.format(now)}
+            {featured && <> · relevé de {formatFrenchHour(featured.conditions.at)}</>}
+          </p>
+          <div className="mt-3 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="font-display text-xs tracking-wide text-[var(--mute)] uppercase">À la une</p>
-              <p className="font-head text-2xl font-bold group-hover:text-[var(--sea)] group-hover:underline">
-                {featured.spot.name}
-                <span className="ml-2 text-base font-normal text-[var(--mute)]">{featured.spot.city}</span>
+              <h1 className="text-4xl font-extrabold sm:text-5xl">Où surfer aujourd&apos;hui ?</h1>
+              <p className="mt-2 max-w-xl text-[var(--mute)]">
+                Houle, vent et marée des spots de la côte atlantique, avec la qualité de l&apos;eau relevée par les
+                surfeurs dans leurs fiches de session.
               </p>
             </div>
-            <dl className="flex flex-wrap gap-x-8 gap-y-2 font-display">
+            <Link
+              href="/session/new"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-[var(--coral)] px-5 py-3 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
+            >
+              Remplir ma fiche de session
+            </Link>
+          </div>
+
+          {featured && (
+            <Link
+              href={`/spots/${featured.spot.id}`}
+              className="group mt-8 flex flex-wrap items-end gap-x-8 gap-y-3 border-t border-[var(--line)] pt-5"
+            >
               <div>
-                <dt className="text-xs text-[var(--mute)]">score</dt>
-                <dd className="text-3xl font-bold text-[var(--sea)]">{featured.surfScore.score}/5</dd>
+                <p className="font-display text-xs tracking-wide text-[var(--mute)] uppercase">À la une</p>
+                <p className="font-head text-2xl font-bold group-hover:text-[var(--sea)] group-hover:underline">
+                  {featured.spot.name}
+                  <span className="ml-2 text-base font-normal text-[var(--mute)]">{featured.spot.city}</span>
+                </p>
               </div>
-              <div>
-                <dt className="text-xs text-[var(--mute)]">houle</dt>
-                <dd className="text-3xl font-bold">
-                  {formatDecimalFr(featured.conditions.waveHeightM)} m · {featured.conditions.wavePeriodS} s
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[var(--mute)]">vent</dt>
-                <dd className="text-3xl font-bold">
-                  {featured.conditions.windKmh} km/h{' '}
-                  <span className="text-base font-normal">{featured.surfScore.windOrientationLabel.toLowerCase()}</span>
-                </dd>
-              </div>
-            </dl>
-          </Link>
-        )}
-      </header>
+              <dl className="flex flex-wrap gap-x-8 gap-y-2 font-display">
+                <div>
+                  <dt className="text-xs text-[var(--mute)]">score</dt>
+                  <dd className="text-3xl font-bold text-[var(--sea)]">{featured.surfScore.score}/5</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[var(--mute)]">houle</dt>
+                  <dd className="text-3xl font-bold">
+                    {formatDecimalFr(featured.conditions.waveHeightM)} m · {featured.conditions.wavePeriodS} s
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[var(--mute)]">vent</dt>
+                  <dd className="text-3xl font-bold">
+                    {featured.conditions.windKmh} km/h{' '}
+                    <span className="text-base font-normal">{featured.surfScore.windOrientationLabel.toLowerCase()}</span>
+                  </dd>
+                </div>
+              </dl>
+            </Link>
+          )}
+        </header>
+      </OceanBand>
 
       <section aria-labelledby="bulletin-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import Link from 'next/link';
+import { Shoreline } from '@/components/ocean';
 import { SiteNav } from '@/components/SiteNav';
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '@/lib/site';
 import './globals.css';
@@ -58,10 +59,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           {children}
         </main>
-        <footer className="border-t border-[var(--line)]">
-          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-[var(--mute)]">
-            <p>Line-up, Nuit de l&apos;Info 2026, équipe Nuit du Goon.</p>
-            <p>Données transmises à Surfrider Foundation Europe. Prévisions Open-Meteo.</p>
+        <footer className="mt-12">
+          <Shoreline flip />
+          <div className="ocean">
+            <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 pt-4 pb-8 text-xs text-[var(--mute)]">
+              <p>Line-up, Nuit de l&apos;Info 2026, équipe Nuit du Goon.</p>
+              <p>Données transmises à Surfrider Foundation Europe. Prévisions Open-Meteo.</p>
+            </div>
           </div>
         </footer>
       </body>
