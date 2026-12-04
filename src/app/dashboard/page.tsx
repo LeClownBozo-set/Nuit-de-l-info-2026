@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '@/components/icons';
 import { getConditions, listSessions, listSpots } from '@/lib/data';
 import { PRACTICE_LABELS } from '@/lib/labels';
 import { chartData, computeDashboard, headlines } from '@/lib/stats/dashboard';
@@ -15,10 +16,13 @@ export const dynamic = 'force-dynamic';
 const CHART_VARS =
   '[--chart-1:#1f6f8b] [--chart-2:#f47230] [--chart-3:#00b894] [--chart-4:#f2a600] dark:[--chart-1:#6fbcd6] dark:[--chart-2:#e76624] dark:[--chart-3:#00a888] dark:[--chart-4:#d28e05]';
 
-function Tile({ label, value, hint }: Readonly<{ label: string; value: string; hint: string }>) {
+function Tile({ icon, label, value, hint }: Readonly<{ icon: IconName; label: string; value: string; hint: string }>) {
   return (
     <div className="rounded-lg border border-[var(--line)] p-4">
-      <p className="text-sm text-[var(--mute)]">{label}</p>
+      <p className="flex items-center gap-1.5 text-sm text-[var(--mute)]">
+        <Icon name={icon} size={18} className="text-[var(--sea)]" />
+        {label}
+      </p>
       <p className="font-display text-3xl font-extrabold tabular-nums">{value}</p>
       <p className="mt-1 text-sm">{hint}</p>
     </div>
@@ -87,9 +91,10 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Tile label="Heures d'exposition cumulées" value={`${stats.exposureHours.toLocaleString('fr-FR')} h`} hint={titles.exposure} />
-            <Tile label="Sessions hors saison estivale" value={`${Math.round(stats.offSeasonShare * 100)} %`} hint={titles.offSeason} />
+            <Tile icon="clock" label="Heures d'exposition cumulées" value={`${stats.exposureHours.toLocaleString('fr-FR')} h`} hint={titles.exposure} />
+            <Tile icon="chart" label="Sessions hors saison estivale" value={`${Math.round(stats.offSeasonShare * 100)} %`} hint={titles.offSeason} />
             <Tile
+              icon="form"
               label="Sessions déclarées"
               value={stats.sessionsCount.toLocaleString('fr-FR')}
               hint={`${stats.sessionsWithSymptoms.toLocaleString('fr-FR')} avec au moins un symptôme`}
