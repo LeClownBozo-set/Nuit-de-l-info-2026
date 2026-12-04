@@ -50,3 +50,30 @@ export function readingStyle(settings: ReadingSettings): CSSProperties {
     ...(settings.textScale === 1 ? {} : { zoom: settings.textScale }),
   };
 }
+
+/** Longueur maximale d'un morceau lu d'une traite : certains navigateurs coupent les énoncés trop longs. */
+export const SPEECH_CHUNK_MAX = 220;
+
+/**
+ * Découpe le texte de la fiche en morceaux à lire (synthèse audio, niveau 3) :
+ * une phrase ou une ligne par morceau, et les phrases trop longues coupées entre deux mots.
+ */
+export function speechChunks(text: string, max = SPEECH_CHUNK_MAX): string[] {
+  const sentences = text
+    .split(/(?<=[.!?…])\s+|\n+/)
+    .map((s) => s.replaceAll(/\s+/g, ' ').trim())
+    .filter((s) => s.length > 0);
+  return sentences.flatMap((sentence) => {
+    const chunks: string[] = [];
+    let current = '';
+    for (const word of sentence.split(' ')) {
+      if (current && current.length + word.length + 1 > max) {
+        chunks.push(current);
+        current = word;
+      } else {
+        current = current ? `${current} ${word}` : word;
+      }
+    }
+    return [...chunks, current];
+  });
+}

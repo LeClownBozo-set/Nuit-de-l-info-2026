@@ -1,6 +1,7 @@
 'use client';
 
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { ListenButton } from './ListenButton';
 import { DEFAULT_READING, parseReading, readingStyle, stepTextScale, TEXT_SCALES, type ReadingSettings } from './reading';
 
 const STORAGE_KEY = 'line-up:lecture';
@@ -42,9 +43,11 @@ export function ReadingPreferences({ children }: Readonly<{ children: ReactNode 
   const raw = useSyncExternalStore(subscribe, readRaw, () => null);
   const settings = raw ? parseReading(raw) : DEFAULT_READING;
   const update = (patch: Partial<ReadingSettings>) => save({ ...settings, ...patch });
+  const zone = useRef<HTMLDivElement>(null);
 
   return (
     <div
+      ref={zone}
       data-easy={settings.easyRead}
       style={readingStyle(settings)}
       className="group/reading rounded-lg bg-[var(--background)] text-[var(--foreground)]"
@@ -89,6 +92,7 @@ export function ReadingPreferences({ children }: Readonly<{ children: ReactNode 
             A+
           </button>
         </span>
+        <ListenButton target={zone} className={BUTTON} />
       </div>
       {children}
     </div>
