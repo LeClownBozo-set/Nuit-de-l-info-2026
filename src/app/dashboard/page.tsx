@@ -1,6 +1,7 @@
 import { Icon, type IconName } from '@/components/icons';
 import { HEADER_SECONDARY, PageHeader } from '@/components/PageHeader';
-import { getConditions, listSessions, listSpots } from '@/lib/data';
+import { fetchConditionsForSpots } from '@/lib/conditions';
+import { listSessions, listSpots } from '@/lib/data';
 import { PRACTICE_LABELS } from '@/lib/labels';
 import { chartData, computeDashboard, headlines } from '@/lib/stats/dashboard';
 import { filterToQuery, parseSessionFilter } from '@/lib/stats/filters';
@@ -41,15 +42,15 @@ function ChartCard({ title, children }: Readonly<{ title: string; children: Reac
 
 /**
  * Le score suit sa propre fenêtre de 30 jours : seuls les filtres de lieu s'appliquent au classement.
- * La météo n'est demandée que pour les spots notables : ailleurs elle ne change pas le résultat.
+ * La météo n'est demandée que pour les spots notables, en un seul appel groupé (GreenSkill).
  */
 async function loadQualityRows(spots: Spot[], filter: SessionFilter) {
   const now = new Date();
   const shown = spots.filter((s) => (!filter.spotId || s.id === filter.spotId) && (!filter.city || s.city === filter.city));
   const sessions = await listSessions({ spotId: filter.spotId, city: filter.city });
-  const needWeather = scoreableSpotIds(shown, sessions, now);
-  const conditions = await Promise.all(needWeather.map(async (id) => [id, (await getConditions(id)) ?? null] as const));
-  return spotQualityRows(shown, sessions, new Map(conditions), now);
+  const needWeather = new Set(scoreableSpotIds(shown, sessions, now));
+  const conditions = await fetchConditionsForSpots(shown.filter((s) => needWeather.has(s.id)), now);
+  return spotQualityRows(shown, sessions, conditions, now);
 }
 
 export default async function DashboardPage({ searchParams }: PageProps<'/dashboard'>) {
