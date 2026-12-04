@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <Shoreline flip />
           <div className="ocean">
             <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 pt-4 pb-8 text-xs text-[var(--mute)]">
-              <p>Line-up, Nuit de l&apos;Info 2026, équipe Nuit du Goon.</p>
+              <p>Line-up, Nuit de l&apos;Info 2026, équipe Epi&amp;CoAuthoredByClodeOpus5.5.</p>
               <p>Données transmises à Surfrider Foundation Europe. Prévisions Open-Meteo.</p>
             </div>
           </div>

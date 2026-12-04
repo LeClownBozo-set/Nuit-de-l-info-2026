@@ -46,7 +46,7 @@ Ouvrir [l'issue d'inscription](https://github.com/Haingue/nuitdelinfo2026/issues
 
 | Champ | Valeur |
 |---|---|
-| Nom de votre équipe | `Nuit du Goon` (unique : c'est le nom affiché sur le leaderboard) |
+| Nom de votre équipe | `Epi&CoAuthoredByClodeOpus5.5` (unique : c'est le nom affiché sur le leaderboard) |
 | URL de votre repository GitHub public | `https://github.com/Z3phyr1s/Nuit-du-goon-2026` |
 | Clé de votre organisation SonarCloud | la clé notée à l'étape 2 |
 | Engagement | cocher « Notre repository est public et nous acceptons le règlement du défi » |
