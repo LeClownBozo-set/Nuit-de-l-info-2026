@@ -1,4 +1,5 @@
 import { Icon, type IconName } from '@/components/icons';
+import { HEADER_SECONDARY, PageHeader } from '@/components/PageHeader';
 import { getConditions, listSessions, listSpots } from '@/lib/data';
 import { PRACTICE_LABELS } from '@/lib/labels';
 import { chartData, computeDashboard, headlines } from '@/lib/stats/dashboard';
@@ -62,45 +63,47 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
   const exportHref = (format: 'csv' | 'json') => `/api/export?format=${format}${query ? `&${query}` : ''}`;
 
   return (
-    <div className={`space-y-6 ${CHART_VARS}`}>
-      <header className="space-y-2">
-        <h1 className="text-3xl font-extrabold">Données pour Surfrider</h1>
-        <p className="max-w-3xl text-[var(--mute)]">
-          Fiches post-session des surfeurs, toute l&apos;année. La surveillance officielle des eaux ne couvre que l&apos;été :
-          ces données montrent l&apos;exposition réelle des pratiquants le reste du temps.
-          {filter.practice && <> Pratique : {PRACTICE_LABELS[filter.practice]}.</>}
-        </p>
-      </header>
+    <div className={`space-y-8 ${CHART_VARS}`}>
+      <PageHeader
+        kicker="Surveillance citoyenne, toute l’année"
+        title="Données pour Surfrider"
+        actions={
+          <>
+            <a href={exportHref('csv')} className={HEADER_SECONDARY} download>
+              Exporter en CSV
+            </a>
+            <a href={exportHref('json')} className={HEADER_SECONDARY} download>
+              Exporter en JSON
+            </a>
+          </>
+        }
+      >
+        La surveillance officielle des eaux ne couvre que l&apos;été. Les fiches des surfeurs montrent leur exposition
+        réelle le reste de l&apos;année. Les exports reprennent les colonnes de la fiche papier et les filtres choisis.
+        {filter.practice && <> Pratique : {PRACTICE_LABELS[filter.practice]}.</>}
+      </PageHeader>
 
       <Filters filter={filter} spots={spots} />
-
-      <QualityTable title={qualityHeadline(qualityRows)} rows={qualityRows} />
-
-      <div className="flex flex-wrap gap-2">
-        <a href={exportHref('csv')} className="rounded-md border border-[var(--sea)] px-3 py-2 font-semibold text-[var(--sea)]" download>
-          Exporter en CSV
-        </a>
-        <a href={exportHref('json')} className="rounded-md border border-[var(--sea)] px-3 py-2 font-semibold text-[var(--sea)]" download>
-          Exporter en JSON
-        </a>
-        <p className="self-center text-sm text-[var(--mute)]">Colonnes alignées sur la fiche papier Surfrider, mêmes filtres.</p>
-      </div>
 
       {stats.sessionsCount === 0 ? (
         <p className="rounded-lg border border-dashed border-[var(--line)] p-6">Aucune session ne correspond à ces filtres.</p>
       ) : (
-        <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Tile icon="clock" label="Heures d'exposition cumulées" value={`${stats.exposureHours.toLocaleString('fr-FR')} h`} hint={titles.exposure} />
-            <Tile icon="chart" label="Sessions hors saison estivale" value={`${Math.round(stats.offSeasonShare * 100)} %`} hint={titles.offSeason} />
-            <Tile
-              icon="form"
-              label="Sessions déclarées"
-              value={stats.sessionsCount.toLocaleString('fr-FR')}
-              hint={`${stats.sessionsWithSymptoms.toLocaleString('fr-FR')} avec au moins un symptôme`}
-            />
-          </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Tile icon="clock" label="Heures d'exposition cumulées" value={`${stats.exposureHours.toLocaleString('fr-FR')} h`} hint={titles.exposure} />
+          <Tile icon="chart" label="Sessions hors saison estivale" value={`${Math.round(stats.offSeasonShare * 100)} %`} hint={titles.offSeason} />
+          <Tile
+            icon="form"
+            label="Sessions déclarées"
+            value={stats.sessionsCount.toLocaleString('fr-FR')}
+            hint={`${stats.sessionsWithSymptoms.toLocaleString('fr-FR')} avec au moins un symptôme`}
+          />
+        </div>
+      )}
 
+      <QualityTable title={qualityHeadline(qualityRows)} rows={qualityRows} />
+
+      {stats.sessionsCount > 0 && (
+        <>
           <ChartCard title={titles.symptoms}>
             <StackedMonthsChart data={charts.symptomMonths} series={charts.symptomSeries} />
             <details className="mt-2 text-sm">
