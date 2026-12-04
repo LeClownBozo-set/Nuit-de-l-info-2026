@@ -129,15 +129,11 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
       <section className="rounded-2xl border border-[var(--line)] bg-[var(--foam)] p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-              Défi CGI « All in sur l’UX » · Sans argent réel
-            </p>
-            <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">
-              Collection, jetons &amp; roulette
-            </h1>
+            <h1 className="text-3xl font-extrabold sm:text-4xl">Ma collection</h1>
             <p className="mt-2 max-w-2xl text-sm text-[var(--mute)]">
-              Votre session est une mise, et vos données font gagner la maison Surfrider. Gagnez des
-              jetons en débrieffant vos sessions hors saison et collectionnez les 18 cartes sourcées.
+              Chaque fiche de session rapporte des jetons, davantage hors saison. Les jetons ouvrent des
+              paquets de cartes : 18 faits sur les spots, la faune et la pollution, tous sourcés. Aucun
+              argent réel.
             </p>
           </div>
 
@@ -147,7 +143,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               href="/session/new"
               className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
             >
-              Faites vos jeux · Débriefer
+              Remplir une fiche
             </Link>
           </div>
         </div>
@@ -171,7 +167,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               Solde disponible
             </p>
             <p className="mt-2 font-display text-3xl font-extrabold text-[var(--sea)]">
-              🪙 {wallet.tokens} jetons
+              {wallet.tokens} jetons
             </p>
             <p className="mt-1 text-xs text-[var(--mute)]">
               Plafond du jour : {earnedToday} / {MAX_DAILY_TOKENS} jetons
@@ -200,7 +196,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
           className="rounded-2xl border-2 border-[#c27d00] bg-[var(--background)] p-4 shadow-sm sm:p-5"
         >
           <p className="font-display text-xl font-extrabold text-[#b26a00] dark:text-[#f0a63a]">
-            🎰 JACKPOT SURFRIDER !
+            Série complète
           </p>
           <p className="mt-1 text-sm">
             {jackpotNotice ??

@@ -39,17 +39,13 @@ const RARITY_STYLES: Record<CardRarity, RarityStyle> = {
 function LockedCard({ card }: Readonly<{ card: CasinoCard }>) {
   return (
     <div
-      aria-label={`${card.title} — carte verrouillée`}
-      className="flex min-h-60 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--line)] bg-[var(--foam)] p-4 text-center opacity-80"
+      aria-label={`${card.title}, carte pas encore obtenue`}
+      className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--line)] bg-[var(--foam)] p-4 text-center opacity-80"
     >
-      <span aria-hidden="true" className="text-3xl">
-        🃏
-      </span>
-      <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[var(--mute)]">
+      <p className="text-xs font-bold uppercase tracking-wide text-[var(--mute)]">
         {CATEGORY_LABELS[card.category]} · {RARITY_LABELS[card.rarity]}
       </p>
-      <p className="mt-1 text-sm font-semibold">Carte à débloquer</p>
-      <p className="mt-1 text-xs text-[var(--mute)]">Tirez un booster pour tenter de l’obtenir</p>
+      <p className="mt-1 text-sm font-semibold">Pas encore obtenue</p>
     </div>
   );
 }
@@ -57,10 +53,7 @@ function LockedCard({ card }: Readonly<{ card: CasinoCard }>) {
 function BoosterBack() {
   return (
     <div className="flex h-full flex-col items-center justify-center text-center">
-      <span aria-hidden="true" className="text-4xl">
-        🎰
-      </span>
-      <p className="mt-3 font-display text-lg font-extrabold text-[var(--sea)]">Carte Surfrider</p>
+      <p className="font-display text-lg font-extrabold text-[var(--sea)]">Carte Surfrider</p>
       <p className="mt-1 text-xs font-medium text-[var(--mute)]">Cliquez pour retourner</p>
     </div>
   );

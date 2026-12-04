@@ -4,7 +4,7 @@ import { SpotOdds } from '@/components/casino/SpotOdds';
 import { listSpots } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Collection & Casino' };
+export const metadata = { title: 'Ma collection' };
 
 export default async function CollectionPage({ searchParams }: PageProps<'/collection'>) {
   const [{ spot: requestedSpotId }, spots] = await Promise.all([searchParams, listSpots()]);
@@ -20,13 +20,13 @@ export default async function CollectionPage({ searchParams }: PageProps<'/colle
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 id="croupier-preview-heading" className="text-2xl font-extrabold">
-                Table des cotes &amp; Croupier IA par spot
+                Cotes par spot
               </h2>
               <p className="mt-1 text-sm text-[var(--mute)]">
-                Choisissez un spot pour consulter ses cotes en direct et défier le croupier.
+                Choisissez un spot pour voir ses cotes du moment.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2" role="navigation" aria-label="Choisir un spot pour la table du croupier">
+            <div className="flex flex-wrap gap-2" role="navigation" aria-label="Choisir un spot">
               {spots.map((spot) => {
                 const isSelected = spot.id === activeSpot.id;
                 return (

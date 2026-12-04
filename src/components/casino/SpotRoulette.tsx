@@ -49,12 +49,10 @@ export function SpotRoulette({ spots }: Readonly<SpotRouletteProps>) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-            1 tour gratuit par jour
-          </p>
-          <h2 id="roulette-spots-heading" className="mt-1 text-2xl font-extrabold">
-            🎡 Roulette des spots du jour
+          <h2 id="roulette-spots-heading" className="text-2xl font-extrabold">
+            Roulette des spots
           </h2>
+          <p className="mt-1 text-sm text-[var(--mute)]">Un tour gratuit par jour.</p>
         </div>
         <button
           type="button"
@@ -110,7 +108,7 @@ export function SpotRoulette({ spots }: Readonly<SpotRouletteProps>) {
               href={`/session/new?spot=${encodeURIComponent(selectedSpot.id)}`}
               className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
             >
-              Faites vos jeux · Débriefer {selectedSpot.name}
+              Remplir une fiche pour {selectedSpot.name}
             </Link>
           </div>
         )}

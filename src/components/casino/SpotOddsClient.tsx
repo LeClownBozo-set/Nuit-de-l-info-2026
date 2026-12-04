@@ -88,7 +88,7 @@ function ResolvedBetPanel({ result, spotId }: Readonly<{ result: ResolveBetResul
           href="/collection"
           className="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--background)] px-4 py-2 text-sm font-semibold hover:border-[var(--sea)]"
         >
-          Dépenser mes jetons en cartes →
+          Ouvrir ma collection
         </Link>
       </div>
     </div>
@@ -139,13 +139,13 @@ function OpenBetPanel({
           onClick={onReveal}
           className="min-h-11 rounded-lg bg-[var(--sea)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
         >
-          Révéler le verdict du croupier (débrief)
+          Voir le résultat
         </button>
         <Link
           href={`/session/new?spot=${encodeURIComponent(spotId)}`}
           className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
         >
-          Faites vos jeux · Fiche Surfrider
+          Remplir une fiche
         </Link>
       </div>
     </div>
@@ -176,7 +176,7 @@ function BetChoiceButtons({
         href={`/session/new?spot=${encodeURIComponent(spotId)}`}
         className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
       >
-        Faites vos jeux (débriefer)
+        Remplir une fiche
       </Link>
     </div>
   );
@@ -244,12 +244,10 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-            All in sur l’UX · Cotes du spot
-          </p>
-          <h2 id={`spot-odds-heading-${deal.spotId}`} className="mt-1 text-2xl font-extrabold">
-            La table du croupier — {deal.spotName}
+          <h2 id={`spot-odds-heading-${deal.spotId}`} className="text-2xl font-extrabold">
+            Cotes du spot
           </h2>
+          <p className="mt-1 text-sm text-[var(--mute)]">Pariez sur la session : bonnes vagues ou eau à risque.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -257,8 +255,7 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
             href="/collection"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--background)] px-3 py-2 text-sm font-semibold hover:border-[var(--sea)]"
           >
-            <span aria-hidden="true">🪙</span>
-            <span>{wallet.tokens} jetons</span>
+            {wallet.tokens} jetons
           </Link>
           <SoundToggle />
         </div>
@@ -280,12 +277,9 @@ export function SpotOddsClient({ initialDeal, latestSpotSession }: Readonly<Spot
       <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--background)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="text-lg">
-              🎩
-            </span>
-            <h3 className="text-base font-extrabold">Le Croupier IA</h3>
+            <h3 className="text-base font-extrabold">L’avis du croupier</h3>
             <span className="rounded-full border border-[var(--line)] px-2 py-0.5 text-xs text-[var(--mute)]">
-              {deal.usedAi ? 'Gemini IA' : 'Croupier local'}
+              {deal.usedAi ? 'Rédigé par Gemini' : 'Calcul local'}
             </span>
           </div>
           <button
