@@ -37,8 +37,6 @@
   /* Eau profonde : bandeaux du haut et du bas, entre lesquels s'étend la plage (le papier). */
   --deep: #0b4560;
   --deep-foam: #11506d;
-  /* Écume du rivage : la frange claire de la vague qui déferle sur le sable. */
-  --swell: #dbe9ea;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -71,7 +69,6 @@
 
     --deep: #0a2633;
     --deep-foam: #0f3445;
-    --swell: #1d3b47;
   }
 }
 
@@ -130,22 +127,34 @@ h3 {
   color: var(--foreground);
 }
 
-/* Houle du rivage : la vague dessinée sur deux largeurs glisse d'une largeur, en boucle. */
-@keyframes swell {
+/* Vagues du rivage, d'après « Simple CSS Waves » (Goodkatz, MIT) : quatre couches décalées en parallaxe. */
+.waves {
+  display: block;
+  width: 100%;
+  height: 12vh;
+  min-height: 70px;
+  max-height: 120px;
+  margin-bottom: -1px;
+}
+
+.wave-layer {
+  animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+}
+
+@keyframes move-forever {
   from {
-    transform: translateX(0);
+    transform: translate3d(-90px, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(85px, 0, 0);
   }
 }
 
-.swell {
-  animation: swell 14s linear infinite;
-}
-
-.swell-slow {
-  animation: swell 21s linear infinite;
+@media (max-width: 768px) {
+  .waves {
+    height: 40px;
+    min-height: 40px;
+  }
 }
 
 /*
@@ -193,8 +202,7 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .swell,
-  .swell-slow {
+  .wave-layer {
     animation: none;
   }
 

@@ -1,25 +1,34 @@
 import type { ReactNode } from 'react';
-import { buildWavePath } from '@/lib/conditions/wave';
 
-const WIDTH = 1440;
-const HEIGHT = 64;
-// Le point de contrôle d'une courbe q est à « amplitude » : la crête réelle monte de la moitié.
-const FRONT = buildWavePath(WIDTH, 180, 30, 26);
-const FOAM = buildWavePath(WIDTH, 240, 26, 36);
+/*
+ * Vagues reprises de « Simple CSS Waves » (Goodkatz, licence MIT, https://github.com/SayanBarcha/Simple-Waves) :
+ * une même forme de vague dessinée quatre fois, trois copies translucides et une pleine, qui glissent chacune
+ * à sa vitesse (classes .waves et .wave-layer dans globals.css). La plage (couleur du fond) monte dans l'eau profonde.
+ */
+const WAVE = 'M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z';
+const LAYERS = [
+  { y: 0, opacity: 0.7, delay: '-2s', duration: '7s' },
+  { y: 3, opacity: 0.5, delay: '-3s', duration: '10s' },
+  { y: 5, opacity: 0.3, delay: '-4s', duration: '13s' },
+  { y: 7, opacity: 1, delay: '-5s', duration: '20s' },
+];
 
-/** Rivage : la vague d'eau profonde et sa frange d'écume avancent dans le même sens, à deux vitesses. */
+/** Rivage animé entre l'eau profonde et la plage ; retourné en pied de page. */
 export function Shoreline({ flip = false }: Readonly<{ flip?: boolean }>) {
   return (
-    <div aria-hidden="true" className={`relative h-12 overflow-hidden sm:h-16 text-[var(--deep)] ${flip ? '-scale-y-100' : ''}`}>
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        preserveAspectRatio="none"
-        className="swell-slow absolute inset-y-0 left-0 h-full w-[200%] text-[var(--swell)]"
-      >
-        <path d={FOAM} fill="currentColor" />
-      </svg>
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" className="swell absolute inset-y-0 left-0 h-full w-[200%]">
-        <path d={FRONT} fill="currentColor" />
+    <div aria-hidden="true" className={`bg-[var(--deep)] text-[var(--background)] ${flip ? '-scale-y-100' : ''}`}>
+      <svg className="waves" viewBox="0 24 150 28" preserveAspectRatio="none" shapeRendering="auto">
+        {LAYERS.map((layer) => (
+          <g key={layer.y} transform={`translate(48 ${layer.y})`}>
+            <path
+              className="wave-layer"
+              d={WAVE}
+              fill="currentColor"
+              fillOpacity={layer.opacity}
+              style={{ animationDelay: layer.delay, animationDuration: layer.duration }}
+            />
+          </g>
+        ))}
       </svg>
     </div>
   );
