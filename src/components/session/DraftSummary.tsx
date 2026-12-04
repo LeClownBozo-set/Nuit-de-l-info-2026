@@ -6,7 +6,7 @@ import type { Spot } from '@/lib/types';
 export function DraftSummary({ draft, spots }: Readonly<{ draft: SessionDraft; spots: readonly Spot[] }>) {
   const rows = summarizeDraft(draft, spots);
   return (
-    <aside aria-label="Votre fiche en cours" className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+    <aside aria-label="Votre fiche en cours" className="space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2 lg:self-start">
       <div className="rounded-xl border border-[var(--line)] p-4">
         <p className="font-display text-xs tracking-wide text-[var(--mute)] uppercase">Votre fiche</p>
         <dl className="mt-3 divide-y divide-[var(--line)] text-sm">

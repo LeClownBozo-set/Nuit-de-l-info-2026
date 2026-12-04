@@ -271,7 +271,7 @@ export function SessionWizard({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-5">
         <OfflineQueueBanner
           isOnline={isOnline}
@@ -300,85 +300,85 @@ export function SessionWizard({
           currentStep={draft.step}
           onSelectStep={(step) => patchDraft({ step })}
         />
+      </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (isLastStep) {
-              void handleSubmit();
-            } else {
-              patchDraft({ step: Math.min(TOTAL_FORM_STEPS - 1, draft.step + 1) });
-            }
-          }}
-          className="space-y-5 rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-6"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--line)] pb-3">
-            <div>
-              <h2 className="text-xl font-extrabold">{activeStepDef.title}</h2>
-              <p className="mt-0.5 text-sm text-[var(--mute)]">{activeStepDef.hint}</p>
-            </div>
-            {storedDraft && (
-              <button
-                type="button"
-                onClick={handleResetDraft}
-                className="min-h-11 rounded-lg px-2 text-xs font-semibold text-[var(--mute)] underline"
-              >
-                Effacer le brouillon
-              </button>
-            )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (isLastStep) {
+            void handleSubmit();
+          } else {
+            patchDraft({ step: Math.min(TOTAL_FORM_STEPS - 1, draft.step + 1) });
+          }
+        }}
+        className="space-y-5 rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-6 lg:col-start-1"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--line)] pb-3">
+          <div>
+            <h2 className="text-xl font-extrabold">{activeStepDef.title}</h2>
+            <p className="mt-0.5 text-sm text-[var(--mute)]">{activeStepDef.hint}</p>
           </div>
-
-          {errors.length > 0 && (
-            <div
-              role="alert"
-              className="rounded-xl border border-[var(--coral)] bg-[var(--foam)] p-3.5 text-sm"
-            >
-              <p className="font-bold text-[var(--coral)]">
-                Veuillez corriger les éléments suivants :
-              </p>
-              <ul className="mt-1 list-disc pl-5">
-                {errors.map((err) => (
-                  <li key={`${err.field}-${err.message}`}>{err.message}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <StepBody draft={draft} spots={spots} onPatch={patchDraft} />
-
-          <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--background)] px-4 pt-4 pb-3 sm:static sm:mx-0 sm:px-0 sm:pb-0">
+          {storedDraft && (
             <button
               type="button"
-              disabled={draft.step === 0}
-              onClick={() => patchDraft({ step: Math.max(0, draft.step - 1) })}
-              className="min-h-12 rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold disabled:opacity-40"
+              onClick={handleResetDraft}
+              className="min-h-11 rounded-lg px-2 text-xs font-semibold text-[var(--mute)] underline"
             >
-              Précédent
+              Effacer le brouillon
             </button>
+          )}
+        </div>
 
-            {isLastStep ? (
-              <button
-                type="submit"
-                disabled={submitting}
-                className="min-h-12 flex-1 rounded-xl bg-[var(--coral)] px-5 py-2.5 text-base font-extrabold text-[var(--on-accent)] transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
-              >
-                {submitting ? 'Envoi en cours…' : 'Envoyer ma fiche'}
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="min-h-12 flex-1 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-base font-extrabold text-[var(--on-accent)] transition hover:opacity-90 sm:flex-none"
-              >
-                Suivant
-              </button>
-            )}
+        {errors.length > 0 && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[var(--coral)] bg-[var(--foam)] p-3.5 text-sm"
+          >
+            <p className="font-bold text-[var(--coral)]">
+              Veuillez corriger les éléments suivants :
+            </p>
+            <ul className="mt-1 list-disc pl-5">
+              {errors.map((err) => (
+                <li key={`${err.field}-${err.message}`}>{err.message}</li>
+              ))}
+            </ul>
           </div>
+        )}
 
-          <p className="text-center text-xs text-[var(--mute)]">
-            Brouillon enregistré sur cet appareil, même sans réseau.
-          </p>
-        </form>
-      </div>
+        <StepBody draft={draft} spots={spots} onPatch={patchDraft} />
+
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--background)] px-4 pt-4 pb-3 sm:static sm:mx-0 sm:px-0 sm:pb-0">
+          <button
+            type="button"
+            disabled={draft.step === 0}
+            onClick={() => patchDraft({ step: Math.max(0, draft.step - 1) })}
+            className="min-h-12 rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold disabled:opacity-40"
+          >
+            Précédent
+          </button>
+
+          {isLastStep ? (
+            <button
+              type="submit"
+              disabled={submitting}
+              className="min-h-12 flex-1 rounded-xl bg-[var(--coral)] px-5 py-2.5 text-base font-extrabold text-[var(--on-accent)] transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
+            >
+              {submitting ? 'Envoi en cours…' : 'Envoyer ma fiche'}
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="min-h-12 flex-1 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-base font-extrabold text-[var(--on-accent)] transition hover:opacity-90 sm:flex-none"
+            >
+              Suivant
+            </button>
+          )}
+        </div>
+
+        <p className="text-center text-xs text-[var(--mute)]">
+          Brouillon enregistré sur cet appareil, même sans réseau.
+        </p>
+      </form>
 
       <DraftSummary draft={draft} spots={spots} />
     </div>
