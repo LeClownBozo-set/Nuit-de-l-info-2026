@@ -1,3 +1,4 @@
+import { Icon } from '@/components/icons';
 import { degreesToCardinal, formatFrenchHour, type SurfScore, type TideStatus } from '@/lib/conditions';
 import type { Conditions } from '@/lib/types';
 import { DirectionArrow, formatDecimalFr } from './SpotBadges';
@@ -34,7 +35,10 @@ export function SpotConditionsGrid({ conditions, surfScore, tideStatus }: Readon
       </h2>
       <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-4">
-          <dt className="text-xs font-bold uppercase tracking-wide text-[var(--mute)]">Houle</dt>
+          <dt className="flex items-center gap-1.5 text-sm text-[var(--mute)]">
+            <Icon name="waves" size={18} className="text-[var(--sea)]" />
+            Houle
+          </dt>
           <dd className="mt-1 font-display text-2xl font-extrabold">
             {formatDecimalFr(conditions.waveHeightM)} m
           </dd>
@@ -48,7 +52,10 @@ export function SpotConditionsGrid({ conditions, surfScore, tideStatus }: Readon
         </div>
 
         <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-4">
-          <dt className="text-xs font-bold uppercase tracking-wide text-[var(--mute)]">Vent</dt>
+          <dt className="flex items-center gap-1.5 text-sm text-[var(--mute)]">
+            <Icon name="wind" size={18} className="text-[var(--sea)]" />
+            Vent
+          </dt>
           <dd className="mt-1 font-display text-2xl font-extrabold">{conditions.windKmh} km/h</dd>
           <dd className="mt-1 text-sm font-semibold">{surfScore.windOrientationLabel}</dd>
           <dd className="mt-1 flex items-center gap-1.5 text-xs text-[var(--mute)]">
@@ -60,7 +67,10 @@ export function SpotConditionsGrid({ conditions, surfScore, tideStatus }: Readon
         </div>
 
         <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-4">
-          <dt className="text-xs font-bold uppercase tracking-wide text-[var(--mute)]">Marée</dt>
+          <dt className="flex items-center gap-1.5 text-sm text-[var(--mute)]">
+            <Icon name="tide" size={18} className="text-[var(--sea)]" />
+            Marée
+          </dt>
           <dd className="mt-1 font-display text-xl font-extrabold">{tideStatus.label}</dd>
           {conditions.tide ? (
             <>
@@ -77,7 +87,10 @@ export function SpotConditionsGrid({ conditions, surfScore, tideStatus }: Readon
         </div>
 
         <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-4">
-          <dt className="text-xs font-bold uppercase tracking-wide text-[var(--mute)]">Eau &amp; pluie 24 h</dt>
+          <dt className="flex items-center gap-1.5 text-sm text-[var(--mute)]">
+            <Icon name="thermometer" size={18} className="text-[var(--sea)]" />
+            Eau et pluie sur 24 h
+          </dt>
           <dd className="mt-1 font-display text-2xl font-extrabold">
             {conditions.seaTempC === undefined ? '— °C' : `${formatDecimalFr(conditions.seaTempC)} °C`}
           </dd>
