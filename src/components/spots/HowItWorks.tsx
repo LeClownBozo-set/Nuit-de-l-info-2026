@@ -5,7 +5,7 @@ const STEPS: { icon: IconName; title: string; text: string; href: string; link: 
   {
     icon: 'waves',
     title: 'Avant la session',
-    text: 'Houle, vent, marée et qualité de l’eau de chaque spot, au même endroit.',
+    text: 'Houle, vent, marée, fond et qualité de l’eau de chaque spot, au même endroit.',
     href: '#spots',
     link: 'Voir les spots',
   },
