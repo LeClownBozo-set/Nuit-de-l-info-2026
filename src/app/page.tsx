@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HowItWorks } from '@/components/spots/HowItWorks';
 import { ConditionsOrigin, formatDecimalFr } from '@/components/spots/SpotBadges';
 import { SpotsExplorer } from '@/components/spots/SpotsExplorer';
 import {
@@ -46,8 +47,10 @@ export default async function HomePage() {
         </Link>
       </div>
 
+      <HowItWorks />
+
       {featured && (
-        <div className="mt-6 border-l-4 border-[var(--sea)] py-1 pl-4 text-sm">
+        <div className="mt-8 border-l-4 border-[var(--sea)] py-1 pl-4 text-sm">
           <p>
             <span className="font-bold">Meilleur spot en ce moment :</span>{' '}
             <Link href={`/spots/${featured.spot.id}`} className="font-bold text-[var(--sea)] underline">
@@ -60,7 +63,16 @@ export default async function HomePage() {
         </div>
       )}
 
-      <SpotsExplorer overviews={overviews} mapGeometry={mapGeometry} />
+      <div id="spots" className="scroll-mt-4">
+        <SpotsExplorer overviews={overviews} mapGeometry={mapGeometry} />
+      </div>
+
+      <p className="mt-6 text-xs text-[var(--mute)]">
+        <strong className="text-[var(--foreground)]">Score sur 5</strong> : taille et période de la houle, force et
+        direction du vent. <strong className="text-[var(--foreground)]">Eau sur 100</strong> : calculée à partir des
+        fiches des 30 derniers jours (symptômes, déchets, produits, pluie). Il faut au moins 3 fiches pour noter un
+        spot.
+      </p>
     </section>
   );
 }

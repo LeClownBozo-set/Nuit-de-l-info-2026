@@ -1,3 +1,4 @@
+import { Icon } from '@/components/icons';
 import type { SurfScore, WaterQualityBadge, WaterQualityTone } from '@/lib/conditions';
 
 const SCORE_LEVELS = [1, 2, 3, 4, 5] as const;
@@ -66,7 +67,7 @@ export function WaterQualityPill({
     <span
       className={`inline-flex items-center gap-1.5 text-xs font-semibold ${WATER_TONE_CLASSES[badge.tone]}`}
     >
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current" />
+      <Icon name="drop" size={15} />
       <span>{score === null ? `Eau : ${text}` : `Eau ${score}/100 · ${text}`}</span>
     </span>
   );
