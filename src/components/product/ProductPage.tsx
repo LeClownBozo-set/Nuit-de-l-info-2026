@@ -22,18 +22,9 @@ const ORIGIN_LABELS = {
 function ProductHeader({ product, profile, reason, indicators, spotContext }: Readonly<ProductPageProps>) {
   const image = product.variants.find((v) => v.image)?.image;
   return (
-    <header className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,2fr)_3fr]">
-      {image ? (
-        <ProductImage src={image} alt={product.name} sizes="(min-width: 768px) 40vw, 100vw" preload />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex aspect-square items-center justify-center rounded-lg bg-[var(--foam)] p-6 text-center break-words font-display text-3xl font-extrabold text-[var(--sea)] max-md:aspect-[3/1]"
-        >
-          {product.nature}
-        </div>
-      )}
-      <div>
+    <header className={`grid grid-cols-1 gap-6 ${image ? 'md:grid-cols-[minmax(0,2fr)_3fr]' : ''}`}>
+      {image && <ProductImage src={image} alt={product.name} sizes="(min-width: 768px) 40vw, 100vw" preload />}
+      <div className={image ? '' : 'max-w-3xl'}>
         <p className="flex flex-wrap gap-2 text-xs font-semibold">
           <span className="rounded-full border border-[var(--line)] px-2 py-1">{ORIGIN_LABELS[product.origin]}</span>
           <span className="rounded-full bg-[var(--sea)] px-2 py-1 text-white">{profile.name}</span>

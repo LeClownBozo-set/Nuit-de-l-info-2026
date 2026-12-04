@@ -95,7 +95,7 @@ export function ReviewsPanel({ productId, usages, initial }: Readonly<ReviewsPan
       </form>
 
       <div aria-live="polite" className="grid gap-3 rounded-lg border border-[var(--line)] p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mute)]">{SOURCE_LABELS[digest.source]}</p>
+        <p className="text-xs text-[var(--mute)]">{SOURCE_LABELS[digest.source]}</p>
         <p>{digest.summary}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <PointList title="Points forts" points={digest.pros} />

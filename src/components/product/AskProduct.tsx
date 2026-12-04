@@ -48,9 +48,7 @@ export function AskProduct({ productId, example }: Readonly<{ productId: string;
       <div aria-live="polite">
         {result && (
           <div className="grid gap-2 rounded-lg border border-[var(--line)] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mute)]">
-              {SOURCE_LABELS[result.source]}
-            </p>
+            <p className="text-xs text-[var(--mute)]">{SOURCE_LABELS[result.source]}</p>
             <p className="whitespace-pre-line">{result.answer}</p>
             {result.excerpts.length > 0 && (
               <ul className="grid gap-1 border-l-4 border-[var(--line)] pl-3 text-sm text-[var(--mute)]">

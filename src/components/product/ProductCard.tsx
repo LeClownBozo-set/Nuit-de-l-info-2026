@@ -17,12 +17,12 @@ export function ProductCard({ product, href }: Readonly<{ product: CatalogProduc
       ) : (
         <span
           aria-hidden="true"
-          className="flex aspect-square items-center justify-center rounded-lg bg-[var(--foam)] p-4 text-center font-display text-2xl font-extrabold text-[var(--sea)]"
+          className="flex aspect-square items-center justify-center rounded-lg bg-[var(--foam)] p-4 text-center text-sm text-[var(--mute)]"
         >
           {product.nature}
         </span>
       )}
-      <span className="text-xs font-semibold uppercase tracking-wide text-[var(--mute)]">{profile.name}</span>
+      <span className="text-xs text-[var(--mute)]">{profile.name}</span>
       <span className="font-display text-lg font-extrabold">{product.name}</span>
       <span className="mt-auto text-sm">{priceLabel(product)}</span>
     </Link>
