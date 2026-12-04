@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PageHeader } from '@/components/PageHeader';
 import { TrustPanel } from '@/components/trust/TrustPanel';
 import { getSpot } from '@/lib/data';
 
@@ -16,22 +17,11 @@ export default async function SpotQualityPage({ params }: PageProps<'/dashboard/
   const spot = await getSpot(spotId);
   if (!spot) notFound();
   return (
-    <div className="space-y-4">
-      <nav aria-label="Fil d'Ariane" className="text-sm">
-        <Link href="/dashboard" className="text-[var(--sea)] underline">
-          Données Surfrider
-        </Link>{' '}
-        › {spot.name}
-      </nav>
-      <header>
-        <h1 className="text-3xl font-extrabold">
-          {spot.name}, {spot.city}
-        </h1>
-        <p className="mt-1 max-w-3xl text-[var(--mute)]">
-          Peut-on faire confiance à ce score ? Toutes les fiches utilisées, la règle de calcul et la météo sont visibles
-          ci-dessous. Rejouez une anomalie pour voir comment le score réagit, puis consignez votre décision.
-        </p>
-      </header>
+    <div className="reveal-children space-y-8">
+      <PageHeader back={{ href: '/dashboard', label: 'Données' }} kicker={`${spot.city} · preuve du score`} title={spot.name}>
+        Peut-on faire confiance à ce score ? Les fiches utilisées, la règle de calcul et la météo sont toutes
+        ci-dessous. Rejouez une anomalie pour voir comment le score réagit, puis consignez votre décision.
+      </PageHeader>
       <TrustPanel spotId={spot.id} open />
       <p className="text-sm">
         <Link href={`/spots/${spot.id}`} className="text-[var(--sea)] underline">

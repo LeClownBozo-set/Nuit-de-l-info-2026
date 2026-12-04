@@ -88,14 +88,14 @@ export function ReviewsPanel({ productId, usages, initial }: Readonly<ReviewsPan
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-md bg-[var(--sea)] px-4 font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="min-h-11 rounded-md bg-[var(--sea)] px-4 font-semibold text-[var(--on-accent)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {pending ? 'Analyse en cours…' : 'Trier et résumer pour moi'}
         </button>
       </form>
 
       <div aria-live="polite" className="grid gap-3 rounded-lg border border-[var(--line)] p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mute)]">{SOURCE_LABELS[digest.source]}</p>
+        <p className="text-xs text-[var(--mute)]">{SOURCE_LABELS[digest.source]}</p>
         <p>{digest.summary}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <PointList title="Points forts" points={digest.pros} />

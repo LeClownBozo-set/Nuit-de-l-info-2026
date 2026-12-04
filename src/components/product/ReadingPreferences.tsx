@@ -36,7 +36,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 const BUTTON =
-  'min-h-11 rounded-md border border-[var(--line)] px-3 text-sm font-semibold aria-pressed:bg-[var(--sea)] aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2';
+  'min-h-11 rounded-md border border-[var(--line)] px-3 text-sm font-semibold aria-pressed:bg-[var(--sea)] aria-pressed:text-[var(--on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2';
 
 export function ReadingPreferences({ children }: Readonly<{ children: ReactNode }>) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => null);

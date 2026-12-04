@@ -1,8 +1,8 @@
 # Line-up : suivre l'activité des surfeurs et leur exposition au milieu
 
-Projet de l'équipe **Nuit du Goon** pour la Nuit de l'Info 2026, sujet n°3 porté par **Surfrider Foundation Europe**.
+Projet de l'équipe **Epi&CoAuthoredByClodeOpus5.5** pour la Nuit de l'Info 2026, sujet n°3 porté par **Surfrider Foundation Europe**.
 
-Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, vent, qualité de l'eau) et **après** (débrief en 30 secondes à la place de la fiche papier). Les données sont agrégées et exportables pour appuyer le plaidoyer de Surfrider en faveur d'une surveillance des eaux toute l'année.
+Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, vent, qualité de l'eau) et **après** (une fiche de session de 30 secondes à la place de la fiche papier). Les données sont agrégées et exportables pour appuyer le plaidoyer de Surfrider en faveur d'une surveillance des eaux toute l'année.
 
 **Démo en ligne : https://nuitdelinfo-2026.vercel.app**
 
@@ -10,21 +10,22 @@ Line-up accompagne les surfeur·euse·s **avant** leur session (houle, marée, v
 
 ## Avancement
 
-État au vendredi 4 décembre, 00h50 : fonctionnalités des 8 rôles intégrées sur `main` (pré-session, post-session, suivi qualité et serveur MCP), 409 tests, 71,6 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
+État au vendredi 4 décembre, 03h15 : fonctionnalités des 8 rôles intégrées sur `main`, interface « bulletin de surf » sur toutes les pages, 425 tests, 71,3 % des lignes couvertes, CI verte, déploiement automatique sur Vercel à chaque push sur `main`.
 
 | Partie | État | Où |
 |---|---|---|
 | Socle, contrat de données, couche de données (mémoire ou Postgres) | **en place** | `src/lib/data`, `src/lib/types.ts` |
-| Accueil : carte atlantique et score « ça rentre » | **en place** | `/` |
+| Interface « bulletin de surf » : tableau des spots à cases colorées, bandeaux d'eau profonde, en-tête commun | **en place** | `src/app/globals.css`, `src/components/PageHeader.tsx`, `src/components/ocean.tsx` |
+| Accueil : bulletin des spots, carte atlantique et score « ça rentre » | **en place** | `/` |
 | Page spot : conditions Open-Meteo, marée, webcam et raccords | **en place** | `/spots/[id]` |
-| Débrief en 30 secondes, historique et validation Zod partagée | **en place** | `/session/new`, `/session/history`, `/api/sessions` |
+| Fiche de session en 4 étapes avec résumé en direct, historique et validation Zod partagée | **en place** | `/session/new`, `/session/history`, `/api/sessions` |
 | Tableau de bord Surfrider, classement qualité et export CSV/JSON | **en place** | `/dashboard`, `/dashboard/qualite/[spotId]`, `/api/export` |
 | Score d'eau vérifiable et simulateur d'anomalies (BGH) | **en place**, affiché sur la page spot | `<TrustPanel spotId />` |
-| Cotes des spots, croupier IA, collection de cartes (CGI) | **en place**, cotes affichées sur la page spot | `/collection`, `<SpotOdds spotId />` |
+| Cotes des spots, croupier IA, cartes à collectionner avec effet 3D (CGI) | **en place**, cotes affichées sur la page spot | `/collection`, `<SpotOdds spotId />` |
 | Fiche produit caméléon (Decathlon) | **en place**, liée sur la page spot | `/equipement`, `<SpotGearLink spotId />` |
 | Skill d'éco-conception (Salvia) | **en place** | `/greenskill-analyser` |
 | Serveur MCP (Cyberg) | **en place** : Streamable HTTP, 5 outils, confirmation en 2 temps | `/api/mcp` |
-| Usine logicielle (Toyota) | **en cours** : CI, hook pre-push et déploiement en place ; SonarCloud et protection de `main` à faire | `.github/workflows` |
+| Usine logicielle (Toyota) | **en place** : CI, hook pre-push, déploiement, workflow TPS Challenge (SonarCloud) sur `main`, `main` protégée (revue et contrôles obligatoires) | `.github/workflows` |
 
 En production, l'IA tourne sur son repli tant que `GEMINI_API_KEY` n'est pas défini sur Vercel (`/api/health` renvoie `"ai":"fallback"`).
 
@@ -46,11 +47,11 @@ Le surfeur choisit son spot et retrouve au même endroit ce qu'il consulte déj�
 
 ### Après la session
 
-Un débrief en 30 secondes remplace la fiche papier : spot, horaires, pratique, fréquentation, produits utilisés, déchets visibles, symptômes éventuels. Chaque fiche rapporte des jetons.
+Une fiche de 30 secondes remplace la fiche papier : spot, horaires, pratique, fréquentation, produits utilisés, déchets visibles, symptômes éventuels. La fiche en cours s'affiche à côté du formulaire, telle qu'elle partira chez Surfrider. Chaque fiche rapporte des jetons.
 
-- Formulaire de débrief en 4 étapes avec file hors-ligne et historique : **en place** (`/session/new`, `/session/history`, `/api/sessions`)
+- Fiche en 4 étapes avec file hors-ligne et historique : **en place** (`/session/new`, `/session/history`, `/api/sessions`)
 - Schéma de validation partagé entre le formulaire et le MCP : **en place** (`src/lib/validation/session.ts`)
-- Barème de jetons par fiche (`awardTokens`) : **en place**, appelé à l'envoi du débrief
+- Barème de jetons par fiche (`awardTokens`) : **en place**, appelé à l'envoi de la fiche
 
 ### Pour Surfrider
 
@@ -60,18 +61,32 @@ Un tableau de bord agrège les fiches par spot et exporte les données en CSV ou
 - Tableau de bord `/dashboard` : **en place**. Filtres partageables par URL, heures d'exposition, part des sessions hors saison officielle, symptômes par mois, produits et déchets.
 - Export `/api/export?format=csv|json` : **en place**. Envoyé en flux, avec les colonnes de la fiche papier, le waterman pseudonymisé et les formules neutralisées pour les tableurs.
 
+## Interface
+
+Line-up se lit comme un bulletin de surf imprimé, posé sur la plage.
+
+- **Le bulletin** : sur l'accueil, une ligne par spot et des cases colorées façon tableau de prévisions. Score, houle et période vont du bleu pâle (faible) au bleu profond (fort) ; vent et qualité de l'eau passent du vert (favorable) au rouge (défavorable). Une légende est affichée sous le tableau, la logique est dans `src/lib/conditions/board.ts`.
+- **L'eau et la plage** : chaque page s'ouvre sur un bandeau d'eau profonde qui se termine par des vagues animées, puis le contenu sur fond sable ; le pied de page repart dans l'eau. Les vagues reprennent [Simple CSS Waves](https://codepen.io/goodkatz/pen/LYPGxQz) (Goodkatz, licence MIT).
+- **Typographie** : Archivo condensé pour les titres, IBM Plex Sans pour le texte, IBM Plex Mono pour toutes les mesures, comme sur un relevé.
+- **Lisibilité** : pictogrammes dessinés pour l'appli (pas d'emoji dans l'interface), parcours en trois temps et légende des scores sur l'accueil, fiche de session avec résumé en direct et boutons fixés en bas sur mobile.
+- **Collection** : de vraies cartes à collectionner, cadre selon la rareté, illustration par catégorie, dos Line-up, inclinaison 3D et reflet holographique au survol.
+- **Mouvement** : les sections apparaissent au défilement et l'en-tête reste visible, en CSS seul (`animation-timeline`).
+- **Accessibilité** : contrastes AA vérifiés en clair comme en sombre, navigation au clavier, page en cours annoncée, toutes les animations coupées quand le système demande moins de mouvement.
+
+Une sauvegarde de la version précédente de l'interface existe sur la branche locale `backup/interface-sobre`.
+
 ## Captures
 
-Emplacements prévus, à remplir avec des captures de la version déployée :
+Version actuelle, en mode clair :
 
 | Écran | Capture |
 |---|---|
-| Accueil : choix du spot | _à venir_ |
-| Page spot : conditions et qualité de l'eau | _à venir_ |
-| Débrief en 30 secondes | _à venir_ |
-| Tableau de bord Surfrider | _à venir_ |
-| Collection (casino) | _à venir_ |
-| Fiche équipement caméléon | _à venir_ |
+| Accueil : bulletin des spots | ![Accueil](docs/captures/accueil.png) |
+| Page spot : conditions et qualité de l'eau | ![Page spot](docs/captures/spot.png) |
+| Fiche de session | ![Fiche de session](docs/captures/fiche.png) |
+| Tableau de bord Surfrider | ![Données](docs/captures/donnees.png) |
+| Collection (casino) | ![Collection](docs/captures/collection.png) |
+| Fiche équipement caméléon | ![Équipement](docs/captures/equipement.png) |
 
 ## Démarrage rapide
 
@@ -209,7 +224,7 @@ Brief du rôle : [docs/prompts/07-greenskill-et-qualite-du-code.md](docs/prompts
 
 ### CGI « All in sur l'expérience utilisateur » : casino et IA
 
-Chaque spot affiche ses cotes du jour, commentées par un croupier IA qui peut bluffer ; chaque fiche rapporte des jetons, qui débloquent des cartes à collectionner ; la page 404 devient « Rien ne va plus ». État : **en place** pour la collection, les jetons, la roulette et la page 404 ; les cotes `<SpotOdds spotId />` restent à afficher sur la page spot.
+Chaque spot affiche ses cotes du jour, commentées par un croupier IA qui peut bluffer ; chaque fiche rapporte des jetons, qui ouvrent des paquets de cartes à collectionner (faits sourcés sur les spots, la faune et la pollution, probabilités affichées avant chaque tirage, aucun argent réel). Les cartes ont un cadre selon la rareté, une illustration par catégorie et une inclinaison 3D au survol. État : **en place** pour les cotes sur la page spot, la collection, les jetons et la roulette.
 
 Brief du rôle : [docs/prompts/06-casino-spot-odds-et-cartes.md](docs/prompts/06-casino-spot-odds-et-cartes.md).
 

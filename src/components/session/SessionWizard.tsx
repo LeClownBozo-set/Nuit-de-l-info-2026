@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Icon, type IconName } from '@/components/icons';
 import { awardTokens } from '@/lib/casino/tokens';
 import { notifyCasinoChange } from '@/lib/casino/useCasinoStore';
 import type { Spot } from '@/lib/types';
@@ -17,6 +17,7 @@ import {
 } from '@/lib/validation/session';
 import { stepForErrorField, submitSessionToApi } from '@/lib/validation/submit';
 import { FORM_STEPS } from './constants';
+import { DraftSummary } from './DraftSummary';
 import { OfflineQueueBanner } from './OfflineQueueBanner';
 import { SessionRecap, type SubmittedSessionSummary } from './SessionRecap';
 import { SessionStepBasics } from './SessionStepBasics';
@@ -46,10 +47,23 @@ interface StepProgressBarProps {
   onSelectStep: (step: number) => void;
 }
 
+/** Un pictogramme par étape : durée, monde à l'eau, produits, milieu. */
+const STEP_ICONS: readonly IconName[] = ['clock', 'people', 'drop', 'waves'];
+
+function stepCircleClass(isCurrent: boolean, isDone: boolean): string {
+  if (isCurrent) return 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]';
+  if (isDone) return 'border-[var(--ok)] bg-[var(--background)] text-[var(--ok)]';
+  return 'border-[var(--line)] bg-[var(--background)] text-[var(--mute)]';
+}
+
 function StepProgressBar({ currentStep, onSelectStep }: Readonly<StepProgressBarProps>) {
+  const progress = (currentStep / (FORM_STEPS.length - 1)) * 100;
   return (
-    <nav aria-label="Étapes du débrief">
-      <ol className="grid grid-cols-4 gap-2">
+    <nav aria-label="Étapes de la fiche" className="relative">
+      <div aria-hidden="true" className="absolute top-5 right-[12.5%] left-[12.5%] h-0.5 bg-[var(--line)]">
+        <div className="h-0.5 bg-[var(--ok)] transition-all" style={{ width: `${progress}%` }} />
+      </div>
+      <ol className="relative grid grid-cols-4">
         {FORM_STEPS.map((item, index) => {
           const isCurrent = index === currentStep;
           const isDone = index < currentStep;
@@ -59,15 +73,14 @@ function StepProgressBar({ currentStep, onSelectStep }: Readonly<StepProgressBar
                 type="button"
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => onSelectStep(index)}
-                className={`min-h-11 w-full rounded-xl border px-2 py-2 text-xs font-bold transition sm:text-sm ${
-                  isCurrent
-                    ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
-                    : isDone
-                      ? 'border-[var(--ok)] bg-[var(--foam)] text-[var(--ok)]'
-                      : 'border-[var(--line)] bg-[var(--background)] text-[var(--mute)] hover:border-[var(--sea)]'
-                }`}
+                className="group flex min-h-11 w-full flex-col items-center gap-1.5 text-xs font-semibold sm:text-sm"
               >
-                {item.shortLabel}
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border-2 transition group-hover:border-[var(--sea)] ${stepCircleClass(isCurrent, isDone)}`}
+                >
+                  <Icon name={STEP_ICONS[index]} size={20} />
+                </span>
+                <span className={isCurrent ? 'text-[var(--foreground)]' : 'text-[var(--mute)]'}>{item.shortLabel}</span>
               </button>
             </li>
           );
@@ -258,49 +271,36 @@ export function SessionWizard({
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-            Fiche post-session Surfrider
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Débrief en 30 secondes</h1>
-        </div>
-        <Link
-          href="/session/history"
-          className="inline-flex min-h-11 items-center rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-bold hover:border-[var(--sea)]"
-        >
-          Mes sessions
-        </Link>
+    <div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-5">
+        <OfflineQueueBanner
+          isOnline={isOnline}
+          pendingCount={pendingQueue.length}
+          syncing={syncing}
+          syncMessage={syncMessage}
+          onSyncNow={() => void flushPendingQueue()}
+        />
+
+        {showSwitchSpotHint && querySpot && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--sea)] bg-[var(--foam)] p-3 text-sm">
+            <span>
+              Un brouillon est en cours. Voulez-vous sélectionner <strong>{querySpot.name}</strong> ?
+            </span>
+            <button
+              type="button"
+              onClick={() => patchDraft({ spotId: querySpot.id })}
+              className="min-h-11 rounded-lg bg-[var(--sea)] px-3 py-1.5 text-xs font-bold text-[var(--on-accent)]"
+            >
+              Passer sur {querySpot.name}
+            </button>
+          </div>
+        )}
+
+        <StepProgressBar
+          currentStep={draft.step}
+          onSelectStep={(step) => patchDraft({ step })}
+        />
       </div>
-
-      <OfflineQueueBanner
-        isOnline={isOnline}
-        pendingCount={pendingQueue.length}
-        syncing={syncing}
-        syncMessage={syncMessage}
-        onSyncNow={() => void flushPendingQueue()}
-      />
-
-      {showSwitchSpotHint && querySpot && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--sea)] bg-[var(--foam)] p-3 text-sm">
-          <span>
-            Un brouillon est en cours. Voulez-vous sélectionner <strong>{querySpot.name}</strong> ?
-          </span>
-          <button
-            type="button"
-            onClick={() => patchDraft({ spotId: querySpot.id })}
-            className="min-h-11 rounded-lg bg-[var(--sea)] px-3 py-1.5 text-xs font-bold text-white"
-          >
-            Passer sur {querySpot.name}
-          </button>
-        </div>
-      )}
-
-      <StepProgressBar
-        currentStep={draft.step}
-        onSelectStep={(step) => patchDraft({ step })}
-      />
 
       <form
         onSubmit={(e) => {
@@ -311,7 +311,7 @@ export function SessionWizard({
             patchDraft({ step: Math.min(TOTAL_FORM_STEPS - 1, draft.step + 1) });
           }
         }}
-        className="space-y-5 rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-6"
+        className="space-y-5 rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-6 lg:col-start-1"
       >
         <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--line)] pb-3">
           <div>
@@ -347,38 +347,40 @@ export function SessionWizard({
 
         <StepBody draft={draft} spots={spots} onPatch={patchDraft} />
 
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--background)] px-4 pt-4 pb-3 sm:static sm:mx-0 sm:px-0 sm:pb-0">
           <button
             type="button"
             disabled={draft.step === 0}
             onClick={() => patchDraft({ step: Math.max(0, draft.step - 1) })}
             className="min-h-12 rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold disabled:opacity-40"
           >
-            ← Précédent
+            Précédent
           </button>
 
           {isLastStep ? (
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-12 flex-1 rounded-xl bg-[var(--coral)] px-5 py-2.5 text-base font-extrabold text-white transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
+              className="min-h-12 flex-1 rounded-xl bg-[var(--coral)] px-5 py-2.5 text-base font-extrabold text-[var(--on-accent)] transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
             >
-              {submitting ? 'Envoi en cours…' : 'Envoyer mon débrief'}
+              {submitting ? 'Envoi en cours…' : 'Envoyer ma fiche'}
             </button>
           ) : (
             <button
               type="submit"
-              className="min-h-12 flex-1 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-base font-extrabold text-white transition hover:opacity-90 sm:flex-none"
+              className="min-h-12 flex-1 rounded-xl bg-[var(--sea)] px-5 py-2.5 text-base font-extrabold text-[var(--on-accent)] transition hover:opacity-90 sm:flex-none"
             >
-              Suivant →
+              Suivant
             </button>
           )}
         </div>
 
         <p className="text-center text-xs text-[var(--mute)]">
-          Brouillon sauvegardé automatiquement sur cet appareil (fonctionne hors réseau sur la plage).
+          Brouillon enregistré sur cet appareil, même sans réseau.
         </p>
       </form>
+
+      <DraftSummary draft={draft} spots={spots} />
     </div>
   );
 }

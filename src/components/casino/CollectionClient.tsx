@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import {
   BOOSTER_COST,
@@ -24,7 +23,6 @@ import { MAX_DAILY_TOKENS } from '@/lib/casino/tokens';
 import { notifyCasinoChange, setActiveWaterman, useCasinoState } from '@/lib/casino/useCasinoStore';
 import type { Spot } from '@/lib/types';
 import { CardItem } from './CardItem';
-import { SoundToggle } from './SoundToggle';
 import { SpotRoulette } from './SpotRoulette';
 
 interface CollectionClientProps {
@@ -124,35 +122,10 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
   });
 
   return (
-    <div className="space-y-8">
+    <div className="reveal-children space-y-8">
       {/* En-tête & Portefeuille */}
-      <section className="rounded-2xl border border-[var(--line)] bg-[var(--foam)] p-4 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-              Défi CGI « All in sur l’UX » · Sans argent réel
-            </p>
-            <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">
-              Collection, jetons &amp; roulette
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-[var(--mute)]">
-              Votre session est une mise, et vos données font gagner la maison Surfrider. Gagnez des
-              jetons en débrieffant vos sessions hors saison et collectionnez les 18 cartes sourcées.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <SoundToggle />
-            <Link
-              href="/session/new"
-              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--coral)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
-            >
-              Faites vos jeux · Débriefer
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <section aria-label="Mon portefeuille">
+        <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-4">
             <label className="block text-xs font-bold uppercase tracking-wide text-[var(--mute)]">
               Pseudo de waterman
@@ -171,7 +144,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               Solde disponible
             </p>
             <p className="mt-2 font-display text-3xl font-extrabold text-[var(--sea)]">
-              🪙 {wallet.tokens} jetons
+              {wallet.tokens} jetons
             </p>
             <p className="mt-1 text-xs text-[var(--mute)]">
               Plafond du jour : {earnedToday} / {MAX_DAILY_TOKENS} jetons
@@ -200,7 +173,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
           className="rounded-2xl border-2 border-[#c27d00] bg-[var(--background)] p-4 shadow-sm sm:p-5"
         >
           <p className="font-display text-xl font-extrabold text-[#b26a00] dark:text-[#f0a63a]">
-            🎰 JACKPOT SURFRIDER !
+            Série complète
           </p>
           <p className="mt-1 text-sm">
             {jackpotNotice ??
@@ -214,7 +187,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
       {/* Distributeur de Boosters + Probabilités affichées */}
       <section
         aria-labelledby="booster-heading"
-        className="rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-6"
+        className="border-t border-[var(--line)] pt-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -228,10 +201,10 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               <li className="rounded-full border border-[var(--line)] bg-[var(--foam)] px-3 py-1">
                 {`Commune : ${Math.round(RARITY_PROBABILITIES.commune * 100)} %`}
               </li>
-              <li className="rounded-full bg-[var(--sea)] px-3 py-1 text-white">
+              <li className="rounded-full bg-[var(--sea)] px-3 py-1 text-[var(--on-accent)]">
                 {`Rare : ${Math.round(RARITY_PROBABILITIES.rare * 100)} %`}
               </li>
-              <li className="rounded-full bg-[#b26a00] px-3 py-1 text-white">
+              <li className="rounded-full bg-[#b26a00] px-3 py-1 text-[var(--on-accent)]">
                 {`Légendaire : ${Math.round(RARITY_PROBABILITIES.legendaire * 100)} %`}
               </li>
             </ul>
@@ -242,7 +215,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               type="button"
               onClick={handleDrawBooster}
               disabled={wallet.tokens < BOOSTER_COST}
-              className="min-h-11 rounded-lg bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-[var(--sea)] px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Tirer un booster ({BOOSTER_COST} jetons)
             </button>
@@ -279,7 +252,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
                 Tout retourner
               </button>
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid max-w-4xl grid-cols-1 gap-6 min-[480px]:grid-cols-3">
               {boosterSlots.map((slot) => (
                 <CardItem
                   key={slot.slotKey}
@@ -287,6 +260,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
                   ownedCount={wallet.collection[slot.card.id] ?? 1}
                   flipped={slot.revealed}
                   boosterUnrevealed={!slot.revealed}
+                  inBooster
                   isNew={slot.isNew}
                   onFlip={() => handleRevealSlot(slot.slotKey)}
                 />
@@ -316,7 +290,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
                 key={cat.category}
                 className={`rounded-full border px-3 py-1 font-semibold ${
                   cat.complete
-                    ? 'border-[var(--ok)] bg-[var(--ok)] text-white'
+                    ? 'border-[var(--ok)] bg-[var(--ok)] text-[var(--on-accent)]'
                     : 'border-[var(--line)] bg-[var(--foam)]'
                 }`}
               >
@@ -334,7 +308,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
             onClick={() => setCategoryFilter('all')}
             className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${
               categoryFilter === 'all'
-                ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                 : 'border-[var(--line)] bg-[var(--background)]'
             }`}
           >
@@ -348,7 +322,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
               onClick={() => setCategoryFilter(cat)}
               className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${
                 categoryFilter === cat
-                  ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                  ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                   : 'border-[var(--line)] bg-[var(--background)]'
               }`}
             >
@@ -387,7 +361,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
           ))}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="reveal-children grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {filteredCards.map((card) => {
             const count = wallet.collection[card.id] ?? 0;
             return (
@@ -406,7 +380,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
       {/* Historique des jetons */}
       <section
         aria-labelledby="tx-heading"
-        className="rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-6"
+        className="border-t border-[var(--line)] pt-6"
       >
         <h2 id="tx-heading" className="text-lg font-extrabold">
           Derniers mouvements de jetons ({wallet.waterman})

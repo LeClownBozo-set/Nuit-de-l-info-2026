@@ -164,18 +164,18 @@ describe('récapitulatif post-envoi, historique et pages serveur', () => {
         serverNowIso="2026-12-03T12:00:00.000Z"
       />,
     );
-    expect(wizardHtml).toContain('Débrief en 30 secondes');
+    expect(wizardHtml).toContain('Spot, pratique et durée');
     expect(wizardHtml).toContain('1. Session');
 
     const historyHtml = renderToStaticMarkup(<SessionHistoryClient spots={MOCK_SPOTS} />);
-    expect(historyHtml).toContain('Mes sessions');
+    expect(historyHtml).toContain('Nom du waterman');
     expect(historyHtml).toContain('Maïa');
 
     const newPageEl = await NewSessionPage({
       params: Promise.resolve({}),
       searchParams: Promise.resolve({ spot: 'hossegor-la-graviere' }),
     });
-    expect(renderToStaticMarkup(newPageEl)).toContain('Débrief en 30 secondes');
+    expect(renderToStaticMarkup(newPageEl)).toContain('Fiche de session');
 
     const historyPageEl = await HistoryPage();
     expect(renderToStaticMarkup(historyPageEl)).toContain('Mes sessions');

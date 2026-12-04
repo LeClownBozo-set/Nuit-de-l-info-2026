@@ -68,13 +68,16 @@ export function classifyWindOrientation(
   return { orientation: 'cross', label: WIND_LABELS.cross };
 }
 
+/** Hauteur en mètres à la française : 1,6 et non 1.6. */
+const metres = (value: number) => value.toFixed(1).replace('.', ',');
+
 function scoreWaveHeight(heightM: number): { points: number; note: string } {
-  if (heightM < 0.3) return { points: 0, note: `Houle quasi plate (${heightM.toFixed(1)} m)` };
-  if (heightM < 0.6) return { points: 0.8, note: `Petite houle (${heightM.toFixed(1)} m)` };
-  if (heightM < 1.0) return { points: 1.5, note: `Houle modérée (${heightM.toFixed(1)} m)` };
-  if (heightM <= 2.2) return { points: 2.2, note: `Belle taille de houle (${heightM.toFixed(1)} m)` };
-  if (heightM <= 3.0) return { points: 1.8, note: `Grosse houle (${heightM.toFixed(1)} m)` };
-  return { points: 1.0, note: `Houle massive réservée aux experts (${heightM.toFixed(1)} m)` };
+  if (heightM < 0.3) return { points: 0, note: `Houle quasi plate (${metres(heightM)} m)` };
+  if (heightM < 0.6) return { points: 0.8, note: `Petite houle (${metres(heightM)} m)` };
+  if (heightM < 1.0) return { points: 1.5, note: `Houle modérée (${metres(heightM)} m)` };
+  if (heightM <= 2.2) return { points: 2.2, note: `Belle taille de houle (${metres(heightM)} m)` };
+  if (heightM <= 3.0) return { points: 1.8, note: `Grosse houle (${metres(heightM)} m)` };
+  return { points: 1.0, note: `Houle massive réservée aux experts (${metres(heightM)} m)` };
 }
 
 function scoreWavePeriod(periodS: number): { points: number; note: string } {
@@ -100,8 +103,9 @@ function scoreWind(windKmh: number, orientation: WindOrientation): { points: num
   return { points, note: `Vent onshore (${windKmh} km/h)` };
 }
 
+/** Arrondi à l'inférieur : 5/5 est réservé aux conditions qui cochent toutes les cases. */
 function clampSurfScore(value: number): SurfScore['score'] {
-  const rounded = Math.round(value);
+  const rounded = Math.floor(value + 1e-9);
   if (rounded <= 0) return 0;
   if (rounded >= 5) return 5;
   return rounded as SurfScore['score'];

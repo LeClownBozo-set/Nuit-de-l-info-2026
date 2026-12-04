@@ -37,7 +37,7 @@ export function StackedMonthsChart({ data, series }: Readonly<StackedMonthsProps
           formatter={(value) => <span style={{ color: 'var(--foreground)' }}>{value}</span>}
         />
         {series.map((s) => (
-          <Bar key={s.key} dataKey={s.key} name={s.label} stackId="a" fill={s.color} stroke="var(--background)" strokeWidth={1} maxBarSize={36} />
+          <Bar key={s.key} dataKey={s.key} name={s.label} stackId="a" isAnimationActive={false} fill={s.color} stroke="var(--background)" strokeWidth={1} maxBarSize={36} />
         ))}
       </BarChart>
     </ResponsiveContainer>
@@ -57,7 +57,7 @@ export function RankedBarsChart({ data, unit }: Readonly<RankedBarsProps>) {
         <XAxis type="number" hide allowDecimals={false} />
         <YAxis type="category" dataKey="label" width={140} tick={AXIS} tickLine={false} axisLine={false} />
         <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'var(--foam)' }} formatter={(v) => [`${String(v)} ${unit}`, '']} />
-        <Bar dataKey="value" fill="var(--chart-1)" radius={[0, 4, 4, 0]} maxBarSize={22} label={{ position: 'right', fontSize: 12, fill: 'var(--foreground)' }} />
+        <Bar dataKey="value" isAnimationActive={false} fill="var(--chart-1)" radius={[0, 4, 4, 0]} maxBarSize={22} label={{ position: 'right', fontSize: 12, fill: 'var(--foreground)' }} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -45,7 +45,7 @@ function VariantRow({ variant, highlight }: Readonly<{ variant: ProductVariant; 
           />
         )}
         {variant.label}
-        {highlight && <span className="rounded-full bg-[var(--sea)] px-2 py-0.5 text-xs text-white">{highlight}</span>}
+        {highlight && <span className="rounded-full bg-[var(--sea)] px-2 py-0.5 text-xs text-[var(--on-accent)]">{highlight}</span>}
       </p>
       <ul className="mt-2 flex flex-wrap gap-2 text-sm">
         {variant.sizes.map((size) => (

@@ -1,6 +1,6 @@
 # Contribuer à Line-up
 
-Équipe « Nuit du Goon », Nuit de l'Info 2026. Lisez d'abord [AGENTS.md](AGENTS.md) : stack, contrat de données et carte des périmètres.
+Équipe « Epi&CoAuthoredByClodeOpus5.5 », Nuit de l'Info 2026. Lisez d'abord [AGENTS.md](AGENTS.md) : stack, contrat de données et carte des périmètres.
 
 ## Démarrer
 

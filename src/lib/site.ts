@@ -4,7 +4,7 @@ export const SITE_NAME = 'Line-up';
 export const SITE_DESCRIPTION =
   "Line-up accompagne les surfeur·euse·s avant et après chaque session, et remonte des données utiles à Surfrider Foundation Europe pour une surveillance des eaux toute l'année.";
 export const PRODUCTION_URL = 'https://nuitdelinfo-2026.vercel.app';
-export const THEME_COLOR = '#0047ab';
+export const THEME_COLOR = '#0d5b77';
 
 type Env = Record<string, string | undefined>;
 

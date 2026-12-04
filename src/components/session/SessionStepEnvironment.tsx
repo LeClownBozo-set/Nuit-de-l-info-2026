@@ -10,7 +10,6 @@ import {
 } from '@/lib/types';
 import { toggleArrayItem, updateWasteCount } from '@/lib/validation/draft';
 import { MAX_NOTES_LENGTH, MAX_WASTE_COUNT } from '@/lib/validation/session';
-import { SYMPTOM_ICONS, WASTE_ICONS } from './constants';
 
 interface WasteChipRowProps {
   type: WasteType;
@@ -36,10 +35,7 @@ function WasteChipRow({ type, count, onSetCount }: Readonly<WasteChipRowProps>) 
         onClick={() => onSetCount(active ? count + 1 : 1)}
         className="flex min-h-11 flex-1 items-center gap-2 text-left text-sm font-bold"
       >
-        <span aria-hidden="true" className="text-lg">
-          {WASTE_ICONS[type]}
-        </span>
-        <span>{label}</span>
+        {label}
       </button>
 
       {active ? (
@@ -60,7 +56,7 @@ function WasteChipRow({ type, count, onSetCount }: Readonly<WasteChipRowProps>) 
             aria-label={`Ajouter un déchet ${label}`}
             disabled={count >= MAX_WASTE_COUNT}
             onClick={() => onSetCount(count + 1)}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-[var(--coral)] text-lg font-extrabold text-white disabled:opacity-40"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-[var(--coral)] text-lg font-extrabold text-[var(--on-accent)] disabled:opacity-40"
           >
             +
           </button>
@@ -139,7 +135,7 @@ export function SessionStepEnvironment({
             onClick={() => onSymptomsChange([])}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition ${
               noSymptoms
-                ? 'border-[var(--ok)] bg-[var(--ok)] text-white'
+                ? 'border-[var(--ok)] bg-[var(--ok)] text-[var(--on-accent)]'
                 : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--ok)]'
             }`}
           >
@@ -157,12 +153,11 @@ export function SessionStepEnvironment({
                 onClick={() => onSymptomsChange(toggleArrayItem(symptoms, symptom))}
                 className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition ${
                   selected
-                    ? 'border-[var(--coral)] bg-[var(--coral)] text-white'
+                    ? 'border-[var(--coral)] bg-[var(--coral)] text-[var(--on-accent)]'
                     : 'border-[var(--line)] bg-[var(--background)] hover:border-[var(--coral)]'
                 }`}
               >
-                <span aria-hidden="true">{SYMPTOM_ICONS[symptom]}</span>
-                <span>{SYMPTOM_LABELS[symptom]}</span>
+                {SYMPTOM_LABELS[symptom]}
               </button>
             );
           })}

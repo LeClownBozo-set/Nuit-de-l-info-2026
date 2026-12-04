@@ -102,7 +102,7 @@ function TopSpotsSection({ topSpots }: Readonly<{ topSpots: readonly SpotFrequen
                     href={`/session/new?spot=${encodeURIComponent(spot.spotId)}`}
                     className="font-bold text-[var(--sea)] hover:underline"
                   >
-                    Débriefer
+                    Remplir une fiche
                   </Link>
                 </div>
               </div>
@@ -148,7 +148,7 @@ function HistoryResults({
           Renseignez votre pseudo waterman pour afficher votre historique
         </p>
         <p className="mt-1 text-sm text-[var(--mute)]">
-          Saisissez le nom utilisé lors de vos débriefs ou essayez un profil de démo ci-dessus.
+          Saisissez le prénom utilisé dans vos fiches ou essayez un profil de démo ci-dessus.
         </p>
       </div>
     );
@@ -190,7 +190,7 @@ function HistoryResults({
             </p>
             <Link
               href="/session/new"
-              className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[var(--sea)] px-4 py-2 text-sm font-bold text-white"
+              className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[var(--sea)] px-4 py-2 text-sm font-bold text-[var(--on-accent)]"
             >
               Enregistrer ma première session
             </Link>
@@ -262,33 +262,6 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--sea)]">
-            Carnet de bord post-session
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Mes sessions</h1>
-          <p className="mt-1 text-sm text-[var(--mute)]">
-            Suivez votre temps d’exposition cumulé, vos spots favoris et vos observations Surfrider.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/session/new"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[var(--coral)] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
-          >
-            + Nouveau débrief
-          </Link>
-          <Link
-            href="/collection"
-            className="inline-flex min-h-11 items-center rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-bold hover:border-[var(--sea)]"
-          >
-            Collection Casino
-          </Link>
-        </div>
-      </div>
-
       <section
         aria-label="Choix du profil waterman"
         className="rounded-2xl border border-[var(--line)] bg-[var(--background)] p-4 sm:p-5"
@@ -316,7 +289,7 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
           </div>
           <button
             type="submit"
-            className="min-h-11 rounded-xl bg-[var(--sea)] px-5 py-2 text-sm font-bold text-white hover:opacity-90"
+            className="min-h-11 rounded-xl bg-[var(--sea)] px-5 py-2 text-sm font-bold text-[var(--on-accent)] hover:opacity-90"
           >
             Afficher
           </button>
@@ -334,7 +307,7 @@ export function SessionHistoryClient({ spots }: Readonly<SessionHistoryClientPro
                 onClick={() => selectWaterman(name)}
                 className={`min-h-11 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
                   isSelected
-                    ? 'border-[var(--sea)] bg-[var(--sea)] text-white'
+                    ? 'border-[var(--sea)] bg-[var(--sea)] text-[var(--on-accent)]'
                     : 'border-[var(--line)] bg-[var(--foam)] hover:border-[var(--sea)]'
                 }`}
               >

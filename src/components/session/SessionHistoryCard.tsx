@@ -9,7 +9,7 @@ import {
 } from '@/lib/labels';
 import type { Spot, SurfSession } from '@/lib/types';
 import { formatDuration, isOffSeasonSessionDate } from '@/lib/validation/exposure';
-import { PRACTICE_ICONS, SOURCE_LABELS } from './constants';
+import { SOURCE_LABELS } from './constants';
 
 interface SessionHistoryCardProps {
   session: SurfSession;
@@ -28,7 +28,7 @@ export function SessionHistoryCard({ session, spot }: Readonly<SessionHistoryCar
         <div>
           <Link
             href={`/spots/${session.spotId}`}
-            className="font-display text-lg font-extrabold hover:text-[var(--sea)] hover:underline"
+            className="font-head text-lg font-extrabold hover:text-[var(--sea)] hover:underline"
           >
             {spotName}
           </Link>
@@ -40,10 +40,10 @@ export function SessionHistoryCard({ session, spot }: Readonly<SessionHistoryCar
 
         <div className="flex flex-wrap gap-1.5 text-xs font-bold">
           <span className="rounded-full bg-[var(--foam)] px-2.5 py-1 text-[var(--sea)]">
-            {PRACTICE_ICONS[session.practice]} {PRACTICE_LABELS[session.practice]}
+            {PRACTICE_LABELS[session.practice]}
           </span>
           {offSeason && (
-            <span className="rounded-full bg-[var(--ok)] px-2.5 py-1 text-white">
+            <span className="rounded-full bg-[var(--ok)] px-2.5 py-1 text-[var(--on-accent)]">
               Hors saison
             </span>
           )}

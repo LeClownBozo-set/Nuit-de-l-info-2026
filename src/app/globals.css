@@ -1,28 +1,74 @@
 @import "tailwindcss";
 
+/*
+ * Identité « bulletin de surf » : papier, encre bleu océan, chiffres en police mono comme sur un relevé,
+ * cases colorées façon tableau de prévisions. Corail réservé aux alertes et à l'action principale.
+ * Contrastes vérifiés AA (≥ 4,5) : textes sur --background et --foam, --on-accent sur les accents,
+ * et chaque encre de case (--sN-ink) sur sa case (--sN), en clair comme en sombre.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #0b1726;
-  --sea: #0047ab;
-  --foam: #e6f0fb;
-  --line: #c9d8ec;
-  --mute: #4a5a6e;
-  --coral: #e2401c;
-  --ok: #1a7f45;
-  --warn: #b26a00;
+  --background: #f5f3ee;
+  --foreground: #15212b;
+  --sea: #0d5b77;
+  --foam: #eae7df;
+  --line: #d9d4c8;
+  --mute: #56626c;
+  --coral: #b9381f;
+  --ok: #2b6e45;
+  --warn: #8f5600;
+  --on-accent: #ffffff;
+
+  /* Échelle des cases de prévision, du plus faible (1) au plus fort (5). */
+  --s1: #e6eef0;
+  --s2: #c9dfe4;
+  --s3: #93c3ce;
+  --s4: #337a8e;
+  --s5: #0d5b77;
+  --s1-ink: #15212b;
+  --s2-ink: #15212b;
+  --s3-ink: #15212b;
+  --s4-ink: #ffffff;
+  --s5-ink: #ffffff;
+  --cell-good: #d5eadb;
+  --cell-warn: #f3e3c3;
+  --cell-bad: #f4d5cc;
+  --cell-ink: #15212b;
+
+  /* Eau profonde : bandeaux du haut et du bas, entre lesquels s'étend la plage (le papier). */
+  --deep: #0b4560;
+  --deep-foam: #11506d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #07121f;
-    --foreground: #e8eef6;
-    --sea: #1f5fc4;
-    --foam: #0f2238;
-    --line: #1f3653;
-    --mute: #9fb0c4;
-    --coral: #ff6a47;
-    --ok: #3ccf7f;
-    --warn: #f0a63a;
+    --background: #0f1417;
+    --foreground: #e6e8e4;
+    --sea: #6fbcd6;
+    --foam: #182025;
+    --line: #2a343a;
+    --mute: #98a3aa;
+    --coral: #f0806a;
+    --ok: #7cc99a;
+    --warn: #e3ab55;
+    --on-accent: #0f1417;
+
+    --s1: #152126;
+    --s2: #183543;
+    --s3: #1f5468;
+    --s4: #3291b0;
+    --s5: #7cc8e0;
+    --s1-ink: #e6e8e4;
+    --s2-ink: #e6e8e4;
+    --s3-ink: #e6e8e4;
+    --s4-ink: #0f1417;
+    --s5-ink: #0f1417;
+    --cell-good: #1c3a28;
+    --cell-warn: #3d3016;
+    --cell-bad: #4a241c;
+    --cell-ink: #e6e8e4;
+
+    --deep: #0a2633;
+    --deep-foam: #0f3445;
   }
 }
 
@@ -35,24 +81,131 @@
   --color-mute: var(--mute);
   --color-coral: var(--coral);
   --font-sans: var(--font-text), system-ui, sans-serif;
-  --font-display: var(--font-display), var(--font-text), sans-serif;
+  /* font-display : les valeurs mesurées (mono). font-head : titres et noms (Archivo condensé). */
+  --font-display: var(--font-data), ui-monospace, monospace;
+  --font-head: var(--font-heading), var(--font-text), sans-serif;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.375rem;
+  --font-weight-extrabold: 700;
 }
 
 body {
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-text), system-ui, sans-serif;
+  font-feature-settings: 'tnum' 1;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display), system-ui, sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-stretch: 87.5%;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
+/*
+ * Bandeau d'eau profonde : les couleurs du texte sont redéfinies localement,
+ * les composants à l'intérieur gardent leurs classes et passent en clair sur fond sombre.
+ * Contrastes AA vérifiés sur --deep et --deep-foam.
+ */
+.ocean {
+  --background: var(--deep);
+  --foam: var(--deep-foam);
+  --foreground: #eef6f8;
+  --mute: #a9cbd6;
+  --sea: #8fd3e8;
+  --line: rgb(238 246 248 / 0.18);
+  /* La case la plus forte se confondrait avec l'eau profonde : on l'éclaircit. */
+  --s5: #8fd3e8;
+  --s5-ink: #0b2a38;
+  background-color: var(--deep);
+  color: var(--foreground);
+}
+
+/* Vagues du rivage, d'après « Simple CSS Waves » (Goodkatz, MIT) : quatre couches décalées en parallaxe. */
+.waves {
+  display: block;
+  width: 100%;
+  height: 12vh;
+  min-height: 70px;
+  max-height: 120px;
+  margin-bottom: -1px;
+}
+
+.wave-layer {
+  animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+}
+
+@keyframes move-forever {
+  from {
+    transform: translate3d(-90px, 0, 0);
+  }
+  to {
+    transform: translate3d(85px, 0, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .waves {
+    height: 40px;
+    min-height: 40px;
+  }
+}
+
+/*
+ * Effets au défilement, en CSS seul (animations pilotées par le scroll, sans JavaScript).
+ * .reveal-children : chaque enfant monte et apparaît en entrant dans l'écran ; ce qui est déjà visible ne bouge pas.
+ * .site-header : l'en-tête collant prend une ombre dès qu'on défile.
+ * Navigateurs sans animation-timeline : la page s'affiche simplement sans effet.
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes header-lift {
+  to {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-children > * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 220px;
+    }
+
+    .site-header {
+      animation: header-lift linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 80px;
+    }
+  }
+}
+
+::selection {
+  background: var(--sea);
+  color: var(--on-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .wave-layer {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

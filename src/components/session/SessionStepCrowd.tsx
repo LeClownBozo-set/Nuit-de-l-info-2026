@@ -22,11 +22,8 @@ function CrowdCounterRow({ field, value, onChange }: Readonly<CrowdCounterRowPro
   return (
     <div className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-3.5 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor={inputId} className="flex items-center gap-2 text-base font-bold">
-          <span aria-hidden="true" className="text-xl">
-            {field.icon}
-          </span>
-          <span>{field.label}</span>
+        <label htmlFor={inputId} className="text-base font-bold">
+          {field.label}
         </label>
 
         <div className="flex items-center gap-2">
@@ -56,7 +53,7 @@ function CrowdCounterRow({ field, value, onChange }: Readonly<CrowdCounterRowPro
             aria-label={`Ajouter un ${field.singular}`}
             disabled={value >= max}
             onClick={() => onChange(clampCrowdValue(field.key, value + 1))}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--sea)] bg-[var(--sea)] text-xl font-extrabold text-white transition hover:opacity-90 disabled:opacity-40"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--sea)] bg-[var(--sea)] text-xl font-extrabold text-[var(--on-accent)] transition hover:opacity-90 disabled:opacity-40"
           >
             +
           </button>

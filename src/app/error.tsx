@@ -19,7 +19,7 @@ export default function ErrorPage({ retry }: Readonly<ErrorPageProps>) {
         <button
           type="button"
           onClick={() => retry()}
-          className="min-h-11 rounded-lg bg-[var(--sea)] px-5 py-2.5 font-bold text-white hover:opacity-90"
+          className="min-h-11 rounded-lg bg-[var(--sea)] px-5 py-2.5 font-bold text-[var(--on-accent)] hover:opacity-90"
         >
           Réessayer
         </button>

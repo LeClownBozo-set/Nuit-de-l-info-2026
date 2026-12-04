@@ -7,7 +7,7 @@ export function SpotGearLink({ spotId }: Readonly<{ spotId: string }>) {
       href={`/equipement?spot=${encodeURIComponent(spotId)}`}
       className="block rounded-lg border border-[var(--line)] p-4 hover:border-[var(--sea)]"
     >
-      <span className="font-display text-lg font-extrabold">Équipement et protection du milieu</span>
+      <span className="font-head text-lg font-extrabold">Équipement et protection du milieu</span>
       <span className="block text-sm text-[var(--mute)]">
         Épaisseur de combinaison selon l’eau du jour, crème solaire qui abîme moins la mer.
       </span>

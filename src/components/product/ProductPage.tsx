@@ -22,21 +22,12 @@ const ORIGIN_LABELS = {
 function ProductHeader({ product, profile, reason, indicators, spotContext }: Readonly<ProductPageProps>) {
   const image = product.variants.find((v) => v.image)?.image;
   return (
-    <header className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,2fr)_3fr]">
-      {image ? (
-        <ProductImage src={image} alt={product.name} sizes="(min-width: 768px) 40vw, 100vw" preload />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex aspect-square items-center justify-center rounded-lg bg-[var(--foam)] p-6 text-center break-words font-display text-3xl font-extrabold text-[var(--sea)] max-md:aspect-[3/1]"
-        >
-          {product.nature}
-        </div>
-      )}
-      <div>
+    <header className={`grid grid-cols-1 gap-6 ${image ? 'md:grid-cols-[minmax(0,2fr)_3fr]' : ''}`}>
+      {image && <ProductImage src={image} alt={product.name} sizes="(min-width: 768px) 40vw, 100vw" preload />}
+      <div className={image ? '' : 'max-w-3xl'}>
         <p className="flex flex-wrap gap-2 text-xs font-semibold">
           <span className="rounded-full border border-[var(--line)] px-2 py-1">{ORIGIN_LABELS[product.origin]}</span>
-          <span className="rounded-full bg-[var(--sea)] px-2 py-1 text-white">{profile.name}</span>
+          <span className="rounded-full bg-[var(--sea)] px-2 py-1 text-[var(--on-accent)]">{profile.name}</span>
         </p>
         <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{product.name}</h1>
         <p className="mt-1 text-sm text-[var(--mute)]">
@@ -55,7 +46,7 @@ function ProductHeader({ product, profile, reason, indicators, spotContext }: Re
 
         <a
           href={`#${profile.primaryAction.section}`}
-          className="mt-4 inline-flex min-h-11 items-center rounded-md bg-[var(--sea)] px-5 font-semibold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="mt-4 inline-flex min-h-11 items-center rounded-md bg-[var(--sea)] px-5 font-semibold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {profile.primaryAction.label}
         </a>

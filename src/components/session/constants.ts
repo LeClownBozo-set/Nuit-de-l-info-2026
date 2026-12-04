@@ -1,4 +1,4 @@
-import type { Crowd, Practice, Product, SessionSource, Symptom, WasteType } from '@/lib/types';
+import type { Crowd, SessionSource } from '@/lib/types';
 
 export interface StepDefinition {
   id: string;
@@ -41,58 +41,18 @@ export const QUICK_DURATIONS = [
   { minutes: 120, label: '2 h' },
 ] as const;
 
-export const PRACTICE_ICONS: Record<Practice, string> = {
-  surf: '🏄',
-  bodyboard: '🌊',
-  kitesurf: '🪁',
-  windsurf: '⛵',
-  paddle: '🛶',
-  nage: '🏊',
-  autre: '💧',
-};
-
-export const PRODUCT_ICONS: Record<Product, string> = {
-  'creme-solaire': '🧴',
-  'parfum-deodorant': '💨',
-  'creme-hydratante': '💧',
-  maquillage: '✨',
-  essence: '⛽',
-  cigarette: '🚬',
-  'engrais-pesticides': '🌱',
-  peintures: '🎨',
-  autre: '📦',
-};
-
-export const WASTE_ICONS: Record<WasteType, string> = {
-  plastique: '🥤',
-  'filets-cordages': '🪢',
-  megots: '🚬',
-  'mousse-polystyrene': '🫧',
-  'dechet-sanitaire': '🧻',
-  hydrocarbures: '🛢️',
-  autre: '🗑️',
-};
-
-export const SYMPTOM_ICONS: Record<Symptom, string> = {
-  otite: '👂',
-  gastro: '🤢',
-  irritation: '🩹',
-  autre: '🩺',
-};
-
 export interface CrowdFieldDefinition {
   key: keyof Crowd;
   label: string;
   singular: string;
-  icon: string;
 }
 
 export const CROWD_FIELDS: readonly CrowdFieldDefinition[] = [
-  { key: 'bathers', label: 'Baigneurs', singular: 'baigneur', icon: '🏖️' },
-  { key: 'practitioners', label: 'Pratiquants nautiques', singular: 'pratiquant', icon: '🏄' },
-  { key: 'fishingBoats', label: 'Bateaux de pêche', singular: 'bateau de pêche', icon: '🎣' },
-  { key: 'leisureBoats', label: 'Bateaux de loisir', singular: 'bateau de loisir', icon: '🚤' },
-  { key: 'sailBoats', label: 'Bateaux à voile', singular: 'bateau à voile', icon: '⛵' },
+  { key: 'bathers', label: 'Baigneurs', singular: 'baigneur' },
+  { key: 'practitioners', label: 'Pratiquants nautiques', singular: 'pratiquant' },
+  { key: 'fishingBoats', label: 'Bateaux de pêche', singular: 'bateau de pêche' },
+  { key: 'leisureBoats', label: 'Bateaux de loisir', singular: 'bateau de loisir' },
+  { key: 'sailBoats', label: 'Bateaux à voile', singular: 'bateau à voile' },
 ];
 
 export interface CrowdRangePreset {
