@@ -63,7 +63,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
   const exportHref = (format: 'csv' | 'json') => `/api/export?format=${format}${query ? `&${query}` : ''}`;
 
   return (
-    <div className={`space-y-8 ${CHART_VARS}`}>
+    <div className={`reveal-children space-y-8 ${CHART_VARS}`}>
       <PageHeader
         kicker="Surveillance citoyenne, toute l’année"
         title="Données pour Surfrider"

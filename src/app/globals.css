@@ -145,6 +145,45 @@ h3 {
   animation: swell 30s linear infinite reverse;
 }
 
+/*
+ * Effets au défilement, en CSS seul (animations pilotées par le scroll, sans JavaScript).
+ * .reveal-children : chaque enfant monte et apparaît en entrant dans l'écran ; ce qui est déjà visible ne bouge pas.
+ * .site-header : l'en-tête collant prend une ombre dès qu'on défile.
+ * Navigateurs sans animation-timeline : la page s'affiche simplement sans effet.
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes header-lift {
+  to {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-children > * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 220px;
+    }
+
+    .site-header {
+      animation: header-lift linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 80px;
+    }
+  }
+}
+
 ::selection {
   background: var(--sea);
   color: var(--on-accent);

@@ -33,7 +33,7 @@ export default async function HomePage() {
   const alertSpotsCount = overviews.filter((item) => item.alerts.hasAlert).length;
 
   return (
-    <div className="space-y-10">
+    <div className="reveal-children space-y-10">
       <OceanBand>
         <header>
           <p className="font-display text-xs tracking-wide text-[var(--mute)] uppercase">
@@ -104,7 +104,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div id="spots" className="scroll-mt-4">
+        <div id="spots" className="scroll-mt-20">
           <SpotsExplorer overviews={overviews} mapGeometry={mapGeometry}>
             <div className="space-y-6">
               <div>

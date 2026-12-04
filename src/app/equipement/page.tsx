@@ -13,7 +13,7 @@ export default async function EquipementPage({ searchParams }: PageProps<'/equip
   const [spots, spot] = await Promise.all([listSpots(), spotId ? getSpot(spotId) : undefined]);
 
   return (
-    <section className="grid gap-8">
+    <section className="reveal-children grid gap-8">
       <PageHeader kicker="Équipement et protection du milieu" title="Le bon matériel">
         Chaque fiche s’adapte à l’article : achat rapide pour des chaussettes, fiche technique pour un vélo, épaisseur
         conseillée pour une combinaison, impact sur l’eau pour une crème solaire.

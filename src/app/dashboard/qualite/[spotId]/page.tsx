@@ -17,7 +17,7 @@ export default async function SpotQualityPage({ params }: PageProps<'/dashboard/
   const spot = await getSpot(spotId);
   if (!spot) notFound();
   return (
-    <div className="space-y-8">
+    <div className="reveal-children space-y-8">
       <PageHeader back={{ href: '/dashboard', label: 'Données' }} kicker={`${spot.city} · preuve du score`} title={spot.name}>
         Peut-on faire confiance à ce score ? Les fiches utilisées, la règle de calcul et la météo sont toutes
         ci-dessous. Rejouez une anomalie pour voir comment le score réagit, puis consignez votre décision.

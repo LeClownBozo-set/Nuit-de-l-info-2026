@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         >
           Aller au contenu
         </a>
-        <header className="border-b border-[var(--line)]">
+        <header className="site-header sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--background)]">
           <nav
             aria-label="Navigation principale"
             className="mx-auto flex max-w-6xl flex-wrap items-end gap-x-8 px-4 pt-3 sm:flex-nowrap"

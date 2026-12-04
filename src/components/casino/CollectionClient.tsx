@@ -122,7 +122,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
   });
 
   return (
-    <div className="space-y-8">
+    <div className="reveal-children space-y-8">
       {/* En-tête & Portefeuille */}
       <section aria-label="Mon portefeuille">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -361,7 +361,7 @@ export function CollectionClient({ spots, todayKey }: Readonly<CollectionClientP
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="reveal-children grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {filteredCards.map((card) => {
             const count = wallet.collection[card.id] ?? 0;
             return (

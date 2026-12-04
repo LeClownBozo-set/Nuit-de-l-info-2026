@@ -13,7 +13,7 @@ export const metadata = {
 export default async function HistoryPage() {
   const spots = await listSpots();
   return (
-    <div className="space-y-8">
+    <div className="reveal-children space-y-8">
       <PageHeader
         kicker="Carnet de sessions"
         title="Mes sessions"

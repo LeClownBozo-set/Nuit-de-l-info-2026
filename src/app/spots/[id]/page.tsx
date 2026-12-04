@@ -64,7 +64,7 @@ export default async function SpotPage({ params }: PageProps<'/spots/[id]'>) {
   const debriefHref = `/session/new?spot=${encodeURIComponent(spot.id)}`;
 
   return (
-    <div className="space-y-10">
+    <div className="reveal-children space-y-10">
       <OceanBand>
         <header>
           <nav aria-label="Fil d'Ariane" className="font-display text-xs tracking-wide uppercase">
